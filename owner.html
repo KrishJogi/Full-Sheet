@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaarLog Owner Portal — Live Sheet &amp; Worker Links</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    }
+    .mic-pulse {
+      animation: pulseMic 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white px-4 py-3 border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center text-base shrink-0">
+          O
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight truncate">VaarLog Owner Portal</h1>
+            <span id="modeBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
+              Preview Demo
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">Shared sheet keeps Main #, Packet #, Categories &amp; Totals only (no worker names)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select
+          id="voiceLangSelect"
+          onchange="handleVoiceLangChange()"
+          aria-label="Voice language"
+          class="min-h-[42px] bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 rounded-xl px-2.5 py-2 focus:outline-none focus:border-amber-400"
+        >
+          <option value="gu-IN">ગુજરાતી (gu-IN)</option>
+          <option value="hi-IN">हिन्दी (hi-IN)</option>
+          <option value="en-IN">English (en-IN)</option>
+        </select>
+        <select
+          id="daySelect"
+          onchange="loadDay(this.value)"
+          aria-label="Day Sheet Tab"
+          class="min-h-[42px] mono text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 rounded-xl px-3 py-2 focus:outline-none focus:border-amber-400"
+        ></select>
+        <button
+          type="button"
+          onclick="loadDay(currentDay, true)"
+          class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-extrabold border border-slate-700 transition active:scale-95"
+        >
+          ↻ Pull Sheet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4 flex-1">
+
+    <!-- 1. Sheet Connection + Apps Script Copy & Worker Link Generator -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Google Sheet Sync & Script Block -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-slate-900">1. Connect Google Sheet (Apps Script /exec)</h2>
+          <span id="syncStateLabel" class="mono text-[11px] font-bold text-slate-500">Local Demo Mode</span>
+        </div>
+
+        <form onsubmit="saveSyncConfig(event)" class="space-y-2.5">
+          <div>
+            <label for="webhookInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Apps Script Web App URL (/exec)
+            </label>
+            <input
+              id="webhookInput"
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="min-h-[44px] mono w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-indigo-600"
+            />
+          </div>
+
+          <div>
+            <label for="workerUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Worker App Base URL (index.html)
+            </label>
+            <input
+              id="workerUrlInput"
+              type="url"
+              placeholder="https://example.github.io/vaarlog/index.html"
+              class="min-h-[44px] mono w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-indigo-600"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition active:scale-[0.99]"
+          >
+            Save &amp; Sync Sheet
+          </button>
+        </form>
+
+        <!-- Embedded Copyable Apps Script Code -->
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold text-slate-800">Apps Script Code (Code.gs)</span>
+              <p class="text-[11px] text-slate-500">Paste into Extensions → Apps Script &amp; deploy as Web App (Anyone)</p>
+            </div>
+            <button
+              type="button"
+              onclick="copyAppsScript()"
+              class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shrink-0 transition active:scale-95"
+            >
+              📋 Copy Script
+            </button>
+          </div>
+          <pre
+            id="scriptCodeBlock"
+            class="mono text-[11px] leading-relaxed bg-slate-950 text-emerald-300 p-3 rounded-xl border border-slate-800 overflow-x-auto max-h-56"
+          ></pre>
+        </div>
+      </div>
+
+      <!-- Worker Link Generator -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3 flex flex-col justify-between">
+        <div class="space-y-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">2. Create Worker Links</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Creates a unique worker URL (<code class="mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">?sync=...&amp;worker=...</code>) so workers start immediately without manual setup.
+            </p>
+          </div>
+
+          <form onsubmit="createWorkerLink(event)" class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="newWorkerName"
+              type="text"
+              required
+              placeholder="Worker name (e.g. Suresh)"
+              class="min-h-[44px] flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:outline-none focus:border-indigo-600"
+            />
+            <button
+              type="submit"
+              class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shrink-0 transition active:scale-95"
+            >
+              Copy Unique Link
+            </button>
+          </form>
+
+          <div id="latestLinkBox" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-900">Generated Worker Link</span>
+              <button type="button" onclick="copyLatestLink()" class="text-xs font-extrabold text-indigo-700 hover:underline">Copy Again</button>
+            </div>
+            <div id="latestLinkText" class="mono text-[11px] text-indigo-950 break-all bg-white p-2 rounded-lg border border-indigo-200"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Saved Workers (Tap to Copy Link)</div>
+            <div id="workerChips" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Packets</div>
+            <div id="statPacketCount" class="mono text-lg font-extrabold text-slate-900">0</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">4V Total</div>
+            <div id="stat4VCount" class="mono text-lg font-extrabold text-emerald-700">0</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Grand Total</div>
+            <div id="statGrandTotal" class="mono text-lg font-extrabold text-indigo-700">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Owner CRUD: Create / Update Packet Row -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">3. Owner CRUD — Add or Update Packet on Sheet</h2>
+          <p class="text-xs text-slate-500">Focus any count box below to use the built-in keypad &amp; voice, or click directly on any table cell/row to edit.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="crudVoiceBtn"
+            onclick="toggleCrudVoice()"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-extrabold transition"
+          >
+            🎤 Voice Fill
+          </button>
+          <button
+            type="button"
+            onclick="resetCrudForm()"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition"
+          >
+            Reset Form
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="saveCrudPacket(event)" class="grid grid-cols-2 sm:grid-cols-8 gap-2">
+        <input id="crudMain" type="text" required placeholder="Main #" aria-label="Main Package Number" onfocus="setActiveCrudTarget('crudMain', 'Main #')" class="min-h-[44px] mono px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-500" />
+        <input id="crudSub" type="text" required placeholder="Packet #" aria-label="Packet Number" onfocus="setActiveCrudTarget('crudSub', 'Packet #')" class="min-h-[44px] mono px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-500" />
+        <input id="c1" type="number" min="0" placeholder="1V" aria-label="1 Vaar" onfocus="setActiveCrudTarget('c1', '1 Vaar')" class="min-h-[44px] mono px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-500" />
+        <input id="c2" type="number" min="0" placeholder="2V" aria-label="2 Vaar" onfocus="setActiveCrudTarget('c2', '2 Vaar')" class="min-h-[44px] mono px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-500" />
+        <input id="c3" type="number" min="0" placeholder="3V" aria-label="3 Vaar" onfocus="setActiveCrudTarget('c3', '3 Vaar')" class="min-h-[44px] mono px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-500" />
+        <input id="c4All" type="number" min="0" placeholder="4V All" aria-label="4 Vaar Allover" onfocus="setActiveCrudTarget('c4All', '4 Vaar Allover')" class="min-h-[44px] mono px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-600" />
+        <input id="c4Brd" type="number" min="0" placeholder="4V Brd" aria-label="4 Vaar Border" onfocus="setActiveCrudTarget('c4Brd', '4 Vaar Border')" class="min-h-[44px] mono px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-600" />
+        <button
+          type="submit"
+          class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-95"
+        >
+          Save Row
+        </button>
+      </form>
+
+      <!-- Compact Built-in Numeric Keypad Bar for CRUD Form -->
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-extrabold uppercase tracking-wider text-slate-500">Keypad Target:</span>
+          <span id="crudActiveTargetBadge" class="mono px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-extrabold text-indigo-700">1 Vaar</span>
+          <span id="crudVoiceFeedback" class="mono text-[11px] text-slate-500 truncate"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="crudKeypadDigit('1')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">1</button>
+          <button type="button" onclick="crudKeypadDigit('2')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">2</button>
+          <button type="button" onclick="crudKeypadDigit('3')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">3</button>
+          <button type="button" onclick="crudKeypadDigit('4')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">4</button>
+          <button type="button" onclick="crudKeypadDigit('5')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">5</button>
+          <button type="button" onclick="crudKeypadDigit('6')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">6</button>
+          <button type="button" onclick="crudKeypadDigit('7')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">7</button>
+          <button type="button" onclick="crudKeypadDigit('8')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">8</button>
+          <button type="button" onclick="crudKeypadDigit('9')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">9</button>
+          <button type="button" onclick="crudKeypadDigit('0')" class="min-w-[38px] min-h-[38px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 mono text-xs font-extrabold">0</button>
+          <button type="button" onclick="crudKeypadBackspace()" class="min-h-[38px] px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold">⌫</button>
+          <button type="button" onclick="crudKeypadClear()" class="min-h-[38px] px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-extrabold">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Read, Click-to-Edit & Delete Sheet Rows -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-extrabold text-slate-900">Shared Sheet Rows (<span id="rowCount">0</span>)</h2>
+          <span class="hidden sm:inline text-xs text-slate-500">• Click any count cell or Main/Packet cell to edit with Keypad or Voice</span>
+        </div>
+        <button
+          type="button"
+          onclick="clearDaySheet()"
+          class="min-h-[40px] px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition active:scale-95"
+        >
+          Clear Day Tab
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-600">
+            <tr>
+              <th class="py-2.5 px-3">Main #</th>
+              <th class="py-2.5 px-3">Packet #</th>
+              <th class="py-2.5 px-2 text-right">1V</th>
+              <th class="py-2.5 px-2 text-right">2V</th>
+              <th class="py-2.5 px-2 text-right">3V</th>
+              <th class="py-2.5 px-2 text-right text-emerald-800">4V All</th>
+              <th class="py-2.5 px-2 text-right text-indigo-800">4V Brd</th>
+              <th class="py-2.5 px-3 text-right">Total</th>
+              <th class="py-2.5 px-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ownerBody" class="divide-y divide-slate-100"></tbody>
+          <tfoot id="ownerFoot" class="hidden bg-slate-900 text-white font-extrabold text-xs sm:text-sm"></tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700 max-w-[92vw] text-center"></div>
+  <textarea id="clipHelper" class="sr-only" aria-hidden="true"></textarea>
+
+  <!-- Click-to-Edit Modal with Built-in Keypad & Voice Input -->
+  <div id="cellEditModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="cellEditTitle" class="text-base font-extrabold text-slate-900">Edit Cell</h3>
+          <p id="cellEditSubtitle" class="mono text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeCellEditModal()" class="min-w-[36px] min-h-[36px] rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <form onsubmit="saveCellEditModal(event)" class="space-y-3.5">
+        <div id="cellEditNumberWrap" class="flex gap-2">
+          <input
+            id="cellEditNumberInput"
+            type="number"
+            min="0"
+            step="1"
+            required
+            class="min-h-[48px] flex-1 mono text-xl font-extrabold px-3.5 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-indigo-600"
+          />
+          <button
+            type="button"
+            id="modalVoiceBtn"
+            onclick="toggleModalVoice()"
+            class="min-h-[48px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition"
+          >
+            <span id="modalVoiceIcon">🎤</span>
+            <span id="modalVoiceLabel">Speak</span>
+          </button>
+        </div>
+
+        <div id="cellEditTextWrap" class="hidden flex gap-2">
+          <input
+            id="cellEditTextInput"
+            type="text"
+            class="min-h-[48px] flex-1 mono text-base font-extrabold px-3.5 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-indigo-600"
+          />
+          <button
+            type="button"
+            id="modalTextVoiceBtn"
+            onclick="toggleModalVoice()"
+            class="min-h-[48px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition"
+          >
+            <span>🎤</span>
+            <span>Speak</span>
+          </button>
+        </div>
+
+        <div id="modalVoiceStatus" class="mono text-[11px] text-slate-500 min-h-[1rem]">
+          Tap Speak to dictate a number or use the keypad below.
+        </div>
+
+        <!-- Built-in Numeric Keypad -->
+        <div id="modalKeypadGrid" class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="modalKeypadDigit('1')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">1</button>
+          <button type="button" onclick="modalKeypadDigit('2')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">2</button>
+          <button type="button" onclick="modalKeypadDigit('3')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">3</button>
+          <button type="button" onclick="modalKeypadDigit('4')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">4</button>
+          <button type="button" onclick="modalKeypadDigit('5')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">5</button>
+          <button type="button" onclick="modalKeypadDigit('6')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">6</button>
+          <button type="button" onclick="modalKeypadDigit('7')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">7</button>
+          <button type="button" onclick="modalKeypadDigit('8')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">8</button>
+          <button type="button" onclick="modalKeypadDigit('9')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">9</button>
+          <button type="button" onclick="modalKeypadClear()" class="min-h-[46px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-extrabold transition active:scale-95">Clear (0)</button>
+          <button type="button" onclick="modalKeypadDigit('0')" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 mono text-base font-extrabold text-slate-900 transition active:scale-95">0</button>
+          <button type="button" onclick="modalKeypadBackspace()" class="min-h-[46px] rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-sm font-extrabold transition active:scale-95">⌫</button>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeCellEditModal()" class="min-h-[42px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Save to Sheet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SYNC_KEY = 'vaarlog_owner_sync_url_v1';
+    const WORKER_URL_KEY = 'vaarlog_owner_worker_url_v1';
+    const WORKERS_KEY = 'vaarlog_owner_workers_v1';
+    const DEMO_ROWS_KEY = 'vaarlog_owner_demo_rows_v1';
+    const VOICE_LANG_KEY = 'vaarlog_owner_voice_lang_v1';
+
+    // Embedded Google Apps Script that updates the shared day sheet with ONLY
+    // MAIN #, PACKET #, 1V, 2V, 3V, 4V ALL, 4V BRD, TOTAL, and a TOTAL row.
+    const APPS_SCRIPT_CODE = `const CATEGORIES = ['1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border'];
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
+  const dayTab = (e && e.parameter && e.parameter.tab)
+    ? String(e.parameter.tab)
+    : Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
+
+  const tabs = ss.getSheets().map(s => s.getName());
+  const sheet = ss.getSheetByName(dayTab);
+  const rows = sheet ? readCleanPivotRows_(sheet) : [];
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, tab: dayTab, tabs, rows }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(8000);
+  try {
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
+    const dayTab = payload.tab || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
+
+    if (payload.action === 'clearTab') {
+      const existing = ss.getSheetByName(dayTab);
+      if (existing) {
+        formatCleanSheet_(existing);
+      }
+      return jsonOut_({ ok: true, tab: dayTab });
+    }
+
+    const sheet = getOrCreateDaySheet_(ss, dayTab);
+    let currentRows = readCleanPivotRows_(sheet);
+
+    if (payload.action === 'deletePackets' && Array.isArray(payload.packets)) {
+      const targets = new Set(payload.packets.map(p => packetKey_(p.mainPkg, p.subPkg)));
+      currentRows = currentRows.filter(r => !targets.has(packetKey_(r.mainPkg, r.subPkg)));
+    }
+
+    if (payload.action === 'upsertPacket' && payload.packet) {
+      const p = payload.packet;
+      const key = packetKey_(p.mainPkg, p.subPkg);
+      const counts = normalizeCounts_(p.counts);
+      const total = sumCounts_(counts);
+
+      currentRows = currentRows.filter(r => packetKey_(r.mainPkg, r.subPkg) !== key);
+      if (total > 0) {
+        currentRows.push({
+          mainPkg: String(p.mainPkg || 'UNSET'),
+          subPkg: String(p.subPkg || 'Direct 1'),
+          counts,
+          total
+        });
+      }
+    }
+
+    if (payload.action === 'replaceRows' && Array.isArray(payload.rows)) {
+      currentRows = payload.rows
+        .map(p => {
+          const counts = normalizeCounts_(p.counts);
+          return {
+            mainPkg: String(p.mainPkg || 'UNSET'),
+            subPkg: String(p.subPkg || 'Direct 1'),
+            counts,
+            total: sumCounts_(counts)
+          };
+        })
+        .filter(r => r.total > 0);
+    }
+
+    writeCleanPivotSheet_(sheet, currentRows);
+    return jsonOut_({ ok: true, tab: dayTab, count: currentRows.length });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getOrCreateDaySheet_(ss, dayTab) {
+  let sheet = ss.getSheetByName(dayTab);
+  if (!sheet) {
+    sheet = ss.insertSheet(dayTab);
+    formatCleanSheet_(sheet);
+  } else if (sheet.getLastRow() === 0) {
+    formatCleanSheet_(sheet);
+  }
+  return sheet;
+}
+
+function formatCleanSheet_(sheet) {
+  sheet.clearContents();
+  sheet.appendRow(['MAIN #', 'PACKET #', '1V', '2V', '3V', '4V ALL', '4V BRD', 'TOTAL']);
+  sheet.setFrozenRows(1);
+  sheet.getRange('1:1').setFontWeight('bold').setBackground('#e2e8f0');
+}
+
+function normalizeCounts_(rawCounts) {
+  const src = rawCounts || {};
+  return {
+    '1 Vaar': Math.max(0, Number(src['1 Vaar'] ?? src.c1) || 0),
+    '2 Vaar': Math.max(0, Number(src['2 Vaar'] ?? src.c2) || 0),
+    '3 Vaar': Math.max(0, Number(src['3 Vaar'] ?? src.c3) || 0),
+    '4 Vaar Allover': Math.max(0, Number(src['4 Vaar Allover'] ?? src.c4All) || 0),
+    '4 Vaar Border': Math.max(0, Number(src['4 Vaar Border'] ?? src.c4Brd) || 0)
+  };
+}
+
+function sumCounts_(counts) {
+  return CATEGORIES.reduce((acc, cat) => acc + (Number(counts[cat]) || 0), 0);
+}
+
+function packetKey_(mainPkg, subPkg) {
+  return \`\${String(mainPkg || 'UNSET').trim()}||\${String(subPkg || '').trim()}\`;
+}
+
+function readCleanPivotRows_(sheet) {
+  const values = sheet.getDataRange().getValues();
+  if (!values || values.length <= 1) return [];
+
+  const rows = [];
+  for (let r = 1; r < values.length; r++) {
+    const mainPkg = String(values[r][0] || '').trim();
+    if (!mainPkg || mainPkg.toUpperCase().startsWith('TOTAL')) continue;
+    const subPkg = String(values[r][1] || '').trim();
+    const counts = {
+      '1 Vaar': Number(values[r][2]) || 0,
+      '2 Vaar': Number(values[r][3]) || 0,
+      '3 Vaar': Number(values[r][4]) || 0,
+      '4 Vaar Allover': Number(values[r][5]) || 0,
+      '4 Vaar Border': Number(values[r][6]) || 0
+    };
+    const total = sumCounts_(counts);
+    if (total > 0) {
+      rows.push({ mainPkg, subPkg, counts, total });
+    }
+  }
+  return rows;
+}
+
+function writeCleanPivotSheet_(sheet, rows) {
+  const prevLastRow = sheet.getLastRow();
+  formatCleanSheet_(sheet);
+
+  if (!rows || rows.length === 0) {
+    if (prevLastRow > 1) {
+      sheet.getRange(2, 1, Math.max(prevLastRow - 1, 1), 8).clearContent();
+    }
+    return;
+  }
+
+  const totals = { '1 Vaar': 0, '2 Vaar': 0, '3 Vaar': 0, '4 Vaar Allover': 0, '4 Vaar Border': 0, total: 0 };
+  const output = rows.map(r => {
+    const c = normalizeCounts_(r.counts);
+    const rowTotal = sumCounts_(c);
+    CATEGORIES.forEach(cat => { totals[cat] += c[cat]; });
+    totals.total += rowTotal;
+
+    return [
+      r.mainPkg,
+      r.subPkg,
+      c['1 Vaar'],
+      c['2 Vaar'],
+      c['3 Vaar'],
+      c['4 Vaar Allover'],
+      c['4 Vaar Border'],
+      rowTotal
+    ];
+  });
+
+  output.push([
+    \`TOTAL (\${rows.length})\`,
+    '',
+    totals['1 Vaar'],
+    totals['2 Vaar'],
+    totals['3 Vaar'],
+    totals['4 Vaar Allover'],
+    totals['4 Vaar Border'],
+    totals.total
+  ]);
+
+  sheet.getRange(2, 1, output.length, 8).setValues(output);
+  sheet.getRange(output.length + 1, 1, 1, 8)
+    .setFontWeight('bold')
+    .setBackground('#0f172a')
+    .setFontColor('#ffffff');
+}
+
+function jsonOut_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function todayStr() {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+    }
+
+    function defaultWorkerUrl() {
+      const origin = (window.location.origin && window.location.origin !== 'null')
+        ? window.location.origin
+        : 'https://vaarlog.app';
+      const path = (window.location.pathname || '/owner.html').replace(/\/owner\.html$/i, '/index.html');
+      const cleanPath = path.endsWith('.html') ? path : `${path.replace(/\/+$/, '')}/index.html`;
+      return `${origin}${cleanPath}`;
+    }
+
+    function getSeedRows() {
+      return [
+        {
+          mainPkg: '4521',
+          subPkg: 'Direct 1',
+          counts: { '1 Vaar': 0, '2 Vaar': 15, '3 Vaar': 0, '4 Vaar Allover': 25, '4 Vaar Border': 10 },
+          total: 50
+        },
+        {
+          mainPkg: '4521',
+          subPkg: '904',
+          counts: { '1 Vaar': 8, '2 Vaar': 0, '3 Vaar': 12, '4 Vaar Allover': 18, '4 Vaar Border': 6 },
+          total: 44
+        },
+        {
+          mainPkg: '4522',
+          subPkg: '1102',
+          counts: { '1 Vaar': 0, '2 Vaar': 20, '3 Vaar': 0, '4 Vaar Allover': 30, '4 Vaar Border': 0 },
+          total: 50
+        }
+      ];
+    }
+
+    let webhookUrl = localStorage.getItem(SYNC_KEY) || '';
+    let workerBaseUrl = localStorage.getItem(WORKER_URL_KEY) || defaultWorkerUrl();
+    let workers = [];
+    try {
+      const parsedW = JSON.parse(localStorage.getItem(WORKERS_KEY) || '["Suresh", "Ramesh"]');
+      workers = Array.isArray(parsedW) ? parsedW : [];
+    } catch (_) {
+      workers = ['Suresh', 'Ramesh'];
+    }
+
+    let currentDay = todayStr();
+    let sheetRows = [];
+    let latestGeneratedLink = '';
+    let voiceLang = localStorage.getItem(VOICE_LANG_KEY) || 'gu-IN';
+
+    function saveDemoRows() {
+      try {
+        localStorage.setItem(DEMO_ROWS_KEY, JSON.stringify(sheetRows));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // TRILINGUAL NUMBER & VOICE PARSER (GUJARATI / HINDI / ENGLISH)
+    // =========================================================================
+    const NUMBER_WORDS = {
+      'zero': 0, 'shunya': 0, 'શૂન્ય': 0, 'शून्य': 0,
+      'ek': 1, 'one': 1, 'એક': 1, 'एक': 1,
+      'be': 2, 'bay': 2, 'do': 2, 'two': 2, 'બે': 2, 'दो': 2,
+      'tran': 3, 'teen': 3, 'three': 3, 'ત્રણ': 3, 'तीन': 3,
+      'char': 4, 'chaar': 4, 'four': 4, 'ચાર': 4, 'चार': 4,
+      'panch': 5, 'paanch': 5, 'five': 5, 'પાંચ': 5, 'पांच': 5, 'पाँच': 5,
+      'chha': 6, 'chhe': 6, 'six': 6, 'છ': 6, 'छह': 6, 'छ': 6,
+      'saat': 7, 'sat': 7, 'seven': 7, 'સાત': 7, 'सात': 7,
+      'aath': 8, 'ath': 8, 'eight': 8, 'આઠ': 8, 'आठ': 8,
+      'nav': 9, 'nau': 9, 'nine': 9, 'નવ': 9, 'नौ': 9,
+      'das': 10, 'ten': 10, 'દસ': 10, 'दस': 10,
+      'agiyar': 11, 'gyarah': 11, 'eleven': 11, 'અગિયાર': 11, 'ग्यारह': 11,
+      'bar': 12, 'baar': 12, 'barah': 12, 'twelve': 12, 'બાર': 12, 'बारह': 12,
+      'ter': 13, 'terah': 13, 'thirteen': 13, 'તેર': 13, 'तेरह': 13,
+      'chaud': 14, 'chaudah': 14, 'fourteen': 14, 'ચૌદ': 14, 'चौदह': 14,
+      'pandar': 15, 'pandrah': 15, 'fifteen': 15, 'પંદર': 15, 'पंद्रह': 15,
+      'sol': 16, 'solah': 16, 'sixteen': 16, 'સોળ': 16, 'सोलह': 16,
+      'satrah': 17, 'seventeen': 17, 'સત્તર': 17, 'सत्रह': 17,
+      'adhar': 18, 'atharah': 18, 'eighteen': 18, 'અઢાર': 18, 'अठारह': 18,
+      'ognis': 19, 'unnis': 19, 'nineteen': 19, 'ઓગણીસ': 19, 'उन्नीस': 19,
+      'vis': 20, 'vees': 20, 'bees': 20, 'twenty': 20, 'વીસ': 20, 'बीस': 20,
+      'ekvis': 21, 'ikkis': 21, 'એકવીસ': 21, 'इक्कीस': 21,
+      'bavis': 22, 'baavis': 22, 'bais': 22, 'બાવીસ': 22, 'बाईस': 22,
+      'trevis': 23, 'teis': 23, 'ત્રેવીસ': 23, 'तेईस': 23,
+      'chovis': 24, 'chaubis': 24, 'ચોવીસ': 24, 'चौबीस': 24,
+      'pachis': 25, 'pachchees': 25, 'પચ્ચીસ': 25, 'पच्चीस': 25,
+      'chhavvis': 26, 'chhabbis': 26, 'છવ્વીસ': 26, 'छब्बीस': 26,
+      'sattavis': 27, 'sattais': 27, 'સત્તાવીસ': 27, 'सत्ताईस': 27,
+      'atthavis': 28, 'atthais': 28, 'અઠ્ઠાવીસ': 28, 'अट्ठाईस': 28,
+      'ogantris': 29, 'untis': 29, 'ઓગણત્રીસ': 29, 'उनतीस': 29,
+      'tris': 30, 'trees': 30, 'tees': 30, 'thirty': 30, 'ત્રીસ': 30, 'तीस': 30,
+      'ektris': 31, 'ikattis': 31, 'એકત્રીસ': 31, 'इकतीस': 31,
+      'batris': 32, 'battis': 32, 'બત્રીસ': 32, 'बत्तीस': 32,
+      'tetris': 33, 'taintis': 33, 'તેત્રીસ': 33, 'तैंतीस': 33,
+      'chotris': 34, 'chauntis': 34, 'ચોત્રીસ': 34, 'चौंतीस': 34,
+      'panchtris': 35, 'paintis': 35, 'પાંત્રીસ': 35, 'पैंतीस': 35,
+      'chhatris': 36, 'chhattis': 36, 'છત્રીસ': 36, 'छत्तीस': 36,
+      'sadtris': 37, 'saintis': 37, 'સડત્રીસ': 37, 'सैंतीस': 37,
+      'adatris': 38, 'adtis': 38, 'અડત્રીસ': 38, 'अड़तीस': 38,
+      'oganchalis': 39, 'untalis': 39, 'ઓગણચાલીસ': 39, 'उनतालीस': 39,
+      'chalis': 40, 'chalees': 40, 'forty': 40, 'ચાલીસ': 40, 'चालीस': 40,
+      'ektalis': 41, 'iktalis': 41, 'એકતાળીસ': 41, 'इकतालीस': 41,
+      'betalis': 42, 'bayalis': 42, 'બેતાળીસ': 42, 'बयालीस': 42,
+      'tetalis': 43, 'taintalis': 43, 'તેતાળીસ': 43, 'तैंतालीस': 43,
+      'chummalis': 44, 'chawalis': 44, 'ચુંમાળીસ': 44, 'चौवालीस': 44,
+      'pistalis': 45, 'paintalis': 45, 'પિસ્તાળીસ': 45, 'पैंतालीस': 45,
+      'chhetalis': 46, 'chhiyalis': 46, 'છેતાળીસ': 46, 'छियालीस': 46,
+      'sudtalis': 47, 'saintalis': 47, 'સુડતાળીસ': 47, 'सैंतालीस': 47,
+      'adtalis': 48, 'અડતાળીસ': 48, 'अड़तालीस': 48,
+      'oganpachas': 49, 'unchas': 49, 'ઓગણપચાસ': 49, 'उनचास': 49,
+      'pachaas': 50, 'pachas': 50, 'fifty': 50, 'પચાસ': 50, 'पचास': 50,
+      'ekavan': 51, 'ikyavan': 51, 'એકાવન': 51, 'इक्यावन': 51,
+      'bavan': 52, 'baavan': 52, 'બાવન': 52, 'बावन': 52,
+      'trepan': 53, 'tirpan': 53, 'ત્રેપન': 53, 'तिरपन': 53,
+      'chopan': 54, 'ચોપન': 54, 'चौवन': 54,
+      'panchavan': 55, 'pachpan': 55, 'પંચાવન': 55, 'पचपन': 55,
+      'chhappan': 56, 'છપ્પન': 56, 'छप्पन': 56,
+      'sattavan': 57, 'sattawan': 57, 'સત્તાવન': 57, 'सत्तावन': 57,
+      'atthavan': 58, 'અઠ્ઠાવન': 58, 'अट्ठावन': 58,
+      'ogansaith': 59, 'unsath': 59, 'ઓગણસાઠ': 59, 'उनसठ': 59,
+      'saith': 60, 'saath': 60, 'sath': 60, 'sixty': 60, 'સાઠ': 60, 'साठ': 60,
+      'eksath': 61, 'iksath': 61, 'એકસઠ': 61, 'इकसठ': 61,
+      'basath': 62, 'baasath': 62, 'બાસઠ': 62, 'बासठ': 62,
+      'tresath': 63, 'tirsath': 63, 'ત્રેસઠ': 63, 'तिरसठ': 63,
+      'chosath': 64, 'chaunsath': 64, 'ચોસઠ': 64, 'चौंसठ': 64,
+      'pansath': 65, 'painsath': 65, 'પાંસઠ': 65, 'पैंसठ': 65,
+      'chhasath': 66, 'chhiyasath': 66, 'છાસઠ': 66, 'छियासठ': 66,
+      'sadsath': 67, 'sarsath': 67, 'સડસઠ': 67, 'सड़सठ': 67,
+      'adsath': 68, 'arsath': 68, 'અડસઠ': 68, 'अड़सठ': 68,
+      'ogansitter': 69, 'unhattar': 69, 'ઓગણસિત્તેર': 69, 'उनहत्तर': 69,
+      'sitter': 70, 'seventy': 70, 'સિત્તેર': 70, 'सत्तर': 70,
+      'ekoter': 71, 'ikhattar': 71, 'એકોતેર': 71, 'इकहत्तर': 71,
+      'boter': 72, 'bahattar': 72, 'બોતેર': 72, 'बहत्तर': 72,
+      'toter': 73, 'tihattar': 73, 'તોતેર': 73, 'तिहत्तर': 73,
+      'chumoter': 74, 'chauhattar': 74, 'ચુંમોતેર': 74, 'चौहत्तर': 74,
+      'panchoter': 75, 'pachhattar': 75, 'પંચોતેર': 75, 'पचहत्तर': 75,
+      'chhoter': 76, 'chhihattar': 76, 'છોતેર': 76, 'छिहत्तर': 76,
+      'sityoter': 77, 'sathattar': 77, 'સિત્યોતેર': 77, 'सतहत्तर': 77,
+      'ithyoter': 78, 'athhattar': 78, 'ઇઠ્યોતેર': 78, 'अठहत्तर': 78,
+      'oganyasi': 79, 'unasi': 79, 'ઓગણ્યાસી': 79, 'उनासी': 79,
+      'ensi': 80, 'assi': 80, 'eighty': 80, 'એંસી': 80, 'अस्सी': 80,
+      'ekyasi': 81, 'ikyasi': 81, 'એક્યાસી': 81, 'इक्यासी': 81,
+      'byasi': 82, 'bayasi': 82, 'બ્યાસી': 82, 'बयासी': 82,
+      'tyasi': 83, 'tirasi': 83, 'ત્યાસી': 83, 'तिरासी': 83,
+      'choryasi': 84, 'chaurasi': 84, 'ચોર્યાસી': 84, 'चौरासी': 84,
+      'panchyasi': 85, 'pachasi': 85, 'પંચ્યાસી': 85, 'पचासी': 85,
+      'chhyasi': 86, 'chhiyasi': 86, 'છ્યાસી': 86, 'छियासी': 86,
+      'sityasi': 87, 'sattasi': 87, 'સિત્યાસી': 87, 'सत्तासी': 87,
+      'ithyasi': 88, 'athasi': 88, 'ઇઠ્યાસી': 88, 'अठासी': 88,
+      'nevyasi': 89, 'nawasi': 89, 'નેવ્યાસી': 89, 'नवासी': 89,
+      'nevu': 90, 'nabbe': 90, 'ninety': 90, 'નેવું': 90, 'नब्बे': 90,
+      'ekanu': 91, 'ikyanabe': 91, 'એકાણું': 91, 'इक्यानबे': 91,
+      'banu': 92, 'banabe': 92, 'બાણું': 92, 'बानबे': 92,
+      'tranu': 93, 'tiranabe': 93, 'ત્રાણું': 93, 'तिरानबे': 93,
+      'choranu': 94, 'chauranabe': 94, 'ચોરાણું': 94, 'चौरानबे': 94,
+      'panchanu': 95, 'pachanabe': 95, 'પંચાણું': 95, 'पचानबे': 95,
+      'chhannu': 96, 'chhiyanabe': 96, 'છન્નું': 96, 'छियानबे': 96,
+      'sattanu': 97, 'sattanabe': 97, 'સત્તાણું': 97, 'सत्तानबे': 97,
+      'atthanu': 98, 'atthanabe': 98, 'અઠ્ઠાણું': 98, 'अट्ठानबे': 98,
+      'navvanu': 99, 'ninyanabe': 99, 'નવ્વાણું': 99, 'निन्यानबे': 99,
+      'so': 100, 'sau': 100, 'hundred': 100, 'સો': 100, 'सौ': 100
+    };
+
+    function extractSpokenNumber(raw) {
+      if (!raw) return null;
+      let s = String(raw).toLowerCase().trim();
+      const gujDigits = '૦૧૨૩૪૫૬૭૮૯';
+      const hinDigits = '०१२३४५६७८९';
+      s = s.replace(/[૦-૯]/g, d => gujDigits.indexOf(d));
+      s = s.replace(/[०-९]/g, d => hinDigits.indexOf(d));
+
+      const directNum = s.match(/\b(\d+)\b/);
+      if (directNum) return parseInt(directNum[1], 10);
+
+      const tokens = s.replace(/[^a-z\u0900-\u097F\u0A80-\u0AFF\s]/g, ' ').split(/\s+/).filter(Boolean);
+      for (const tok of tokens) {
+        if (tok === 'sattar') return voiceLang === 'hi-IN' ? 70 : 17;
+        if (NUMBER_WORDS[tok] !== undefined) return NUMBER_WORDS[tok];
+      }
+      return null;
+    }
+
+    function handleVoiceLangChange() {
+      voiceLang = document.getElementById('voiceLangSelect').value;
+      localStorage.setItem(VOICE_LANG_KEY, voiceLang);
+      showToast(`Voice language set to ${voiceLang}`, 'info');
+    }
+
+    // =========================================================================
+    // CRUD FORM KEYPAD & VOICE CONTROLS
+    // =========================================================================
+    let activeCrudFieldId = 'c1';
+    let activeCrudLabel = '1 Vaar';
+    let crudVoiceRec = null;
+    let isCrudVoiceActive = false;
+
+    function setActiveCrudTarget(fieldId, label) {
+      activeCrudFieldId = fieldId;
+      activeCrudLabel = label;
+      const badge = document.getElementById('crudActiveTargetBadge');
+      if (badge) badge.textContent = label;
+    }
+
+    function crudKeypadDigit(digit) {
+      const el = document.getElementById(activeCrudFieldId);
+      if (!el) return;
+      if (el.type === 'number') {
+        const cur = String(el.value || '');
+        el.value = cur === '0' ? digit : `${cur}${digit}`;
+      } else {
+        el.value = `${el.value || ''}${digit}`;
+      }
+      el.focus();
+    }
+
+    function crudKeypadBackspace() {
+      const el = document.getElementById(activeCrudFieldId);
+      if (!el) return;
+      const cur = String(el.value || '');
+      el.value = cur.slice(0, -1);
+      el.focus();
+    }
+
+    function crudKeypadClear() {
+      const el = document.getElementById(activeCrudFieldId);
+      if (!el) return;
+      el.value = el.type === 'number' ? '0' : '';
+      el.focus();
+    }
+
+    function stopCrudVoice() {
+      isCrudVoiceActive = false;
+      if (crudVoiceRec) {
+        try { crudVoiceRec.stop(); } catch (_) {}
+        crudVoiceRec = null;
+      }
+      const btn = document.getElementById('crudVoiceBtn');
+      if (btn) {
+        btn.classList.remove('bg-rose-600', 'text-white', 'mic-pulse');
+        btn.classList.add('bg-indigo-50', 'text-indigo-900');
+        btn.textContent = '🎤 Voice Fill';
+      }
+    }
+
+    function toggleCrudVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Speech recognition is not supported in this browser.', 'error');
+        return;
+      }
+      if (isCrudVoiceActive) {
+        stopCrudVoice();
+        return;
+      }
+
+      const btn = document.getElementById('crudVoiceBtn');
+      isCrudVoiceActive = true;
+      btn.classList.remove('bg-indigo-50', 'text-indigo-900');
+      btn.classList.add('bg-rose-600', 'text-white', 'mic-pulse');
+      btn.textContent = '⏹ Listening...';
+
+      crudVoiceRec = new SR();
+      crudVoiceRec.lang = voiceLang;
+      crudVoiceRec.continuous = false;
+      crudVoiceRec.interimResults = false;
+
+      crudVoiceRec.onresult = (ev) => {
+        const heard = ev.results[0][0].transcript.trim();
+        const lower = heard.toLowerCase();
+        const num = extractSpokenNumber(heard);
+        const fb = document.getElementById('crudVoiceFeedback');
+
+        if (/border|બોર્ડર|बॉर्डर/i.test(lower)) setActiveCrudTarget('c4Brd', '4 Vaar Border');
+        else if (/(?:4|ચાર|चार)/i.test(lower) && !/1|2|3/.test(lower)) setActiveCrudTarget('c4All', '4 Vaar Allover');
+        else if (/(?:3|ત્રણ|तीन)/i.test(lower)) setActiveCrudTarget('c3', '3 Vaar');
+        else if (/(?:2|બે|दो)/i.test(lower)) setActiveCrudTarget('c2', '2 Vaar');
+        else if (/(?:1|એક|एक)/i.test(lower)) setActiveCrudTarget('c1', '1 Vaar');
+
+        if (num !== null) {
+          const targetEl = document.getElementById(activeCrudFieldId);
+          if (targetEl) targetEl.value = String(num);
+          if (fb) fb.textContent = `Heard "${heard}" → ${activeCrudLabel}: ${num}`;
+          showToast(`Filled ${activeCrudLabel} = ${num}`, 'success');
+        } else {
+          if (fb) fb.textContent = `Heard "${heard}" (no number found)`;
+        }
+      };
+
+      crudVoiceRec.onerror = () => stopCrudVoice();
+      crudVoiceRec.onend = () => stopCrudVoice();
+
+      try {
+        crudVoiceRec.start();
+      } catch (_) {
+        stopCrudVoice();
+      }
+    }
+
+    // =========================================================================
+    // DIRECT CLICK-TO-EDIT MODAL WITH KEYPAD & VOICE
+    // =========================================================================
+    let modalEditState = null;
+    let modalVoiceRec = null;
+    let isModalVoiceActive = false;
+
+    function stopModalVoice() {
+      isModalVoiceActive = false;
+      if (modalVoiceRec) {
+        try { modalVoiceRec.stop(); } catch (_) {}
+        modalVoiceRec = null;
+      }
+      const btn = document.getElementById('modalVoiceBtn');
+      const lbl = document.getElementById('modalVoiceLabel');
+      if (btn) btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'mic-pulse');
+      if (lbl) lbl.textContent = 'Speak';
+    }
+
+    function openCountCellEditor(rowIdx, category, currentVal) {
+      const row = sheetRows[rowIdx];
+      if (!row) return;
+      stopCrudVoice();
+      stopModalVoice();
+
+      modalEditState = { mode: 'count', rowIdx, category };
+      document.getElementById('cellEditTitle').textContent = `Edit ${category}`;
+      document.getElementById('cellEditSubtitle').textContent = `Main #${row.mainPkg} • Packet #${row.subPkg}`;
+      document.getElementById('cellEditNumberWrap').classList.remove('hidden');
+      document.getElementById('cellEditTextWrap').classList.add('hidden');
+      document.getElementById('modalKeypadGrid').classList.remove('hidden');
+
+      const numInput = document.getElementById('cellEditNumberInput');
+      numInput.value = String(Number(currentVal) || 0);
+      document.getElementById('modalVoiceStatus').textContent = 'Speak count or tap keypad (0 removes category).';
+
+      document.getElementById('cellEditModal').classList.remove('hidden');
+      setTimeout(() => {
+        numInput.focus();
+        numInput.select();
+      }, 40);
+    }
+
+    function openMetaCellEditor(rowIdx, field) {
+      const row = sheetRows[rowIdx];
+      if (!row) return;
+      stopCrudVoice();
+      stopModalVoice();
+
+      modalEditState = { mode: 'meta', rowIdx, field };
+      const isMain = field === 'mainPkg';
+      document.getElementById('cellEditTitle').textContent = isMain ? 'Edit Main Package #' : 'Edit Packet #';
+      document.getElementById('cellEditSubtitle').textContent = `Current: Main #${row.mainPkg} • Packet #${row.subPkg}`;
+      document.getElementById('cellEditNumberWrap').classList.add('hidden');
+      document.getElementById('cellEditTextWrap').classList.remove('hidden');
+      document.getElementById('modalKeypadGrid').classList.add('hidden');
+
+      const txtInput = document.getElementById('cellEditTextInput');
+      txtInput.value = isMain ? row.mainPkg : row.subPkg;
+      document.getElementById('modalVoiceStatus').textContent = 'Type new value or tap Speak.';
+
+      document.getElementById('cellEditModal').classList.remove('hidden');
+      setTimeout(() => {
+        txtInput.focus();
+        txtInput.select();
+      }, 40);
+    }
+
+    function closeCellEditModal() {
+      stopModalVoice();
+      document.getElementById('cellEditModal').classList.add('hidden');
+      modalEditState = null;
+    }
+
+    function modalKeypadDigit(digit) {
+      const inp = document.getElementById('cellEditNumberInput');
+      if (!inp) return;
+      const cur = String(inp.value || '');
+      inp.value = cur === '0' ? digit : `${cur}${digit}`;
+      inp.focus();
+    }
+
+    function modalKeypadBackspace() {
+      const inp = document.getElementById('cellEditNumberInput');
+      if (!inp) return;
+      inp.value = String(inp.value || '').slice(0, -1);
+      inp.focus();
+    }
+
+    function modalKeypadClear() {
+      const inp = document.getElementById('cellEditNumberInput');
+      if (!inp) return;
+      inp.value = '0';
+      inp.focus();
+    }
+
+    function toggleModalVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Speech recognition is not supported in this browser.', 'error');
+        return;
+      }
+      if (isModalVoiceActive) {
+        stopModalVoice();
+        return;
+      }
+
+      const btn = document.getElementById('modalVoiceBtn');
+      const lbl = document.getElementById('modalVoiceLabel');
+      isModalVoiceActive = true;
+      btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'mic-pulse');
+      lbl.textContent = 'Stop';
+      document.getElementById('modalVoiceStatus').textContent = `Listening (${voiceLang})...`;
+
+      modalVoiceRec = new SR();
+      modalVoiceRec.lang = voiceLang;
+      modalVoiceRec.continuous = false;
+      modalVoiceRec.interimResults = false;
+
+      modalVoiceRec.onresult = (ev) => {
+        const heard = ev.results[0][0].transcript.trim();
+        const num = extractSpokenNumber(heard);
+        if (modalEditState && modalEditState.mode === 'count') {
+          if (num !== null) {
+            document.getElementById('cellEditNumberInput').value = String(Math.max(0, num));
+            document.getElementById('modalVoiceStatus').textContent = `Heard "${heard}" → ${num}`;
+          } else {
+            document.getElementById('modalVoiceStatus').textContent = `Heard "${heard}" — try again or use keypad`;
+          }
+        } else if (modalEditState && modalEditState.mode === 'meta') {
+          const val = num !== null ? String(num) : heard;
+          document.getElementById('cellEditTextInput').value = val;
+          document.getElementById('modalVoiceStatus').textContent = `Heard "${heard}" → ${val}`;
+        }
+      };
+
+      modalVoiceRec.onerror = () => stopModalVoice();
+      modalVoiceRec.onend = () => stopModalVoice();
+
+      try {
+        modalVoiceRec.start();
+      } catch (_) {
+        stopModalVoice();
+      }
+    }
+
+    async function saveCellEditModal(e) {
+      e.preventDefault();
+      if (!modalEditState) return;
+      const { mode, rowIdx, category, field } = modalEditState;
+      const row = sheetRows[rowIdx];
+      if (!row) {
+        closeCellEditModal();
+        return;
+      }
+
+      if (mode === 'count') {
+        const nextVal = Math.max(0, parseInt(document.getElementById('cellEditNumberInput').value, 10) || 0);
+        row.counts[category] = nextVal;
+        row.total = ['1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border']
+          .reduce((sum, c) => sum + (Number(row.counts[c]) || 0), 0);
+
+        if (row.total <= 0) {
+          sheetRows.splice(rowIdx, 1);
+          renderTable();
+          closeCellEditModal();
+          await postAction({ action: 'deletePackets', tab: currentDay, packets: [row] });
+          showToast('Removed packet (all categories 0).', 'info');
+          return;
+        }
+      } else if (mode === 'meta') {
+        const nextStr = (document.getElementById('cellEditTextInput').value || '').trim();
+        if (!nextStr) return;
+        if (field === 'mainPkg') row.mainPkg = nextStr;
+        else if (field === 'subPkg') row.subPkg = nextStr;
+      }
+
+      renderTable();
+      closeCellEditModal();
+      await postAction({ action: 'replaceRows', tab: currentDay, rows: sheetRows });
+      showToast('Saved changes to sheet!', 'success');
+    }
+
+    function loadDemoRows() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DEMO_ROWS_KEY) || 'null');
+        return Array.isArray(raw) ? raw : getSeedRows();
+      } catch (_) {
+        return getSeedRows();
+      }
+    }
+
+    function updateSyncIndicators(live = false) {
+      const badge = document.getElementById('modeBadge');
+      const label = document.getElementById('syncStateLabel');
+      if (webhookUrl) {
+        badge.textContent = live ? 'Sheet Connected' : 'Webhook Ready';
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        label.textContent = `Tab ${currentDay}`;
+      } else {
+        badge.textContent = 'Preview Demo';
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30';
+        label.textContent = 'Local Demo Mode';
+      }
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg || 'Copied to clipboard!', 'success');
+          return;
+        }
+      } catch (_) {
+        // Fallback to hidden textarea copy
+      }
+      const helper = document.getElementById('clipHelper');
+      helper.value = text;
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Copied to clipboard!', 'success');
+      } catch (_) {
+        showToast('Could not copy automatically.', 'error');
+      }
+    }
+
+    function copyAppsScript() {
+      copyText(APPS_SCRIPT_CODE, 'Copied Google Apps Script (Code.gs)!');
+    }
+
+    function buildWorkerLink(name) {
+      const cleanName = String(name || '').trim().slice(0, 24);
+      const base = (workerBaseUrl || defaultWorkerUrl()).trim();
+      const sep = base.includes('?') ? '&' : '?';
+      const syncParam = webhookUrl ? `sync=${encodeURIComponent(webhookUrl)}&` : '';
+      return `${base}${sep}${syncParam}worker=${encodeURIComponent(cleanName)}`;
+    }
+
+    function saveSyncConfig(e) {
+      e.preventDefault();
+      webhookUrl = document.getElementById('webhookInput').value.trim();
+      workerBaseUrl = document.getElementById('workerUrlInput').value.trim() || defaultWorkerUrl();
+      localStorage.setItem(SYNC_KEY, webhookUrl);
+      localStorage.setItem(WORKER_URL_KEY, workerBaseUrl);
+      renderWorkers();
+      loadDay(currentDay, true);
+    }
+
+    function createWorkerLink(e) {
+      e.preventDefault();
+      const input = document.getElementById('newWorkerName');
+      const name = input.value.trim();
+      if (!name) return;
+
+      if (!workers.includes(name)) {
+        workers.push(name);
+        localStorage.setItem(WORKERS_KEY, JSON.stringify(workers));
+      }
+      renderWorkers();
+
+      const link = buildWorkerLink(name);
+      latestGeneratedLink = link;
+      document.getElementById('latestLinkBox').classList.remove('hidden');
+      document.getElementById('latestLinkText').textContent = link;
+      copyText(link, `Copied unique link for ${name}!`);
+      input.value = '';
+    }
+
+    function copyLatestLink() {
+      if (latestGeneratedLink) {
+        copyText(latestGeneratedLink, 'Copied worker link!');
+      }
+    }
+
+    function renderWorkers() {
+      const el = document.getElementById('workerChips');
+      if (!workers.length) {
+        el.innerHTML = '<span class="text-xs text-slate-400">No worker links created yet.</span>';
+        return;
+      }
+      el.innerHTML = workers.map(w => {
+        const href = escapeAttr(buildWorkerLink(w));
+        const safeName = escapeHtml(w);
+        const attrName = escapeAttr(w);
+        return `
+          <div class="inline-flex items-center rounded-xl bg-indigo-50 border border-indigo-200 overflow-hidden">
+            <button
+              type="button"
+              data-worker="${attrName}"
+              onclick="copyText(buildWorkerLink(this.dataset.worker), 'Copied link for ' + this.dataset.worker + '!')"
+              class="min-h-[38px] px-3 py-1.5 text-xs font-extrabold text-indigo-900 hover:bg-indigo-100 transition"
+            >
+              📋 ${safeName}
+            </button>
+            <a
+              href="${href}"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open worker link"
+              class="min-h-[38px] px-2 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-100 border-l border-indigo-200 flex items-center"
+            >
+              ↗
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function postAction(body) {
+      if (!webhookUrl) {
+        saveDemoRows();
+        return true;
+      }
+      try {
+        await fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        return true;
+      } catch (_) {
+        showToast('Could not push update to Google Sheet.', 'error');
+        return false;
+      }
+    }
+
+    async function loadDay(tab, notify = false) {
+      currentDay = tab || todayStr();
+      const sel = document.getElementById('daySelect');
+      const existingOpts = Array.from(sel.options).map(o => o.value).filter(Boolean);
+      const baseTabs = Array.from(new Set([todayStr(), currentDay, ...existingOpts]));
+      sel.innerHTML = baseTabs.map(t => `<option value="${escapeAttr(t)}" ${t === currentDay ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+
+      if (!webhookUrl) {
+        sheetRows = loadDemoRows();
+        updateSyncIndicators(false);
+        renderTable();
+        if (notify) showToast('Loaded local demo rows (connect /exec URL for live sheet).', 'info');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${webhookUrl}?tab=${encodeURIComponent(currentDay)}&t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.ok) {
+          sheetRows = Array.isArray(data.rows) ? data.rows : [];
+          if (Array.isArray(data.tabs) && data.tabs.length) {
+            const allTabs = Array.from(new Set([todayStr(), ...data.tabs]));
+            sel.innerHTML = allTabs.map(t => `<option value="${escapeAttr(t)}" ${t === currentDay ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+          }
+          updateSyncIndicators(true);
+          renderTable();
+          if (notify) showToast(`Pulled ${sheetRows.length} row(s) from ${currentDay}.`, 'success');
+        }
+      } catch (_) {
+        updateSyncIndicators(false);
+        renderTable();
+        if (notify) showToast('Failed to fetch from Apps Script URL.', 'error');
+      }
+    }
+
+    function editIntoForm(idx) {
+      const r = sheetRows[idx];
+      if (!r) return;
+      document.getElementById('crudMain').value = r.mainPkg;
+      document.getElementById('crudSub').value = r.subPkg;
+      document.getElementById('c1').value = r.counts['1 Vaar'] || 0;
+      document.getElementById('c2').value = r.counts['2 Vaar'] || 0;
+      document.getElementById('c3').value = r.counts['3 Vaar'] || 0;
+      document.getElementById('c4All').value = r.counts['4 Vaar Allover'] || 0;
+      document.getElementById('c4Brd').value = r.counts['4 Vaar Border'] || 0;
+      document.getElementById('c1').focus();
+      showToast(`Loaded Main #${r.mainPkg} / Packet #${r.subPkg} into editor.`, 'info');
+    }
+
+    function resetCrudForm() {
+      ['crudMain', 'crudSub', 'c1', 'c2', 'c3', 'c4All', 'c4Brd'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+
+    async function saveCrudPacket(e) {
+      e.preventDefault();
+      const mainPkg = document.getElementById('crudMain').value.trim();
+      const subPkg = document.getElementById('crudSub').value.trim();
+      if (!mainPkg || !subPkg) return;
+
+      const counts = {
+        '1 Vaar': Math.max(0, Number(document.getElementById('c1').value) || 0),
+        '2 Vaar': Math.max(0, Number(document.getElementById('c2').value) || 0),
+        '3 Vaar': Math.max(0, Number(document.getElementById('c3').value) || 0),
+        '4 Vaar Allover': Math.max(0, Number(document.getElementById('c4All').value) || 0),
+        '4 Vaar Border': Math.max(0, Number(document.getElementById('c4Brd').value) || 0)
+      };
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const key = `${mainPkg}||${subPkg}`;
+
+      sheetRows = sheetRows.filter(r => `${r.mainPkg}||${r.subPkg}` !== key);
+      if (total > 0) {
+        sheetRows.push({ mainPkg, subPkg, counts, total });
+      }
+
+      renderTable();
+      resetCrudForm();
+      await postAction({ action: 'replaceRows', tab: currentDay, rows: sheetRows });
+      showToast(total > 0 ? `Saved Packet #${subPkg} (${total} pcs).` : `Removed Packet #${subPkg} (0 pcs).`, 'success');
+    }
+
+    async function deleteRow(idx) {
+      const target = sheetRows[idx];
+      if (!target) return;
+      sheetRows.splice(idx, 1);
+      renderTable();
+      await postAction({ action: 'deletePackets', tab: currentDay, packets: [target] });
+      showToast(`Deleted Main #${target.mainPkg} / Packet #${target.subPkg}.`, 'info');
+    }
+
+    async function clearDaySheet() {
+      sheetRows = [];
+      renderTable();
+      await postAction({ action: 'clearTab', tab: currentDay });
+      showToast(`Cleared sheet tab ${currentDay}.`, 'info');
+    }
+
+    function renderTable() {
+      document.getElementById('rowCount').textContent = sheetRows.length;
+      const body = document.getElementById('ownerBody');
+      const foot = document.getElementById('ownerFoot');
+
+      let t1 = 0, t2 = 0, t3 = 0, t4All = 0, t4Brd = 0, tGrand = 0;
+      sheetRows.forEach(r => {
+        t1 += Number(r.counts['1 Vaar']) || 0;
+        t2 += Number(r.counts['2 Vaar']) || 0;
+        t3 += Number(r.counts['3 Vaar']) || 0;
+        t4All += Number(r.counts['4 Vaar Allover']) || 0;
+        t4Brd += Number(r.counts['4 Vaar Border']) || 0;
+        tGrand += Number(r.total) || 0;
+      });
+
+      document.getElementById('statPacketCount').textContent = String(sheetRows.length);
+      document.getElementById('stat4VCount').textContent = String(t4All + t4Brd);
+      document.getElementById('statGrandTotal').textContent = String(tGrand);
+
+      if (!sheetRows.length) {
+        body.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">No packet rows on this day tab yet. Use the CRUD form above to add one.</td></tr>';
+        foot.classList.add('hidden');
+        return;
+      }
+
+      body.innerHTML = sheetRows.map((r, i) => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td onclick="openMetaCellEditor(${i}, 'mainPkg')" title="Click to edit Main #" class="py-2.5 px-3 mono font-extrabold text-amber-800 cursor-pointer hover:bg-amber-50 hover:underline">${escapeHtml(r.mainPkg)}</td>
+          <td onclick="openMetaCellEditor(${i}, 'subPkg')" title="Click to edit Packet #" class="py-2.5 px-3 mono font-extrabold text-sky-800 cursor-pointer hover:bg-sky-50 hover:underline">${escapeHtml(r.subPkg)}</td>
+          <td onclick="openCountCellEditor(${i}, '1 Vaar', ${r.counts['1 Vaar'] || 0})" title="Click to edit 1 Vaar" class="py-2.5 px-2 text-right mono cursor-pointer hover:bg-indigo-50 hover:underline">${r.counts['1 Vaar'] || '—'}</td>
+          <td onclick="openCountCellEditor(${i}, '2 Vaar', ${r.counts['2 Vaar'] || 0})" title="Click to edit 2 Vaar" class="py-2.5 px-2 text-right mono cursor-pointer hover:bg-indigo-50 hover:underline">${r.counts['2 Vaar'] || '—'}</td>
+          <td onclick="openCountCellEditor(${i}, '3 Vaar', ${r.counts['3 Vaar'] || 0})" title="Click to edit 3 Vaar" class="py-2.5 px-2 text-right mono cursor-pointer hover:bg-indigo-50 hover:underline">${r.counts['3 Vaar'] || '—'}</td>
+          <td onclick="openCountCellEditor(${i}, '4 Vaar Allover', ${r.counts['4 Vaar Allover'] || 0})" title="Click to edit 4 Vaar Allover" class="py-2.5 px-2 text-right mono font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50 hover:underline">${r.counts['4 Vaar Allover'] || '—'}</td>
+          <td onclick="openCountCellEditor(${i}, '4 Vaar Border', ${r.counts['4 Vaar Border'] || 0})" title="Click to edit 4 Vaar Border" class="py-2.5 px-2 text-right mono font-bold text-indigo-800 cursor-pointer hover:bg-indigo-50 hover:underline">${r.counts['4 Vaar Border'] || '—'}</td>
+          <td class="py-2.5 px-3 text-right mono font-extrabold text-slate-900">${r.total}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
+            <button type="button" onclick="editIntoForm(${i})" class="min-h-[34px] px-2 text-xs font-extrabold text-indigo-600 hover:underline">Form</button>
+            <button type="button" onclick="deleteRow(${i})" class="min-h-[34px] px-2 text-xs font-extrabold text-rose-600 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+
+      foot.innerHTML = `
+        <tr>
+          <td colspan="2" class="py-2.5 px-3 mono uppercase">TOTAL (${sheetRows.length})</td>
+          <td class="py-2.5 px-2 text-right mono">${t1}</td>
+          <td class="py-2.5 px-2 text-right mono">${t2}</td>
+          <td class="py-2.5 px-2 text-right mono">${t3}</td>
+          <td class="py-2.5 px-2 text-right mono text-emerald-300">${t4All}</td>
+          <td class="py-2.5 px-2 text-right mono text-indigo-300">${t4Brd}</td>
+          <td class="py-2.5 px-3 text-right mono text-amber-300">${tGrand}</td>
+          <td></td>
+        </tr>
+      `;
+      foot.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.className = `fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl border max-w-[92vw] text-center ${
+        type === 'success' ? 'bg-emerald-900 border-emerald-600 text-emerald-50' :
+        type === 'error' ? 'bg-rose-900 border-rose-600 text-rose-50' :
+        'bg-slate-900 border-slate-700 text-white'
+      }`;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('scriptCodeBlock').textContent = APPS_SCRIPT_CODE;
+      document.getElementById('webhookInput').value = webhookUrl;
+      document.getElementById('workerUrlInput').value = workerBaseUrl;
+      document.getElementById('voiceLangSelect').value = voiceLang;
+      renderWorkers();
+      loadDay(currentDay, false);
+    });
+  </script>
+</body>
+</html>
