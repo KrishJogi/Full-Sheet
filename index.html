@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vaar Camera Entry</title>
+  <title>Local Camera OCR Entry (No API)</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -22,9 +23,8 @@
       color: var(--text);
       padding: 16px;
     }
-    .container { max-width: 1040px; margin: 0 auto; }
+    .container { max-width: 1060px; margin: 0 auto; }
     h1 { font-size: 1.35rem; margin: 0 0 12px; }
-    h2 { font-size: 1.05rem; margin: 0 0 8px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -38,7 +38,7 @@
       gap: 10px;
     }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    input, button {
+    input, button, textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
@@ -63,7 +63,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.88rem;
-      min-width: 820px;
+      min-width: 840px;
     }
     th, td {
       border: 1px solid var(--border);
@@ -85,38 +85,18 @@
       margin-top: 10px;
       display: none;
     }
-    pre {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      overflow-x: auto;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      margin: 8px 0 0;
-    }
+    textarea { margin-top: 8px; min-height: 110px; font-family: monospace; font-size: 0.82rem; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>📸 Camera Inventory Entry</h1>
+    <h1>📸 Local Browser OCR Entry (No API Key)</h1>
 
     <div class="card">
       <div class="grid-2">
         <div>
-          <label for="apiKey">Gemini API Key (saved locally on device)</label>
-          <input id="apiKey" type="password" placeholder="Paste Gemini API key" />
-        </div>
-        <div>
-          <label for="scriptUrl">Google Apps Script Web App URL</label>
-          <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-top: 10px;">
-        <div>
           <label for="mainNo">Main #</label>
-          <input id="mainNo" type="text" placeholder="e.g. 36052 or 36565" />
+          <input id="mainNo" type="text" placeholder="e.g. 34749 or 36052" />
         </div>
         <div>
           <label for="targetTab">Target Sheet Tab Name</label>
@@ -124,18 +104,23 @@
         </div>
       </div>
 
+      <div style="margin-top: 10px;">
+        <label for="scriptUrl">Google Apps Script Web App URL</label>
+        <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
       <div style="margin-top: 12px;">
-        <label for="cameraInput">Take Photo or Choose Image</label>
+        <label for="cameraInput">Take Photo or Choose Image (Upright &amp; Right-Side Up)</label>
         <input id="cameraInput" type="file" accept="image/*" capture="environment" />
         <img id="previewImg" class="preview-img" alt="Preview" />
       </div>
 
       <div class="row-actions">
-        <button id="extractBtn" type="button">Extract Rows</button>
+        <button id="ocrBtn" type="button">Run Local OCR</button>
         <button id="addRowBtn" type="button" class="secondary">+ Add Blank Row</button>
         <button id="saveBtn" type="button" class="save">Save to Sheet</button>
       </div>
-      <div id="status" class="status">Ready.</div>
+      <div id="status" class="status">Ready (runs locally in browser via Tesseract.js).</div>
     </div>
 
     <div class="card">
@@ -161,116 +146,238 @@
       </div>
     </div>
 
-    <details class="card">
-      <summary style="cursor:pointer; font-weight:600;">Google Apps Script Code (Copy or Download Code.gs)</summary>
-      <div class="row-actions">
-        <button id="copyGasBtn" type="button" class="secondary">Copy Apps Script</button>
-        <button id="downloadGasBtn" type="button" class="secondary">Download Code.gs</button>
-      </div>
-      <script id="apps-script-source" type="text/plain">
-function doGet() {
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: "ok", message: "Inventory webhook active" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  try {
-    const payload = JSON.parse(e.postData.contents);
-    const sheetName = payload.sheetName || "Data Entry";
-    const rows = Array.isArray(payload.rows) ? payload.rows : [];
-
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName(sheetName);
-    if (!sheet) {
-      sheet = ss.insertSheet(sheetName);
-    }
-
-    const headers = [
-      "Main #", "Packet #", "Category/Material", "Width",
-      "1 Vaar", "2 Vaar", "3 Vaar", "4 Vaar Allover", "4 Vaar Border", "Total Pieces"
-    ];
-
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(headers);
-    }
-
-    const normalizedRows = rows.map(r => {
-      const v1 = Number(r[4]) || 0;
-      const v2 = Number(r[5]) || 0;
-      const v3 = Number(r[6]) || 0;
-      const v4a = Number(r[7]) || 0;
-      const v4b = Number(r[8]) || 0;
-      const totalPieces = v1 + v2 + v3 + v4a + v4b;
-      return [
-        r[0] ?? "",
-        r[1] ?? "",
-        r[2] || "Digital",
-        r[3] || "58 Inch",
-        v1,
-        v2,
-        v3,
-        v4a,
-        v4b,
-        totalPieces
-      ];
-    });
-
-    if (normalizedRows.length > 0) {
-      const startRow = sheet.getLastRow() + 1;
-      sheet.getRange(startRow, 1, normalizedRows.length, headers.length).setValues(normalizedRows);
-    }
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", appended: normalizedRows.length }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "error", message: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-      </script>
-      <pre id="gasCodePreview"></pre>
-    </details>
+    <div class="card">
+      <label for="rawOcr">Raw Local OCR Output (for quick checking)</label>
+      <textarea id="rawOcr" placeholder="Recognized lines will appear here..."></textarea>
+    </div>
   </div>
 
   <script>
-    const gasCodeText = document.getElementById("apps-script-source").textContent.trim();
-    document.getElementById("gasCodePreview").textContent = gasCodeText;
-
-    document.getElementById("copyGasBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(gasCodeText);
-        statusEl.textContent = "Google Apps Script copied to clipboard.";
-      } catch {
-        statusEl.textContent = "Select and copy the Apps Script code shown below.";
-      }
-    });
-
-    document.getElementById("downloadGasBtn").addEventListener("click", () => {
-      const blob = new Blob([gasCodeText + "\n"], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Code.gs";
-      a.click();
-      URL.revokeObjectURL(url);
-      statusEl.textContent = "Downloaded Code.gs.";
-    });
-
-    const apiKeyInput = document.getElementById("apiKey");
-    const scriptUrlInput = document.getElementById("scriptUrl");
     const mainNoInput = document.getElementById("mainNo");
     const targetTabInput = document.getElementById("targetTab");
+    const scriptUrlInput = document.getElementById("scriptUrl");
     const cameraInput = document.getElementById("cameraInput");
     const previewImg = document.getElementById("previewImg");
     const rowsBody = document.getElementById("rowsBody");
+    const rawOcrEl = document.getElementById("rawOcr");
     const statusEl = document.getElementById("status");
 
-    apiKeyInput.value = localStorage.getItem("gemini_api_key") || "";
     scriptUrlInput.value = localStorage.getItem("gas_web_app_url") || "";
     targetTabInput.value = localStorage.getItem("target_sheet_tab") || "Data Entry";
 
-    apiKeyInput.addEventListener("change", () => localStorage.setItem("gemini_api_key", apiKeyInput.value.trim()));
-    scriptUrlInput.addEventListener("change", () => localStorage.setItem("gas_web_app_url", script
+    scriptUrlInput.addEventListener("change", () => localStorage.setItem("gas_web_app_url", scriptUrlInput.value.trim()));
+    targetTabInput.addEventListener("change", () => localStorage.setItem("target_sheet_tab", targetTabInput.value.trim()));
+
+    let selectedFile = null;
+
+    cameraInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        previewImg.src = reader.result;
+        previewImg.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function num(val) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function recalcRow(tr) {
+      const inputs = tr.querySelectorAll("input");
+      inputs[9].value =
+        num(inputs[4].value) +
+        num(inputs[5].value) +
+        num(inputs[6].value) +
+        num(inputs[7].value) +
+        num(inputs[8].value);
+    }
+
+    function addRow(data = {}) {
+      const tr = document.createElement("tr");
+      const v1 = num(data.vaar_1);
+      const v2 = num(data.vaar_2);
+      const v3 = num(data.vaar_3);
+      const v4a = num(data.vaar_4_allover);
+      const v4b = num(data.vaar_4_border);
+      const total = v1 + v2 + v3 + v4a + v4b;
+
+      const values = [
+        data.main_no ?? mainNoInput.value.trim(),
+        data.packet_no ?? "",
+        data.category_material ?? "Digital",
+        data.width ?? "58 Inch",
+        v1, v2, v3, v4a, v4b, total
+      ];
+
+      values.forEach((val, idx) => {
+        const td = document.createElement("td");
+        const inp = document.createElement("input");
+        inp.value = val;
+        if (idx >= 4 && idx <= 8) {
+          inp.type = "number";
+          inp.step = "any";
+          inp.addEventListener("input", () => recalcRow(tr));
+        } else if (idx === 9) {
+          inp.type = "number";
+          inp.readOnly = true;
+        } else {
+          inp.type = "text";
+        }
+        td.appendChild(inp);
+        tr.appendChild(td);
+      });
+
+      const delTd = document.createElement("td");
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "✕";
+      delBtn.className = "secondary";
+      delBtn.style.padding = "4px 8px";
+      delBtn.addEventListener("click", () => tr.remove());
+      delTd.appendChild(delBtn);
+      tr.appendChild(delTd);
+
+      rowsBody.appendChild(tr);
+    }
+
+    function parseLinesToRows(rawText) {
+      const mainVal = mainNoInput.value.trim();
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const parsed = [];
+      for (const line of lines) {
+        const tokens = line.match(/\d+/g);
+        if (!tokens || tokens.length < 2) continue;
+
+        let packetNo = "";
+        let counts = [];
+
+        if (tokens.length >= 6) {
+          packetNo = tokens[0];
+          counts = tokens.slice(1, 6).map(Number);
+        } else {
+          counts = tokens.slice(0, 5).map(Number);
+        }
+
+        while (counts.length < 5) counts.push(0);
+
+        parsed.push({
+          main_no: mainVal,
+          packet_no: packetNo,
+          category_material: "Digital",
+          width: "58 Inch",
+          vaar_1: counts[0],
+          vaar_2: counts[1],
+          vaar_3: counts[2],
+          vaar_4_allover: counts[3],
+          vaar_4_border: counts[4]
+        });
+      }
+      return parsed;
+    }
+
+    document.getElementById("addRowBtn").addEventListener("click", () => addRow());
+
+    document.getElementById("ocrBtn").addEventListener("click", async () => {
+      if (!selectedFile) {
+        statusEl.textContent = "Choose or capture a photo first.";
+        return;
+      }
+
+      const btn = document.getElementById("ocrBtn");
+      btn.disabled = true;
+      statusEl.textContent = "Running local OCR in browser...";
+
+      try {
+        const worker = await Tesseract.createWorker("eng", 1, {
+          logger: (m) => {
+            if (m.status === "recognizing text" && typeof m.progress === "number") {
+              statusEl.textContent = `Local OCR: ${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+
+        await worker.setParameters({
+          tessedit_char_whitelist: "0123456789 "
+        });
+
+        const { data } = await worker.recognize(selectedFile);
+        await worker.terminate();
+
+        const text = data.text || "";
+        rawOcrEl.value = text.trim();
+
+        const rows = parseLinesToRows(text);
+        rowsBody.innerHTML = "";
+        rows.forEach(r => addRow(r));
+        if (!rows.length) addRow();
+
+        statusEl.textContent = `Local OCR finished (${rows.length} candidate rows). Please verify every cell before saving—local OCR on handwriting often needs manual fixes.`;
+      } catch (err) {
+        statusEl.textContent = `Local OCR error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      const scriptUrl = scriptUrlInput.value.trim();
+      const sheetName = targetTabInput.value.trim() || "Data Entry";
+      if (!scriptUrl) {
+        statusEl.textContent = "Enter your Google Apps Script Web App URL first.";
+        return;
+      }
+
+      const rows = [];
+      rowsBody.querySelectorAll("tr").forEach(tr => {
+        recalcRow(tr);
+        const inputs = tr.querySelectorAll("input");
+        rows.push([
+          inputs[0].value.trim(),
+          inputs[1].value.trim(),
+          inputs[2].value.trim() || "Digital",
+          inputs[3].value.trim() || "58 Inch",
+          num(inputs[4].value),
+          num(inputs[5].value),
+          num(inputs[6].value),
+          num(inputs[7].value),
+          num(inputs[8].value),
+          num(inputs[9].value)
+        ]);
+      });
+
+      if (!rows.length) {
+        statusEl.textContent = "No rows to save.";
+        return;
+      }
+
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      statusEl.textContent = "Saving rows to Google Sheet...";
+
+      try {
+        await fetch(scriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ sheetName, rows })
+        });
+        statusEl.textContent = `Sent ${rows.length} rows to "${sheetName}".`;
+      } catch (err) {
+        statusEl.textContent = `Save error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
