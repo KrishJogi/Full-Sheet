@@ -85,9 +85,9 @@
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-1 sm:gap-2 min-w-0">
       <!-- Brand + Quick Main # Pill -->
       <div class="flex items-center gap-1 sm:gap-2 min-w-0 flex-1 overflow-hidden">
-        <div class="w-6 h-6 sm:w-9 sm:h-9 rounded-lg bg-indigo-500 text-white font-extrabold flex items-center justify-center text-xs sm:text-sm shadow-sm shrink-0">
+        <button type="button" id="brandOwnerToggleBtn" title="VaarLog — Double-tap or use Owner button for Command Dashboard" class="w-6 h-6 sm:w-9 sm:h-9 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold flex items-center justify-center text-xs sm:text-sm shadow-sm shrink-0 transition active:scale-95">
           V
-        </div>
+        </button>
         <div class="min-w-0 shrink">
           <div class="flex items-center gap-1">
             <h1 class="font-extrabold text-xs sm:text-base tracking-tight leading-none truncate text-white">VaarLog</h1>
@@ -125,6 +125,11 @@
           <span>📊</span>
           <span class="hidden sm:inline">Sheet</span>
         </button>
+
+        <button type="button" id="openOwnerPortalBtn" aria-label="Owner Command Dashboard" class="min-h-[32px] sm:min-h-[34px] flex items-center gap-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg shadow-sm shrink-0 transition active:scale-95" title="Open Owner Command Dashboard & Google Sheets Sync">
+          <span>👑</span>
+          <span class="hidden md:inline">Owner</span>
+        </button>
       </div>
     </div>
   </header>
@@ -137,7 +142,7 @@
         <span id="workerBannerDetails" class="mono font-bold truncate">Worker: —</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="workerSyncStatusPill" class="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold">● Connecting Online Sync...</span>
+        <span id="workerSyncStatusPill" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600 text-[10px] font-extrabold">● Sheet Ready</span>
       </div>
     </div>
   </div>
@@ -151,24 +156,58 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-base sm:text-lg font-extrabold text-white leading-tight">Owner Command Dashboard</h2>
-            <span id="ownerCloudStatusBadge" class="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold">● Connecting Online...</span>
+            <span id="ownerSheetStatusBadge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600 text-[10px] font-extrabold">● Sheet URL Not Set</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Generate permanent customized worker links &amp; monitor real-time floor counting across all devices</p>
+          <p class="text-xs text-slate-400 mt-0.5">Insert &amp; fetch floor counts via Google Sheets Apps Script • Issue permanent worker links</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button type="button" id="copySecretOwnerUrlBtn" class="min-h-[40px] px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-extrabold transition active:scale-95" title="Copy secret Owner URL to bookmark">
           🔐 Copy Owner URL
         </button>
         <button type="button" id="ownerRefreshBtn" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold transition active:scale-95">
-          🔄 Refresh Feed
+          ⬇ Fetch Sheet
         </button>
         <button type="button" id="exitOwnerPortalBtn" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
           ← Switch to Worker Counter
         </button>
       </div>
     </div>
+
+    <!-- GOOGLE SHEETS APPS SCRIPT CONNECTION & CODE PANEL -->
+    <section class="bg-slate-900 rounded-2xl border border-emerald-500/40 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Google Sheets Backend (Apps Script Web App)</span>
+          <p class="text-xs text-slate-400 mt-0.5">Deploy the Apps Script below in your Google Sheet as a Web App (Execute as: <strong>Me</strong>, Access: <strong>Anyone</strong>), then paste its URL here.</p>
+        </div>
+        <button type="button" id="toggleAppsScriptBoxBtn" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+          📜 Show / Copy Apps Script
+        </button>
+      </div>
+
+      <form id="sheetWebhookForm" class="flex flex-col sm:flex-row gap-2">
+        <input id="appsScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="mono min-h-[42px] flex-1 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400 bg-slate-950 text-emerald-200 placeholder-slate-500" />
+        <button type="submit" class="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shrink-0 transition active:scale-95">
+          💾 Save &amp; Fetch Sheet
+        </button>
+        <button type="button" id="testSheetSyncBtn" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold shrink-0 transition active:scale-95">
+          🔄 Push Snapshot
+        </button>
+      </form>
+
+      <!-- Collapsible Google Apps Script Code Box -->
+      <div id="appsScriptCodePanel" class="hidden pt-2 border-t border-slate-800 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Code.gs — Paste into Extensions &gt; Apps Script in Google Sheets</span>
+          <button type="button" id="copyAppsScriptCodeBtn" class="min-h-[36px] px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+            📋 Copy Apps Script Code
+          </button>
+        </div>
+        <textarea id="appsScriptCodeTextarea" rows="16" readonly class="mono w-full text-[11px] leading-relaxed p-3 rounded-xl border border-slate-700 bg-slate-950 text-emerald-200 focus:outline-none"></textarea>
+      </div>
+    </section>
 
     <!-- Owner KPI Overview Strip -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -180,7 +219,7 @@
       <div class="bg-slate-900 rounded-2xl border border-slate-800 p-3.5">
         <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Pieces Counted</div>
         <div id="ownerKpiPieces" class="mono text-2xl font-extrabold text-emerald-300 mt-1">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Across all floor workers</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Fetched from Google Sheet</div>
       </div>
       <div class="bg-slate-900 rounded-2xl border border-slate-800 p-3.5">
         <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Packets Logged</div>
@@ -189,7 +228,7 @@
       </div>
       <div class="bg-slate-900 rounded-2xl border border-slate-800 p-3.5">
         <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Latest Floor Update</div>
-        <div id="ownerKpiLastActive" class="mono text-sm sm:text-base font-extrabold text-amber-300 mt-1.5 truncate">Waiting for activity...</div>
+        <div id="ownerKpiLastActive" class="mono text-sm sm:text-base font-extrabold text-amber-300 mt-1.5 truncate">Waiting for sheet data...</div>
         <div id="ownerKpiLastWorker" class="text-[11px] text-slate-400 mt-0.5 truncate">—</div>
       </div>
     </div>
@@ -202,7 +241,7 @@
         <section class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">1. Create Permanent Worker Link</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30">Cloud Synced URL</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30">Google Sheet URL</span>
           </div>
 
           <form id="createWorkerLinkForm" class="space-y-3">
@@ -212,7 +251,7 @@
             </div>
 
             <button type="submit" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-[0.99]">
-              🔗 Generate Permanent Worker Link
+              🔗 Generate &amp; Save Worker Link to Sheet
             </button>
           </form>
 
@@ -249,8 +288,8 @@
         <section class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-sm">
           <div class="px-4 py-3 border-b border-slate-800 bg-slate-950/70 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Live Worker Progress &amp; Packet Log</h3>
-              <p class="text-[11px] text-slate-400">Real-time online feed of every packet &amp; piece counted by workers on their devices</p>
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Fetched Sheet Progress &amp; Packet Log</h3>
+              <p class="text-[11px] text-slate-400">Inserted &amp; fetched from Google Sheets across floor workers</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="ownerWorkerFilterSelect" aria-label="Filter by worker" class="min-h-[38px] bg-slate-800 text-slate-100 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-600 focus:outline-none focus:border-amber-400">
@@ -280,7 +319,7 @@
               <tbody id="ownerLiveTableBody" class="divide-y divide-slate-800 text-xs sm:text-sm"></tbody>
             </table>
             <div id="ownerEmptyActivityState" class="py-12 text-center text-slate-400 text-xs sm:text-sm font-medium px-4">
-              No worker counts reported yet. Create a permanent worker link on the left and share it with your floor worker to see live progress here.
+              No Google Sheet worker counts fetched yet. Connect your Apps Script Web App URL above and create a permanent worker link to start inserting and fetching counts.
             </div>
           </div>
         </section>
@@ -480,8 +519,11 @@
             </button>
           </div>
 
-          <!-- Sheet Export Actions -->
+          <!-- Sheet Export & Fetch Actions -->
           <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="workerFetchSheetBtn" class="min-h-[44px] px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition shadow-sm active:scale-95" title="Fetch latest rows from connected Google Sheet">
+              ⬇ Fetch Sheet
+            </button>
             <button type="button" id="copySheetsBtn" class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shadow-sm active:scale-95" title="Copy 1-row-per-packet summary to paste directly into Google Sheets">
               📋 Copy Summary
             </button>
@@ -666,7 +708,7 @@
           <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base shrink-0">🎙️</div>
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-extrabold leading-tight truncate">Voice &amp; Accent Trainer</h2>
-            <p class="text-[11px] text-slate-400 truncate">Syncs pronunciation rules online across devices</p>
+            <p class="text-[11px] text-slate-400 truncate">Syncs pronunciation rules with Google Sheet</p>
           </div>
         </div>
         <button type="button" id="closeTrainerModalBtn" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-extrabold border border-slate-600 shrink-0 transition">
@@ -865,7 +907,7 @@
           </div>
 
           <div id="learnedRulesDrawer" class="hidden p-2.5 rounded-xl bg-slate-950 border border-emerald-700/50 space-y-1.5 max-h-28 overflow-y-auto">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Synced Rules (Tap ✕ to delete)</div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Learned Rules (Tap ✕ to delete)</div>
             <div id="learnedRulesList" class="flex flex-wrap gap-1.5 text-xs"></div>
           </div>
 
@@ -879,70 +921,188 @@
   <!-- Hidden textarea fallback for reliable clipboard copying -->
   <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    window.__vaarlogCloud = {
-      enabled: false,
-      ready: false,
-      db: null,
-      auth: null,
-      user: null,
-      appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
-      doc,
-      getDoc,
-      setDoc,
-      deleteDoc,
-      onSnapshot,
-      collection
-    };
-
-    (async function initCloudSync() {
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        window.__vaarlogCloud.db = db;
-        window.__vaarlogCloud.auth = auth;
-        window.__vaarlogCloud.enabled = true;
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, (user) => {
-          window.__vaarlogCloud.user = user;
-          window.__vaarlogCloud.ready = Boolean(user);
-          if (user && typeof window.onVaarlogCloudReady === 'function') {
-            window.onVaarlogCloudReady();
-          }
-        });
-      } catch (err) {
-        window.__vaarlogCloud.enabled = false;
-      }
-    })();
-  </script>
-
   <script>
     // =========================================================================
-    // 1. APPLICATION STATE, CLOUD SYNC, OWNER PORTAL & WORKER LINK PERSISTENCE
+    // 1. APPLICATION STATE & GOOGLE SHEETS APPS SCRIPT BACKEND
     // =========================================================================
     const CATEGORY_SEQUENCE = ['1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border'];
 
-    // Parse URL parameters for Permanent Worker Link or Direct Owner Mode
+    const GOOGLE_APPS_SCRIPT_CODE = `/**
+ * VaarLog Google Sheets Backend (Code.gs)
+ * 1. Open your Google Sheet -> Extensions -> Apps Script
+ * 2. Paste this entire code and Save
+ * 3. Click Deploy -> New deployment -> Web app
+ *    - Execute as: Me
+ *    - Who has access: Anyone
+ * 4. Copy the Web App /exec URL and paste it into VaarLog Owner Portal
+ */
+
+const SPREADSHEET = SpreadsheetApp.getActiveSpreadsheet();
+
+function getOrCreateSheet(name, headers) {
+  let sheet = SPREADSHEET.getSheetByName(name);
+  if (!sheet) {
+    sheet = SPREADSHEET.insertSheet(name);
+    sheet.appendRow(headers);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  try {
+    const workersSheet = getOrCreateSheet('Workers', ['token', 'name', 'url', 'createdAt']);
+    const reportsSheet = getOrCreateSheet('WorkerReports', ['workerToken', 'workerName', 'totalPieces', 'packetCount', 'updatedAt', 'updatedTimeStr', 'snapshotJson']);
+    const aliasesSheet = getOrCreateSheet('Aliases', ['phrase', 'target', 'updatedAt']);
+
+    const workers = readSheetRows(workersSheet).map(r => ({
+      token: String(r.token || ''),
+      name: String(r.name || ''),
+      url: String(r.url || ''),
+      createdAt: Number(r.createdAt) || 0
+    })).filter(w => w.token);
+
+    const reports = {};
+    readSheetRows(reportsSheet).forEach(r => {
+      const tok = String(r.workerToken || '');
+      if (!tok) return;
+      let parsedSnap = {};
+      try {
+        parsedSnap = r.snapshotJson ? JSON.parse(r.snapshotJson) : {};
+      } catch (err) {
+        parsedSnap = {};
+      }
+      reports[tok] = {
+        workerToken: tok,
+        workerName: String(r.workerName || parsedSnap.workerName || tok),
+        activeMainPkg: String(parsedSnap.activeMainPkg || ''),
+        activeSubPkg: String(parsedSnap.activeSubPkg || 'Direct 1'),
+        polyester: Boolean(parsedSnap.polyester),
+        inch44: Boolean(parsedSnap.inch44),
+        batchCounter: Number(parsedSnap.batchCounter) || 0,
+        logs: Array.isArray(parsedSnap.logs) ? parsedSnap.logs : [],
+        groupedRows: Array.isArray(parsedSnap.groupedRows) ? parsedSnap.groupedRows : [],
+        totalPieces: Number(r.totalPieces) || 0,
+        packetCount: Number(r.packetCount) || 0,
+        updatedAt: Number(r.updatedAt) || 0,
+        updatedTimeStr: String(r.updatedTimeStr || '')
+      };
+    });
+
+    const aliases = {};
+    readSheetRows(aliasesSheet).forEach(r => {
+      if (r.phrase && r.target) {
+        aliases[String(r.phrase)] = String(r.target);
+      }
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, workers, reports, aliases }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const action = payload.action || '';
+
+    if (action === 'upsertWorkerLink') {
+      const w = payload.worker || {};
+      const sheet = getOrCreateSheet('Workers', ['token', 'name', 'url', 'createdAt']);
+      upsertByKey(sheet, 'token', w.token, {
+        token: w.token,
+        name: w.name,
+        url: w.url,
+        createdAt: w.createdAt || Date.now()
+      });
+    } else if (action === 'deleteWorkerLink') {
+      const token = payload.token || '';
+      const sheet = getOrCreateSheet('Workers', ['token', 'name', 'url', 'createdAt']);
+      deleteByKey(sheet, 'token', token);
+    } else if (action === 'upsertWorkerReport') {
+      const rep = payload.report || {};
+      const sheet = getOrCreateSheet('WorkerReports', ['workerToken', 'workerName', 'totalPieces', 'packetCount', 'updatedAt', 'updatedTimeStr', 'snapshotJson']);
+      upsertByKey(sheet, 'workerToken', rep.workerToken, {
+        workerToken: rep.workerToken,
+        workerName: rep.workerName,
+        totalPieces: rep.totalPieces || 0,
+        packetCount: rep.packetCount || 0,
+        updatedAt: rep.updatedAt || Date.now(),
+        updatedTimeStr: rep.updatedTimeStr || '',
+        snapshotJson: JSON.stringify(rep)
+      });
+    } else if (action === 'saveAliases') {
+      const aliases = payload.aliases || {};
+      const sheet = getOrCreateSheet('Aliases', ['phrase', 'target', 'updatedAt']);
+      sheet.clearContents();
+      sheet.appendRow(['phrase', 'target', 'updatedAt']);
+      const now = Date.now();
+      Object.entries(aliases).forEach(([phrase, target]) => {
+        sheet.appendRow([phrase, target, now]);
+      });
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function readSheetRows(sheet) {
+  const values = sheet.getDataRange().getValues();
+  if (values.length <= 1) return [];
+  const headers = values[0];
+  return values.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = row[idx]; });
+    return obj;
+  });
+}
+
+function upsertByKey(sheet, keyColName, keyVal, rowObj) {
+  const data = sheet.getDataRange().getValues();
+  const headers = data[0];
+  const keyIdx = headers.indexOf(keyColName);
+  const newRow = headers.map(h => rowObj[h] !== undefined ? rowObj[h] : '');
+
+  for (let r = 1; r < data.length; r++) {
+    if (String(data[r][keyIdx]) === String(keyVal)) {
+      sheet.getRange(r + 1, 1, 1, headers.length).setValues([newRow]);
+      return;
+    }
+  }
+  sheet.appendRow(newRow);
+}
+
+function deleteByKey(sheet, keyColName, keyVal) {
+  const data = sheet.getDataRange().getValues();
+  const headers = data[0];
+  const keyIdx = headers.indexOf(keyColName);
+  for (let r = data.length - 1; r >= 1; r--) {
+    if (String(data[r][keyIdx]) === String(keyVal)) {
+      sheet.deleteRow(r + 1);
+    }
+  }
+}`;
+
+    // Parse URL parameters for Permanent Worker Link, Sheet URL, or Direct Owner Mode
     const urlParams = new URLSearchParams(window.location.search);
     const initialModeParam = (urlParams.get('mode') || '').toLowerCase();
     const assignedWorkerToken = (urlParams.get('worker') || '').trim();
     const assignedWorkerName = (urlParams.get('name') || '').trim();
+    const sheetParamUrl = (urlParams.get('sheet') || '').trim();
 
-    // In-memory state synced with Firestore across devices
+    let googleSheetWebAppUrl = sheetParamUrl;
+
     const state = {
       portalMode: initialModeParam === 'owner' ? 'owner' : 'worker',
       workerToken: assignedWorkerToken || 'local-floor-worker',
@@ -964,77 +1124,159 @@
       logs: []
     };
 
-    // Owner Portal Registry & Live Reports (In-Memory + Firestore Synced)
+    // In-memory Google Sheet mirror state
     let ownerWorkerLinks = [];
     let ownerWorkerReports = {};
-    let ownerUnsubscribeLinks = null;
-    let ownerUnsubscribeReports = null;
-    let workerUnsubscribeSession = null;
-    let aliasesUnsubscribe = null;
-    let isApplyingRemoteState = false;
-    let cloudSyncDebounceTimer = null;
+    let sheetSyncDebounceTimer = null;
+    let isApplyingSheetData = false;
 
     let cachedGroupedRows = [];
     let learnedAliases = {};
     let toastTimer = null;
 
     /**
-- Saves custom pronunciation rules to the shared Firestore public collection
-- so all worker devices benefit from learned floor pronunciations.
+- Updates the Sheet status badge in Owner Portal and Worker Session Banner.
      */
-    async function saveLearnedAliasesToCloud() {
-      const cloud = window.__vaarlogCloud;
-      if (!cloud || !cloud.ready || !cloud.db || !cloud.user) return;
-      try {
-        const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'shared_config', 'learned_aliases');
-        await cloud.setDoc(ref, { aliases: learnedAliases, updatedAt: Date.now() });
-      } catch (e) {
-        // Ignore background cloud sync error
+    function updateSheetStatusIndicators(statusText, tone = 'neutral') {
+      const ownerBadge = document.getElementById('ownerSheetStatusBadge');
+      const workerPill = document.getElementById('workerSyncStatusPill');
+
+      const clsMap = {
+        ok: 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold',
+        syncing: 'px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-600/50 text-[10px] font-extrabold',
+        error: 'px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-600/50 text-[10px] font-extrabold',
+        neutral: 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600 text-[10px] font-extrabold'
+      };
+      const cls = clsMap[tone] || clsMap.neutral;
+
+      if (ownerBadge) {
+        ownerBadge.textContent = statusText;
+        ownerBadge.className = cls;
+      }
+      if (workerPill) {
+        workerPill.textContent = statusText;
+        workerPill.className = cls;
       }
     }
 
     /**
-- Subscribes to shared pronunciation aliases in Firestore.
+- Sends a POST action to the deployed Google Apps Script Web App URL to insert/update
+- records in the Google Sheet.
      */
-    function startAliasesRealtimeSync() {
-      const cloud = window.__vaarlogCloud;
-      if (!cloud || !cloud.ready || !cloud.db || !cloud.user || aliasesUnsubscribe) return;
+    async function postToGoogleSheet(payloadObj) {
+      if (!googleSheetWebAppUrl) return false;
+      updateSheetStatusIndicators('● Inserting to Sheet...', 'syncing');
       try {
-        const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'shared_config', 'learned_aliases');
-        aliasesUnsubscribe = cloud.onSnapshot(ref, (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
-            if (data && data.aliases && typeof data.aliases === 'object') {
-              learnedAliases = { ...learnedAliases, ...data.aliases };
-              renderLearnedRulesDrawer();
+        await fetch(googleSheetWebAppUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payloadObj)
+        });
+        updateSheetStatusIndicators('● Google Sheet Synced', 'ok');
+        return true;
+      } catch (err) {
+        updateSheetStatusIndicators('● Sheet Post Error', 'error');
+        return false;
+      }
+    }
+
+    /**
+- Fetches workers, worker reports, and pronunciation aliases from the Google Apps Script
+- Web App via GET and hydrates the UI.
+     */
+    async function fetchFromGoogleSheet(showFeedback = false) {
+      if (!googleSheetWebAppUrl) {
+        if (showFeedback) {
+          showToast('Paste your Google Apps Script Web App URL in Owner Portal first', 'info');
+        }
+        updateSheetStatusIndicators('● Sheet URL Not Set', 'neutral');
+        return false;
+      }
+
+      updateSheetStatusIndicators('● Fetching Sheet...', 'syncing');
+      try {
+        const sep = googleSheetWebAppUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${googleSheetWebAppUrl}${sep}action=fetch&t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error(data?.error || 'Invalid sheet response');
+        }
+
+        isApplyingSheetData = true;
+        try {
+          if (Array.isArray(data.workers)) {
+            ownerWorkerLinks = data.workers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          }
+          if (data.reports && typeof data.reports === 'object') {
+            ownerWorkerReports = { ...ownerWorkerReports, ...data.reports };
+            const myReport = data.reports[state.workerToken];
+            if (myReport && Array.isArray(myReport.logs) && myReport.logs.length > 0 && state.logs.length === 0) {
+              state.logs = myReport.logs;
+              state.mainPkg = myReport.activeMainPkg || state.mainPkg;
+              state.subPkg = myReport.activeSubPkg || state.subPkg;
+              state.polyester = Boolean(myReport.polyester);
+              state.inch44 = Boolean(myReport.inch44);
+              state.batchCounter = Math.max(state.batchCounter, Number(myReport.batchCounter) || 0);
+              updateContextUI();
+              renderTables();
             }
           }
-        }, () => {});
-      } catch (e) {
-        // Ignore listener error
+          if (data.aliases && typeof data.aliases === 'object') {
+            learnedAliases = { ...learnedAliases, ...data.aliases };
+            renderLearnedRulesDrawer();
+          }
+        } finally {
+          isApplyingSheetData = false;
+        }
+
+        updateSheetStatusIndicators('● Google Sheet Connected', 'ok');
+        renderOwnerDashboard();
+        if (showFeedback) {
+          showToast('Fetched latest data from Google Sheet', 'success');
+        }
+        return true;
+      } catch (err) {
+        updateSheetStatusIndicators('● Fetch Failed (Check Web App)', 'error');
+        if (showFeedback) {
+          showToast('Could not fetch from Sheet — check Apps Script deployment', 'error');
+        }
+        return false;
       }
     }
 
     /**
-- Builds a permanent, self-contained Worker URL fixing only the worker's
-- unique token and Worker Name / Table #.
+- Saves pronunciation rules to the Google Sheet via Apps Script.
+     */
+    async function saveLearnedAliasesToSheet() {
+      if (!googleSheetWebAppUrl || isApplyingSheetData) return;
+      await postToGoogleSheet({ action: 'saveAliases', aliases: learnedAliases });
+    }
+
+    /**
+- Builds a permanent Worker URL fixing only the worker's unique token and Worker Name / Table #
+- (and includes ?sheet= when configured so shared links connect to the same Sheet).
      */
     function buildPermanentWorkerUrl(linkObj) {
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const params = new URLSearchParams();
       params.set('worker', linkObj.token);
       params.set('name', linkObj.name);
+      if (googleSheetWebAppUrl) {
+        params.set('sheet', googleSheetWebAppUrl);
+      }
       return `${baseUrl}?${params.toString()}`;
     }
 
     /**
-- Generates and stores a new permanent worker link in Firestore from the Owner Portal
-- fixing only the Worker Name / Table #.
+- Generates a new permanent worker link and inserts it into the Google Sheet.
      */
     async function handleCreateWorkerLink(event) {
       event.preventDefault();
       const nameInput = document.getElementById('ownerWorkerNameInput');
-
       const workerName = nameInput ? nameInput.value.trim() : '';
       if (!workerName) {
         showToast('Enter a worker name or table number', 'error');
@@ -1054,38 +1296,25 @@
 
       ownerWorkerLinks.unshift(linkRecord);
 
-      const cloud = window.__vaarlogCloud;
-      if (cloud && cloud.ready && cloud.db && cloud.user) {
-        try {
-          const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_links', token);
-          await cloud.setDoc(ref, linkRecord);
+      const initialReport = {
+        workerToken: token,
+        workerName: linkRecord.name,
+        activeMainPkg: '',
+        activeSubPkg: 'Direct 1',
+        polyester: false,
+        inch44: false,
+        batchCounter: 0,
+        logs: [],
+        groupedRows: [],
+        totalPieces: 0,
+        packetCount: 0,
+        updatedAt: Date.now(),
+        updatedTimeStr: 'Link Created'
+      };
+      ownerWorkerReports[token] = initialReport;
 
-          // Pre-create initial online worker session document so the worker appears immediately
-          const reportRef = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports', token);
-          await cloud.setDoc(reportRef, {
-            workerToken: token,
-            workerName: linkRecord.name,
-            isAssignedLink: true,
-            activeMainPkg: '',
-            activeSubPkg: 'Direct 1',
-            polyester: false,
-            inch44: false,
-            audioMode: 'speed',
-            voiceLang: 'en-IN',
-            batchCounter: 0,
-            logs: [],
-            totalPieces: 0,
-            packetCount: 0,
-            groupedRows: [],
-            updatedAt: Date.now(),
-            updatedTimeStr: 'Link Created'
-          });
-        } catch (err) {
-          showToast('Saved link in session — check online connection', 'error');
-        }
-      } else {
-        showToast('Online sync connecting — link generated', 'info');
-      }
+      await postToGoogleSheet({ action: 'upsertWorkerLink', worker: linkRecord });
+      await postToGoogleSheet({ action: 'upsertWorkerReport', report: initialReport });
 
       const resultBox = document.getElementById('generatedLinkResultBox');
       const urlInput = document.getElementById('generatedWorkerUrlInput');
@@ -1100,7 +1329,7 @@
       if (nameInput) nameInput.value = '';
 
       renderOwnerDashboard();
-      showToast(`Permanent link created for ${workerName}`, 'success');
+      showToast(`Worker link created for ${workerName}`, 'success');
     }
 
     /**
@@ -1119,8 +1348,12 @@
         }
         if (workerMain) workerMain.classList.add('hidden');
         if (workerDock) workerDock.classList.add('hidden');
-        startOwnerRealtimeListeners();
+        const urlInput = document.getElementById('appsScriptUrlInput');
+        if (urlInput && googleSheetWebAppUrl) urlInput.value = googleSheetWebAppUrl;
         renderOwnerDashboard();
+        if (googleSheetWebAppUrl) {
+          fetchFromGoogleSheet(false);
+        }
       } else {
         if (ownerView) {
           ownerView.classList.add('hidden');
@@ -1132,27 +1365,23 @@
     }
 
     /**
-- Publishes the worker's full state and live packet summary snapshot directly
-- to Firestore so the Owner Portal and the worker's own device stay synced online.
+- Inserts/updates this worker's current packet summary snapshot into the Google Sheet.
      */
-    async function publishWorkerSnapshotToOwner() {
+    async function publishWorkerSnapshotToSheet() {
       const groupedRows = buildGroupedPacketSummary(state.logs);
       const totalPieces = groupedRows.reduce((sum, g) => sum + (Number(g.total) || 0), 0);
       const snapshot = {
         workerToken: state.workerToken,
         workerName: state.workerName,
-        isAssignedLink: state.isAssignedLink,
         activeMainPkg: state.mainPkg || '',
         activeSubPkg: state.subPkg || 'Direct 1',
         polyester: Boolean(state.polyester),
         inch44: Boolean(state.inch44),
-        audioMode: state.audioMode,
-        voiceLang: state.voiceLang,
         batchCounter: Number(state.batchCounter) || 0,
         logs: state.logs,
+        groupedRows,
         totalPieces,
         packetCount: groupedRows.length,
-        groupedRows,
         updatedAt: Date.now(),
         updatedTimeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
       };
@@ -1163,196 +1392,37 @@
         renderOwnerDashboard();
       }
 
-      const cloud = window.__vaarlogCloud;
-      const syncPill = document.getElementById('workerSyncStatusPill');
-      if (cloud && cloud.ready && cloud.db && cloud.user) {
-        try {
-          if (syncPill) {
-            syncPill.textContent = '● Syncing Online...';
-            syncPill.className = 'px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-600/50 text-[10px] font-extrabold';
-          }
-          const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports', state.workerToken);
-          await cloud.setDoc(ref, snapshot);
-          if (syncPill) {
-            syncPill.textContent = '● Online Synced';
-            syncPill.className = 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold';
-          }
-        } catch (err) {
-          if (syncPill) {
-            syncPill.textContent = '● Sync Retry Pending';
-            syncPill.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
-          }
-        }
-      } else if (syncPill) {
-        syncPill.textContent = '● Connecting Online Sync...';
-        syncPill.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
+      if (googleSheetWebAppUrl && !isApplyingSheetData) {
+        await postToGoogleSheet({ action: 'upsertWorkerReport', report: snapshot });
       }
     }
 
     /**
-- Schedules an online cloud save whenever the worker logs or edits data.
+- Debounces Google Sheet insertion after floor log or context edits.
      */
-    function scheduleCloudSync() {
-      if (isApplyingRemoteState) return;
-      if (cloudSyncDebounceTimer) clearTimeout(cloudSyncDebounceTimer);
-      cloudSyncDebounceTimer = setTimeout(() => {
-        publishWorkerSnapshotToOwner();
-      }, 150);
+    function scheduleSheetSync() {
+      if (isApplyingSheetData || !googleSheetWebAppUrl) return;
+      if (sheetSyncDebounceTimer) clearTimeout(sheetSyncDebounceTimer);
+      sheetSyncDebounceTimer = setTimeout(() => {
+        publishWorkerSnapshotToSheet();
+      }, 300);
     }
 
     /**
-- Hydrates and subscribes to this worker's cloud document so opening the shared
-- worker link on any phone/tablet loads their live sheet and syncs edits.
-     */
-    async function startWorkerSessionCloudSync() {
-      const cloud = window.__vaarlogCloud;
-      if (!cloud || !cloud.ready || !cloud.db || !cloud.user) return;
-      if (!state.isAssignedLink && state.portalMode !== 'worker') return;
-
-      const syncPill = document.getElementById('workerSyncStatusPill');
-      const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports', state.workerToken);
-
-      try {
-        // Check if this worker already has saved online logs; if not, initialize their cloud record
-        const initialSnap = await cloud.getDoc(ref);
-        if (initialSnap.exists()) {
-          applyRemoteWorkerData(initialSnap.data());
-        } else if (state.isAssignedLink) {
-          await publishWorkerSnapshotToOwner();
-        }
-      } catch (e) {
-        // Fall through to listener
-      }
-
-      if (!workerUnsubscribeSession) {
-        workerUnsubscribeSession = cloud.onSnapshot(ref, (snap) => {
-          if (snap.exists()) {
-            applyRemoteWorkerData(snap.data());
-          }
-          if (syncPill) {
-            syncPill.textContent = '● Online Synced';
-            syncPill.className = 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold';
-          }
-        }, () => {
-          if (syncPill) {
-            syncPill.textContent = '● Online Reconnecting...';
-            syncPill.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
-          }
-        });
-      }
-    }
-
-    /**
-- Applies remote Firestore state onto the active worker UI without triggering a feedback loop.
-     */
-    function applyRemoteWorkerData(data) {
-      if (!data || !Array.isArray(data.logs)) return;
-      // Avoid overwriting if local batchCounter is strictly ahead of incoming snapshot
-      if ((Number(data.batchCounter) || 0) < state.batchCounter && state.logs.length > 0) {
-        return;
-      }
-
-      isApplyingRemoteState = true;
-      try {
-        if (data.workerName) state.workerName = String(data.workerName);
-        state.mainPkg = data.activeMainPkg !== undefined ? String(data.activeMainPkg) : state.mainPkg;
-        state.subPkg = data.activeSubPkg ? String(data.activeSubPkg) : (state.subPkg || 'Direct 1');
-        state.polyester = Boolean(data.polyester);
-        state.inch44 = Boolean(data.inch44);
-        state.batchCounter = Math.max(state.batchCounter, Number(data.batchCounter) || 0);
-        state.logs = data.logs;
-
-        const details = document.getElementById('workerBannerDetails');
-        if (details && state.isAssignedLink) {
-          details.textContent = `Worker: ${state.workerName}${state.mainPkg ? ` • Active Main #${state.mainPkg}` : ''}`;
-        }
-
-        updateContextUI();
-        renderTables();
-      } finally {
-        isApplyingRemoteState = false;
-      }
-    }
-
-    /**
-- Deletes an issued permanent worker link from the Owner Portal roster in Firestore.
+- Removes a worker link from the Owner Portal roster and deletes it from the Google Sheet.
      */
     async function deleteIssuedWorkerLink(token) {
       if (!token) return;
       ownerWorkerLinks = ownerWorkerLinks.filter(l => l.token !== token);
-
-      const cloud = window.__vaarlogCloud;
-      if (cloud && cloud.ready && cloud.db && cloud.user) {
-        try {
-          const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_links', token);
-          await cloud.deleteDoc(ref);
-        } catch (err) {
-          // Ignore delete errors
-        }
-      }
-
+      delete ownerWorkerReports[token];
+      await postToGoogleSheet({ action: 'deleteWorkerLink', token });
       renderOwnerDashboard();
-      showToast('Worker link removed from roster', 'info');
+      showToast('Worker link removed', 'info');
     }
-
-    /**
-- Subscribes to real-time Firestore worker links & reports so the Owner Portal
-- receives live updates from every worker's own phone or tablet.
-     */
-    function startOwnerRealtimeListeners() {
-      const cloud = window.__vaarlogCloud;
-      const badge = document.getElementById('ownerCloudStatusBadge');
-
-      if (cloud && cloud.ready && cloud.db && cloud.user) {
-        if (badge) {
-          badge.textContent = '● Live Online Sync';
-          badge.className = 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold';
-        }
-        if (!ownerUnsubscribeLinks) {
-          const linksCol = cloud.collection(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_links');
-          ownerUnsubscribeLinks = cloud.onSnapshot(linksCol, (snap) => {
-            const list = [];
-            snap.forEach(d => list.push(d.data()));
-            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            ownerWorkerLinks = list;
-            if (state.portalMode === 'owner') renderOwnerDashboard();
-          }, () => {
-            if (badge) {
-              badge.textContent = '● Sync Reconnecting...';
-              badge.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
-            }
-          });
-        }
-        if (!ownerUnsubscribeReports) {
-          const reportsCol = cloud.collection(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports');
-          ownerUnsubscribeReports = cloud.onSnapshot(reportsCol, (snap) => {
-            const map = {};
-            snap.forEach(d => {
-              map[d.id] = d.data();
-            });
-            ownerWorkerReports = map;
-            if (state.portalMode === 'owner') renderOwnerDashboard();
-          }, () => {});
-        }
-      } else if (badge) {
-        badge.textContent = '● Connecting Online...';
-        badge.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
-      }
-      renderOwnerDashboard();
-    }
-
-    window.onVaarlogCloudReady = () => {
-      startAliasesRealtimeSync();
-      if (state.portalMode === 'owner') {
-        startOwnerRealtimeListeners();
-      } else {
-        startWorkerSessionCloudSync();
-      }
-    };
 
     /**
 - Renders the Owner Command Dashboard KPIs, Issued Worker Links Roster,
-- Worker Filter dropdown, and Live Consolidated Packet Progress table.
+- Worker Filter dropdown, and Fetched Packet Progress table.
      */
     function renderOwnerDashboard() {
       const reportsList = Object.values(ownerWorkerReports || {});
@@ -1364,7 +1434,6 @@
 
       if (rosterBadge) rosterBadge.textContent = String(ownerWorkerLinks.length);
 
-      // Update Worker Filter Options while preserving selection
       const prevFilter = filterSelect ? filterSelect.value : 'ALL';
       if (filterSelect) {
         const workerOptions = new Map();
@@ -1381,7 +1450,6 @@
         filterSelect.value = workerOptions.has(prevFilter) ? prevFilter : 'ALL';
       }
 
-      // Render Issued Permanent Worker Links Roster
       if (rosterListEl) {
         if (ownerWorkerLinks.length === 0) {
           rosterListEl.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">No permanent worker links created yet. Use the form above to generate one.</div>';
@@ -1421,7 +1489,6 @@
         }
       }
 
-      // Compute KPIs & Consolidated Live Rows
       const selectedWorker = filterSelect ? filterSelect.value : 'ALL';
       let totalPiecesAll = 0;
       let totalPacketsAll = 0;
@@ -1464,7 +1531,7 @@
       if (kpiLastActive) {
         kpiLastActive.textContent = latestReport && latestReport.updatedTimeStr
           ? latestReport.updatedTimeStr
-          : 'Waiting for activity...';
+          : 'Waiting for sheet data...';
       }
       if (kpiLastWorker) {
         kpiLastWorker.textContent = latestReport
@@ -1770,14 +1837,12 @@
         if (label) label.textContent = 'Speed Audio';
         showToast('Speed Audio cues active', 'success');
       }
-      scheduleCloudSync();
     }
 
     function handleLanguageChange() {
       const sel = document.getElementById('langSelect');
       if (!sel) return;
       state.voiceLang = sel.value;
-      scheduleCloudSync();
       if (recognition) {
         recognition.lang = state.voiceLang;
       }
@@ -3012,7 +3077,7 @@
       }
 
       syncTapControlsUI();
-      scheduleCloudSync();
+      scheduleSheetSync();
     }
 
     function escapeHtml(str) {
@@ -3173,7 +3238,7 @@
         }
       }
 
-      scheduleCloudSync();
+      scheduleSheetSync();
     }
 
     function switchSheetTab(tab) {
@@ -3587,7 +3652,7 @@
       const target = String(canonicalTarget || '').toLowerCase().trim();
       if (!cleanedSpoken || !target || cleanedSpoken === target) return;
       learnedAliases[cleanedSpoken] = target;
-      saveLearnedAliasesToCloud();
+      saveLearnedAliasesToSheet();
       renderLearnedRulesDrawer();
     }
 
@@ -3629,7 +3694,7 @@
     function clearLearnedAliases() {
       learnedAliases = {};
       learnedNumbersSet.clear();
-      saveLearnedAliasesToCloud();
+      saveLearnedAliasesToSheet();
       renderLearnedRulesDrawer();
       renderNumberFlashcards();
       const box = document.getElementById('calibTranscriptBox');
@@ -3718,7 +3783,7 @@
 
     /**
 - Maps a pasted or typed misheard transcript phrase directly to the selected
-- canonical keyword and syncs online so future voice/text inputs normalize properly.
+- canonical keyword and syncs to Google Sheet.
      */
     function saveKeywordAliasMapping(event) {
       event.preventDefault();
@@ -3744,7 +3809,7 @@
       }
 
       learnedAliases[cleanedMisheard] = targetKw;
-      saveLearnedAliasesToCloud();
+      saveLearnedAliasesToSheet();
       renderLearnedRulesDrawer();
       appendCalibLog(`✓ Mapped "${cleanedMisheard}" → "${targetKw}"`);
       if (misheardInput) misheardInput.value = '';
@@ -3947,44 +4012,101 @@
     function wireAllEventListeners() {
       document.getElementById('toastOkBtn')?.addEventListener('click', hideToast);
 
+      document.getElementById('brandOwnerToggleBtn')?.addEventListener('dblclick', () => {
+        switchPortalMode(state.portalMode === 'owner' ? 'worker' : 'owner');
+      });
+      document.getElementById('openOwnerPortalBtn')?.addEventListener('click', () => {
+        if (state.isAssignedLink) {
+          showToast('Assigned worker link active — open Owner URL on manager device', 'info');
+          return;
+        }
+        switchPortalMode(state.portalMode === 'owner' ? 'worker' : 'owner');
+      });
       document.getElementById('headerMainSetBtn')?.addEventListener('click', () => openPackageModal('main'));
       document.getElementById('langSelect')?.addEventListener('change', handleLanguageChange);
       document.getElementById('audioToggleBtn')?.addEventListener('click', toggleAudioMode);
       document.getElementById('openTrainerBtn')?.addEventListener('click', openTrainerModal);
       document.getElementById('jumpSheetBtn')?.addEventListener('click', jumpToSheetSection);
+
       document.getElementById('copySecretOwnerUrlBtn')?.addEventListener('click', () => {
-        const secretUrl = `${window.location.origin}${window.location.pathname}?mode=owner`;
-        copyTextToClipboard(secretUrl);
-        showToast('Secret Owner URL copied — bookmark it for private access', 'success');
+        const params = new URLSearchParams();
+        params.set('mode', 'owner');
+        if (googleSheetWebAppUrl) params.set('sheet', googleSheetWebAppUrl);
+        const ownerUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+        copyTextToClipboard(ownerUrl);
+        showToast('Copied Owner Dashboard URL', 'success');
       });
+
+      document.getElementById('sheetWebhookForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const urlInput = document.getElementById('appsScriptUrlInput');
+        googleSheetWebAppUrl = urlInput ? urlInput.value.trim() : '';
+        if (!googleSheetWebAppUrl) {
+          updateSheetStatusIndicators('● Sheet URL Not Set', 'neutral');
+          showToast('Cleared Google Sheet Web App URL', 'info');
+          return;
+        }
+        // Rebuild existing worker URLs to include ?sheet= parameter
+        ownerWorkerLinks = ownerWorkerLinks.map(w => ({
+          ...w,
+          url: buildPermanentWorkerUrl(w)
+        }));
+        renderOwnerDashboard();
+        await fetchFromGoogleSheet(true);
+      });
+
+      document.getElementById('testSheetSyncBtn')?.addEventListener('click', async () => {
+        const urlInput = document.getElementById('appsScriptUrlInput');
+        if (urlInput && urlInput.value.trim()) {
+          googleSheetWebAppUrl = urlInput.value.trim();
+        }
+        if (!googleSheetWebAppUrl) {
+          showToast('Enter your Google Apps Script Web App URL first', 'error');
+          return;
+        }
+        await publishWorkerSnapshotToSheet();
+        showToast('Pushed snapshot to Google Sheet', 'success');
+      });
+
+      document.getElementById('toggleAppsScriptBoxBtn')?.addEventListener('click', () => {
+        const panel = document.getElementById('appsScriptCodePanel');
+        const ta = document.getElementById('appsScriptCodeTextarea');
+        if (ta && !ta.value) ta.value = GOOGLE_APPS_SCRIPT_CODE;
+        if (panel) panel.classList.toggle('hidden');
+      });
+
+      document.getElementById('copyAppsScriptCodeBtn')?.addEventListener('click', () => {
+        copyTextToClipboard(GOOGLE_APPS_SCRIPT_CODE);
+        showToast('Copied Google Apps Script (Code.gs)', 'success');
+      });
+
+      document.getElementById('ownerRefreshBtn')?.addEventListener('click', () => fetchFromGoogleSheet(true));
+      document.getElementById('workerFetchSheetBtn')?.addEventListener('click', () => fetchFromGoogleSheet(true));
+
       document.getElementById('exitOwnerPortalBtn')?.addEventListener('click', () => switchPortalMode('worker'));
-      document.getElementById('ownerRefreshBtn')?.addEventListener('click', () => {
-        startOwnerRealtimeListeners();
-        showToast('Owner dashboard refreshed', 'info');
-      });
       document.getElementById('createWorkerLinkForm')?.addEventListener('submit', handleCreateWorkerLink);
       document.getElementById('copyGeneratedWorkerUrlBtn')?.addEventListener('click', () => {
         const val = document.getElementById('generatedWorkerUrlInput')?.value || '';
-        if (val) {
-          copyTextToClipboard(val);
-          showToast('Permanent worker link copied!', 'success');
-        }
+        if (!val) return;
+        copyTextToClipboard(val);
+        showToast('Copied permanent worker link', 'success');
       });
       document.getElementById('ownerWorkerFilterSelect')?.addEventListener('change', renderOwnerDashboard);
       document.getElementById('ownerExportCsvBtn')?.addEventListener('click', exportOwnerAllWorkersCsv);
+
       document.getElementById('ownerWorkerRosterList')?.addEventListener('click', (e) => {
         const copyBtn = e.target.closest('.owner-copy-link-btn');
         if (copyBtn) {
-          const url = copyBtn.getAttribute('data-copy-worker-url');
+          const url = copyBtn.dataset.copyWorkerUrl || '';
           if (url) {
             copyTextToClipboard(url);
-            showToast('Worker link copied to clipboard', 'success');
+            showToast('Copied worker link', 'success');
           }
           return;
         }
         const delBtn = e.target.closest('.owner-del-link-btn');
         if (delBtn) {
-          const tok = delBtn.getAttribute('data-del-worker-token');
+          const tok = delBtn.dataset.delWorkerToken || '';
           if (tok) deleteIssuedWorkerLink(tok);
         }
       });
@@ -4005,20 +4127,19 @@
         btn.addEventListener('click', () => selectTapQty(parseInt(btn.dataset.qty, 10)));
       });
 
-      const customQtyInput = document.getElementById('customQtyInput');
-      if (customQtyInput) {
-        customQtyInput.addEventListener('input', (e) => handleCustomQty(e.target.value));
-        customQtyInput.addEventListener('change', applyCustomQtyNow);
-        customQtyInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            applyCustomQtyNow();
-          }
-        });
-      }
+      const customQtyEl = document.getElementById('customQtyInput');
+      customQtyEl?.addEventListener('input', (e) => handleCustomQty(e.target.value));
+      customQtyEl?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyCustomQtyNow();
+        }
+      });
 
       document.getElementById('cardUndoBtn')?.addEventListener('click', undoLastBatch);
+      document.getElementById('dockUndoBtn')?.addEventListener('click', undoLastBatch);
       document.getElementById('micBtn')?.addEventListener('click', toggleMic);
+      document.getElementById('dockMicBtn')?.addEventListener('click', toggleMic);
       document.getElementById('simForm')?.addEventListener('submit', handleSimulatedSubmit);
 
       document.getElementById('tabSummaryBtn')?.addEventListener('click', () => switchSheetTab('summary'));
@@ -4028,31 +4149,28 @@
       document.getElementById('clearLogsBtn')?.addEventListener('click', clearAllLogs);
 
       document.getElementById('rawTableBody')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.raw-del-btn');
-        if (btn) {
-          const id = Number(btn.getAttribute('data-del-id'));
-          if (id) deleteSingleRow(id);
+        const delBtn = e.target.closest('.raw-del-btn');
+        if (delBtn) {
+          const idNum = Number(delBtn.dataset.delId);
+          deleteSingleRow(idNum);
         }
       });
 
       document.getElementById('summaryTableBody')?.addEventListener('click', (e) => {
-        const cellBtn = e.target.closest('.pivot-cell-btn');
-        if (cellBtn) {
-          const idx = parseInt(cellBtn.getAttribute('data-pivot-idx'), 10);
-          const cat = cellBtn.getAttribute('data-pivot-cat');
-          const val = parseInt(cellBtn.getAttribute('data-pivot-val'), 10) || 0;
-          openPivotCellEdit(idx, cat, val);
-          return;
-        }
         const metaBtn = e.target.closest('.pivot-meta-btn');
         if (metaBtn) {
-          const idx = parseInt(metaBtn.getAttribute('data-meta-idx'), 10);
-          openPivotMetaEdit(idx);
+          openPivotMetaEdit(Number(metaBtn.dataset.metaIdx));
+          return;
+        }
+        const cellBtn = e.target.closest('.pivot-cell-btn');
+        if (cellBtn) {
+          openPivotCellEdit(
+            Number(cellBtn.dataset.pivotIdx),
+            cellBtn.dataset.pivotCat,
+            Number(cellBtn.dataset.pivotVal)
+          );
         }
       });
-
-      document.getElementById('dockMicBtn')?.addEventListener('click', toggleMic);
-      document.getElementById('dockUndoBtn')?.addEventListener('click', undoLastBatch);
 
       document.getElementById('packageModalForm')?.addEventListener('submit', savePackageModal);
       document.getElementById('cancelPkgModalBtn')?.addEventListener('click', closePackageModal);
@@ -4077,86 +4195,72 @@
       document.getElementById('resetFlashcardsBtn')?.addEventListener('click', resetCountFlashcards);
       document.getElementById('markNumberOkBtn')?.addEventListener('click', markSelectedNumberGreen);
       document.getElementById('cancelNumberTeachBtn')?.addEventListener('click', cancelSingleNumberTeach);
-
       document.getElementById('countFlashcardGrid')?.addEventListener('click', (e) => {
         const tile = e.target.closest('.teach-num-tile');
         if (tile) {
-          const num = parseInt(tile.getAttribute('data-teach-num'), 10);
-          if (num >= 1 && num <= 100) startTeachSingleNumber(num);
+          startTeachSingleNumber(Number(tile.dataset.teachNum));
         }
       });
 
-      document.querySelectorAll('.custom-tok-btn').forEach(btn => {
-        btn.addEventListener('click', () => appendCustomToken(btn.dataset.token));
+      document.getElementById('customTokenButtons')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.custom-tok-btn');
+        if (btn) appendCustomToken(btn.dataset.token);
       });
       document.getElementById('clearCustomBuilderBtn')?.addEventListener('click', clearCustomBuilderInput);
       document.getElementById('customCalibForm')?.addEventListener('submit', addCustomCalibPrompt);
-      document.getElementById('keywordAliasMapForm')?.addEventListener('submit', saveKeywordAliasMapping);
       document.getElementById('stopCustomListenBtn')?.addEventListener('click', stopAllTrainingMic);
+      document.getElementById('keywordAliasMapForm')?.addEventListener('submit', saveKeywordAliasMapping);
 
       document.getElementById('toggleLearnedDrawerBtn')?.addEventListener('click', toggleLearnedRulesDrawer);
       document.getElementById('copyCalibLogBtn')?.addEventListener('click', copyCalibrationTranscript);
       document.getElementById('resetAllRulesBtn')?.addEventListener('click', clearLearnedAliases);
-
       document.getElementById('learnedRulesList')?.addEventListener('click', (e) => {
         const btn = e.target.closest('.del-alias-btn');
         if (btn) {
-          const phrase = btn.getAttribute('data-del-alias');
-          if (phrase && learnedAliases[phrase] !== undefined) {
-            delete learnedAliases[phrase];
-            saveLearnedAliasesToCloud();
-            renderLearnedRulesDrawer();
-            showToast('Removed learned rule', 'info');
-          }
+          const phrase = btn.dataset.delAlias;
+          delete learnedAliases[phrase];
+          saveLearnedAliasesToSheet();
+          renderLearnedRulesDrawer();
         }
       });
-
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => {
-          window.speechSynthesis.getVoices();
-        };
-      }
     }
 
-    (function initVaarLog() {
+    function initApp() {
       const langSel = document.getElementById('langSelect');
       if (langSel) langSel.value = state.voiceLang;
 
-      const audioIcon = document.getElementById('audioModeIcon');
-      const audioLabel = document.getElementById('audioModeLabel');
-      if (state.audioMode === 'silent') {
-        if (audioIcon) audioIcon.textContent = '🔇';
-        if (audioLabel) audioLabel.textContent = 'Silent Flash';
-      } else {
-        if (audioIcon) audioIcon.textContent = '🔊';
-        if (audioLabel) audioLabel.textContent = 'Speed Audio';
-      }
+      const codeTextarea = document.getElementById('appsScriptCodeTextarea');
+      if (codeTextarea) codeTextarea.value = GOOGLE_APPS_SCRIPT_CODE;
 
-      // Show Worker Assignment Banner when launched via a Customized Permanent Worker Link
       if (state.isAssignedLink) {
         const banner = document.getElementById('workerSessionBanner');
         const details = document.getElementById('workerBannerDetails');
+        const ownerBtn = document.getElementById('openOwnerPortalBtn');
         if (banner) banner.classList.remove('hidden');
-        if (details) {
-          details.textContent = `Worker: ${state.workerName}${state.mainPkg ? ` • Active Main #${state.mainPkg}` : ''}`;
-        }
+        if (details) details.textContent = `Worker: ${state.workerName}`;
+        if (ownerBtn) ownerBtn.classList.add('hidden');
       }
 
       wireAllEventListeners();
       updateContextUI();
       renderTables();
       switchSheetTab('summary');
+      updateMicUI(false);
+      renderCalibrationPrompt();
+      renderNumberFlashcards();
       renderLearnedRulesDrawer();
 
-      // Switch to Owner Portal if ?mode=owner is present in the URL; otherwise stay in Worker Counter
-      switchPortalMode(state.portalMode);
-
-      // Connect to cloud sync if ready
-      if (window.__vaarlogCloud && window.__vaarlogCloud.ready && typeof window.onVaarlogCloudReady === 'function') {
-        window.onVaarlogCloudReady();
+      if (state.portalMode === 'owner') {
+        switchPortalMode('owner');
+      } else {
+        switchPortalMode('worker');
+        if (googleSheetWebAppUrl) {
+          fetchFromGoogleSheet(false);
+        }
       }
-    })();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
