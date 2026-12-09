@@ -125,11 +125,6 @@
           <span>📊</span>
           <span class="hidden sm:inline">Sheet</span>
         </button>
-
-        <button type="button" id="openOwnerPortalBtn" aria-label="Open Owner Portal" class="min-h-[32px] sm:min-h-[34px] flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg shadow-sm shrink-0 transition active:scale-95" title="Switch to Separate Owner Portal & Worker Link Generator">
-          <span>👑</span>
-          <span class="hidden sm:inline">Owner</span>
-        </button>
       </div>
     </div>
   </header>
@@ -163,6 +158,9 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button type="button" id="copySecretOwnerUrlBtn" class="min-h-[40px] px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-extrabold transition active:scale-95" title="Copy secret Owner URL to bookmark">
+          🔐 Copy Owner URL
+        </button>
         <button type="button" id="ownerRefreshBtn" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold transition active:scale-95">
           🔄 Refresh Feed
         </button>
@@ -1061,7 +1059,6 @@
       const ownerView = document.getElementById('ownerPortalView');
       const workerMain = document.getElementById('workerPortalMain');
       const workerDock = document.getElementById('workerBottomDock');
-      const headerOwnerBtn = document.getElementById('openOwnerPortalBtn');
 
       if (state.portalMode === 'owner') {
         if (state.isListening) toggleMic();
@@ -1071,10 +1068,6 @@
         }
         if (workerMain) workerMain.classList.add('hidden');
         if (workerDock) workerDock.classList.add('hidden');
-        if (headerOwnerBtn) {
-          headerOwnerBtn.className = 'min-h-[32px] sm:min-h-[34px] flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg shadow-sm shrink-0 transition active:scale-95';
-          headerOwnerBtn.innerHTML = '<span>📱</span><span class="hidden sm:inline">Worker</span>';
-        }
         loadOwnerLocalData();
         startOwnerRealtimeListeners();
         renderOwnerDashboard();
@@ -1085,10 +1078,6 @@
         }
         if (workerMain) workerMain.classList.remove('hidden');
         if (workerDock) workerDock.classList.remove('hidden');
-        if (headerOwnerBtn) {
-          headerOwnerBtn.className = 'min-h-[32px] sm:min-h-[34px] flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg shadow-sm shrink-0 transition active:scale-95';
-          headerOwnerBtn.innerHTML = '<span>👑</span><span class="hidden sm:inline">Owner</span>';
-        }
       }
     }
 
@@ -3965,8 +3954,10 @@
       document.getElementById('audioToggleBtn')?.addEventListener('click', toggleAudioMode);
       document.getElementById('openTrainerBtn')?.addEventListener('click', openTrainerModal);
       document.getElementById('jumpSheetBtn')?.addEventListener('click', jumpToSheetSection);
-      document.getElementById('openOwnerPortalBtn')?.addEventListener('click', () => {
-        switchPortalMode(state.portalMode === 'owner' ? 'worker' : 'owner');
+      document.getElementById('copySecretOwnerUrlBtn')?.addEventListener('click', () => {
+        const secretUrl = `${window.location.origin}${window.location.pathname}?mode=owner`;
+        copyTextToClipboard(secretUrl);
+        showToast('Secret Owner URL copied — bookmark it for private access', 'success');
       });
       document.getElementById('exitOwnerPortalBtn')?.addEventListener('click', () => switchPortalMode('worker'));
       document.getElementById('ownerRefreshBtn')?.addEventListener('click', () => {
