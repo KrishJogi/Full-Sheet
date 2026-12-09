@@ -1038,6 +1038,487 @@
     }
 
     /**
+     * Builds a permanent, self-contained Worker URL encoding the worker's unique token,
+     * name/table, and optional pre-configured Main #, language, Polyester, and 44-Inch defaults.
+     */
+    function buildPermanentWorkerUrl(linkObj) {
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const params = new URLSearchParams();
+      params.set('worker', linkObj.token);
+      params.set('name', linkObj.name);
+      if (linkObj.defaultMain) params.set('main', linkObj.defaultMain);
+      if (linkObj.defaultLang) params.set('lang', linkObj.defaultLang);
+      if (linkObj.defaultPoly) params.set('poly', '1');
+      if (linkObj.defaultInch) params.set('inch', '1');
+      return `${baseUrl}?${params.toString()}`;
+    }
+
+    /**
+     * Switches between the Worker Counter screen and the separate Owner Command Dashboard.
+     */
+    function switchPortalMode(mode) {
+      state.portalMode = mode === 'owner' ? 'owner' : 'worker';
+      const ownerView = document.getElementById('ownerPortalView');
+      const workerMain = document.getElementById('workerPortalMain');
+      const workerDock = document.getElementById('workerBottomDock');
+      const headerOwnerBtn = document.getElementById('openOwnerPortalBtn');
+
+      if (state.portalMode === 'owner') {
+        if (state.isListening) toggleMic();
+        if (ownerView) {
+          ownerView.classList.remove('hidden');
+          ownerView.classList.add('flex');
+        }
+        if (workerMain) workerMain.classList.add('hidden');
+        if (workerDock) workerDock.classList.add('hidden');
+        if (headerOwnerBtn) {
+          headerOwnerBtn.className = 'min-h-[32px] sm:min-h-[34px] flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg shadow-sm shrink-0 transition active:scale-95';
+          headerOwnerBtn.innerHTML = '<span>📱</span><span class="hidden sm:inline">Worker</span>';
+        }
+        loadOwnerLocalData();
+        startOwnerRealtimeListeners();
+        renderOwnerDashboard();
+      } else {
+        if (ownerView) {
+          ownerView.classList.add('hidden');
+          ownerView.classList.remove('flex');
+        }
+        if (workerMain) workerMain.classList.remove('hidden');
+        if (workerDock) workerDock.classList.remove('hidden');
+        if (headerOwnerBtn) {
+          headerOwnerBtn.className = 'min-h-[32px] sm:min-h-[34px] flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg shadow-sm shrink-0 transition active:scale-95';
+          headerOwnerBtn.innerHTML = '<span>👑</span><span class="hidden sm:inline">Owner</span>';
+        }
+      }
+    }
+
+    /**
+     * Publishes the worker's live packet summary snapshot to local owner storage
+     * and Firestore (when available) so the Owner Portal updates in real time.
+     */
+    async function publishWorkerSnapshotToOwner() {
+      loadOwnerLocalData();
+      const groupedRows = buildGroupedPacketSummary(state.logs);
+      const totalPieces = groupedRows.reduce((sum, g) => sum + (Number(g.total) || 0), 0);
+      const snapshot = {
+        workerToken: state.workerToken,
+        workerName: state.workerName,
+        isAssignedLink: state.isAssignedLink,
+        activeMainPkg: state.mainPkg || '',
+        activeSubPkg: state.subPkg || '',
+        totalPieces,
+        packetCount: groupedRows.length,
+        groupedRows,
+        updatedAt: Date.now(),
+        updatedTimeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+
+      ownerWorkerReports[state.workerToken] = snapshot;
+      saveOwnerLocalData();
+
+      if (state.portalMode === 'owner') {
+        renderOwnerDashboard();
+      }
+
+      const cloud = window.__vaarlogCloud;
+      const syncPill = document.getElementById('workerSyncStatusPill');
+      if (cloud && cloud.ready && cloud.db) {
+        try {
+          const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports', state.workerToken);
+          await cloud.setDoc(ref, snapshot);
+          if (syncPill) {
+            syncPill.textContent = '● Live Synced to Owner';
+            syncPill.className = 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold';
+          }
+        } catch (err) {
+          if (syncPill) {
+            syncPill.textContent = '● Saved Locally';
+            syncPill.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
+          }
+        }
+      } else if (syncPill) {
+        syncPill.textContent = '● Saved on Device';
+        syncPill.className = 'px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-600/50 text-[10px] font-extrabold';
+      }
+    }
+
+    /**
+     * Generates and stores a new permanent customized worker link from the Owner Portal.
+     */
+    async function handleCreateWorkerLink(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('ownerWorkerNameInput');
+      const mainInput = document.getElementById('ownerDefaultMainInput');
+      const langSelect = document.getElementById('ownerDefaultLangSelect');
+      const polyCheck = document.getElementById('ownerDefaultPolyCheck');
+      const inchCheck = document.getElementById('ownerDefaultInchCheck');
+
+      const workerName = nameInput ? nameInput.value.trim() : '';
+      if (!workerName) {
+        showToast('Enter a worker name or table number', 'error');
+        return;
+      }
+
+      const slug = workerName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 18) || 'worker';
+      const randSuffix = Math.random().toString(36).slice(2, 7);
+      const token = `${slug}-${randSuffix}`;
+
+      const linkRecord = {
+        token,
+        name: workerName,
+        defaultMain: mainInput ? mainInput.value.replace(/\D/g, '') : '',
+        defaultLang: langSelect ? langSelect.value : 'gu-IN',
+        defaultPoly: Boolean(polyCheck && polyCheck.checked),
+        defaultInch: Boolean(inchCheck && inchCheck.checked),
+        createdAt: Date.now()
+      };
+      linkRecord.url = buildPermanentWorkerUrl(linkRecord);
+
+      loadOwnerLocalData();
+      ownerWorkerLinks.unshift(linkRecord);
+      saveOwnerLocalData();
+
+      const cloud = window.__vaarlogCloud;
+      if (cloud && cloud.ready && cloud.db) {
+        try {
+          const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_links', token);
+          await cloud.setDoc(ref, linkRecord);
+        } catch (err) {
+          // Local storage already persisted
+        }
+      }
+
+      const resultBox = document.getElementById('generatedLinkResultBox');
+      const urlInput = document.getElementById('generatedWorkerUrlInput');
+      const tokenBadge = document.getElementById('generatedWorkerTokenBadge');
+      const testLink = document.getElementById('openGeneratedWorkerUrlLink');
+
+      if (urlInput) urlInput.value = linkRecord.url;
+      if (tokenBadge) tokenBadge.textContent = `ID: ${token}`;
+      if (testLink) testLink.href = linkRecord.url;
+      if (resultBox) resultBox.classList.remove('hidden');
+
+      if (nameInput) nameInput.value = '';
+      if (mainInput) mainInput.value = '';
+      if (polyCheck) polyCheck.checked = false;
+      if (inchCheck) inchCheck.checked = false;
+
+      renderOwnerDashboard();
+      showToast(`Permanent link created for ${workerName}`, 'success');
+    }
+
+    /**
+     * Deletes an issued permanent worker link from the Owner Portal roster.
+     */
+    async function deleteIssuedWorkerLink(token) {
+      if (!token) return;
+      loadOwnerLocalData();
+      ownerWorkerLinks = ownerWorkerLinks.filter(l => l.token !== token);
+      saveOwnerLocalData();
+
+      const cloud = window.__vaarlogCloud;
+      if (cloud && cloud.ready && cloud.db) {
+        try {
+          const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_links', token);
+          await cloud.deleteDoc(ref);
+        } catch (err) {
+          // Ignore delete errors
+        }
+      }
+
+      renderOwnerDashboard();
+      showToast('Worker link removed from roster', 'info');
+    }
+
+    /**
+     * Subscribes to real-time Firestore worker links & reports when cloud is active,
+     * and falls back cleanly to localStorage cross-tab sync events.
+     */
+    function startOwnerRealtimeListeners() {
+      loadOwnerLocalData();
+      const cloud = window.__vaarlogCloud;
+      const badge = document.getElementById('ownerCloudStatusBadge');
+
+      if (cloud && cloud.ready && cloud.db) {
+        if (badge) {
+          badge.textContent = '● Live Cloud Sync';
+          badge.className = 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold';
+        }
+        if (!ownerUnsubscribeLinks) {
+          const linksCol = cloud.collection(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_links');
+          ownerUnsubscribeLinks = cloud.onSnapshot(linksCol, (snap) => {
+            const list = [];
+            snap.forEach(d => list.push(d.data()));
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            ownerWorkerLinks = list;
+            saveOwnerLocalData();
+            if (state.portalMode === 'owner') renderOwnerDashboard();
+          });
+        }
+        if (!ownerUnsubscribeReports) {
+          const reportsCol = cloud.collection(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports');
+          ownerUnsubscribeReports = cloud.onSnapshot(reportsCol, (snap) => {
+            const map = {};
+            snap.forEach(d => {
+              map[d.id] = d.data();
+            });
+            ownerWorkerReports = map;
+            saveOwnerLocalData();
+            if (state.portalMode === 'owner') renderOwnerDashboard();
+          });
+        }
+      } else if (badge) {
+        badge.textContent = '● Live Local Sync';
+        badge.className = 'px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-600/50 text-[10px] font-extrabold';
+      }
+      renderOwnerDashboard();
+    }
+
+    window.onVaarlogCloudReady = () => {
+      publishWorkerSnapshotToOwner();
+      if (state.portalMode === 'owner') {
+        startOwnerRealtimeListeners();
+      }
+    };
+
+    /**
+     * Renders the Owner Command Dashboard KPIs, Issued Worker Links Roster,
+     * Worker Filter dropdown, and Live Consolidated Packet Progress table.
+     */
+    function renderOwnerDashboard() {
+      loadOwnerLocalData();
+      const reportsList = Object.values(ownerWorkerReports || {});
+      const rosterListEl = document.getElementById('ownerWorkerRosterList');
+      const rosterBadge = document.getElementById('workerRosterCountBadge');
+      const filterSelect = document.getElementById('ownerWorkerFilterSelect');
+      const tableBody = document.getElementById('ownerLiveTableBody');
+      const emptyState = document.getElementById('ownerEmptyActivityState');
+
+      if (rosterBadge) rosterBadge.textContent = String(ownerWorkerLinks.length);
+
+      // Update Worker Filter Options while preserving selection
+      const prevFilter = filterSelect ? filterSelect.value : 'ALL';
+      if (filterSelect) {
+        const workerOptions = new Map();
+        ownerWorkerLinks.forEach(l => workerOptions.set(l.token, l.name));
+        reportsList.forEach(r => {
+          if (r && r.workerToken && !workerOptions.has(r.workerToken)) {
+            workerOptions.set(r.workerToken, r.workerName || r.workerToken);
+          }
+        });
+        filterSelect.innerHTML = `<option value="ALL">All Workers (${workerOptions.size})</option>` +
+          Array.from(workerOptions.entries()).map(([tok, nm]) =>
+            `<option value="${escapeHtml(tok)}">${escapeHtml(nm)}</option>`
+          ).join('');
+        filterSelect.value = workerOptions.has(prevFilter) ? prevFilter : 'ALL';
+      }
+
+      // Render Issued Permanent Worker Links Roster
+      if (rosterListEl) {
+        if (ownerWorkerLinks.length === 0) {
+          rosterListEl.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">No permanent worker links created yet. Use the form above to generate one.</div>';
+        } else {
+          rosterListEl.innerHTML = ownerWorkerLinks.map(link => {
+            const report = ownerWorkerReports[link.token];
+            const livePieces = report ? (Number(report.totalPieces) || 0) : 0;
+            const livePackets = report ? (Number(report.packetCount) || 0) : 0;
+            const url = link.url || buildPermanentWorkerUrl(link);
+            const metaTags = [
+              link.defaultMain ? `M#${link.defaultMain}` : null,
+              link.defaultLang === 'gu-IN' ? 'ગુજરાતી' : (link.defaultLang === 'hi-IN' ? 'हिन्दी' : 'English'),
+              link.defaultPoly ? 'Poly' : null,
+              link.defaultInch ? '44"' : null
+            ].filter(Boolean).join(' • ');
+
+            return `
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(link.name)}</div>
+                    <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(metaTags)}</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="mono text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50">${livePieces} pcs</span>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${livePackets} pkt(s)</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-copy-worker-url="${escapeHtml(url)}" class="owner-copy-link-btn flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] font-extrabold transition">
+                    📋 Copy Link
+                  </button>
+                  <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-extrabold flex items-center justify-center transition">
+                    ↗ Open
+                  </a>
+                  <button type="button" data-del-worker-token="${escapeHtml(link.token)}" title="Remove link" class="owner-del-link-btn min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950 text-rose-300 border border-slate-800 text-[11px] font-extrabold transition">
+                    ✕
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Compute KPIs & Consolidated Live Rows
+      const selectedWorker = filterSelect ? filterSelect.value : 'ALL';
+      let totalPiecesAll = 0;
+      let totalPacketsAll = 0;
+      let latestReport = null;
+      const flatRows = [];
+
+      reportsList.forEach(rep => {
+        if (!rep || !Array.isArray(rep.groupedRows)) return;
+        if (!latestReport || (rep.updatedAt || 0) > (latestReport.updatedAt || 0)) {
+          latestReport = rep;
+        }
+        rep.groupedRows.forEach(g => {
+          totalPiecesAll += Number(g.total) || 0;
+          totalPacketsAll += 1;
+          if (selectedWorker === 'ALL' || selectedWorker === rep.workerToken) {
+            flatRows.push({
+              workerName: rep.workerName || rep.workerToken || 'Worker',
+              workerToken: rep.workerToken || '',
+              updatedTimeStr: rep.updatedTimeStr || '',
+              ...g
+            });
+          }
+        });
+      });
+
+      const kpiWorkers = document.getElementById('ownerKpiWorkers');
+      const kpiPieces = document.getElementById('ownerKpiPieces');
+      const kpiPackets = document.getElementById('ownerKpiPackets');
+      const kpiLastActive = document.getElementById('ownerKpiLastActive');
+      const kpiLastWorker = document.getElementById('ownerKpiLastWorker');
+
+      const uniqueWorkerCount = new Set([
+        ...ownerWorkerLinks.map(l => l.token),
+        ...reportsList.map(r => r.workerToken).filter(Boolean)
+      ]).size;
+
+      if (kpiWorkers) kpiWorkers.textContent = String(uniqueWorkerCount);
+      if (kpiPieces) kpiPieces.textContent = String(totalPiecesAll);
+      if (kpiPackets) kpiPackets.textContent = String(totalPacketsAll);
+      if (kpiLastActive) {
+        kpiLastActive.textContent = latestReport && latestReport.updatedTimeStr
+          ? latestReport.updatedTimeStr
+          : 'Waiting for activity...';
+      }
+      if (kpiLastWorker) {
+        kpiLastWorker.textContent = latestReport
+          ? `${latestReport.workerName} (${latestReport.totalPieces || 0} pcs)`
+          : '—';
+      }
+
+      if (tableBody && emptyState) {
+        if (flatRows.length === 0) {
+          tableBody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          let filteredTotal = 0;
+          const htmlRows = flatRows.map(r => {
+            filteredTotal += Number(r.total) || 0;
+            const tags = [
+              r.polyester ? '<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 text-[10px] font-extrabold">Poly</span>' : '',
+              r.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700/60 text-[10px] font-extrabold">44"</span>' : ''
+            ].filter(Boolean).join(' ');
+
+            return `
+              <tr class="hover:bg-slate-800/40">
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                  <div class="font-extrabold text-white text-xs">${escapeHtml(r.workerName)}</div>
+                  <div class="mono text-[10px] text-slate-400">${escapeHtml(r.updatedTimeStr)}</div>
+                </td>
+                <td class="py-2.5 px-3 mono font-extrabold text-amber-300 whitespace-nowrap">${escapeHtml(r.mainPkg || '—')}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                  <span class="mono font-bold text-sky-200">${escapeHtml(r.subPkg || 'Direct')}</span>
+                  ${tags}
+                </td>
+                <td class="py-2.5 px-2 mono font-bold text-right ${r.counts['1 Vaar'] ? 'text-sky-300' : 'text-slate-600'}">${r.counts['1 Vaar'] || '—'}</td>
+                <td class="py-2.5 px-2 mono font-bold text-right ${r.counts['2 Vaar'] ? 'text-amber-300' : 'text-slate-600'}">${r.counts['2 Vaar'] || '—'}</td>
+                <td class="py-2.5 px-2 mono font-bold text-right ${r.counts['3 Vaar'] ? 'text-violet-300' : 'text-slate-600'}">${r.counts['3 Vaar'] || '—'}</td>
+                <td class="py-2.5 px-2 mono font-bold text-right ${r.counts['4 Vaar Allover'] ? 'text-emerald-300' : 'text-slate-600'}">${r.counts['4 Vaar Allover'] || '—'}</td>
+                <td class="py-2.5 px-2 mono font-bold text-right ${r.counts['4 Vaar Border'] ? 'text-indigo-300' : 'text-slate-600'}">${r.counts['4 Vaar Border'] || '—'}</td>
+                <td class="py-2.5 px-3 mono font-extrabold text-right text-white whitespace-nowrap">${r.total}</td>
+              </tr>
+            `;
+          }).join('');
+
+          const footer = `
+            <tr class="bg-slate-950 text-white font-extrabold border-t border-slate-700">
+              <td colspan="8" class="py-2.5 px-3 text-xs uppercase tracking-wider text-slate-300">Consolidated Total Pieces</td>
+              <td class="py-2.5 px-3 mono text-right text-emerald-300">${filteredTotal}</td>
+            </tr>
+          `;
+          tableBody.innerHTML = htmlRows + footer;
+        }
+      }
+    }
+
+    /**
+     * Downloads a consolidated CSV of all workers' counted packets for the Owner.
+     */
+    function exportOwnerAllWorkersCsv() {
+      loadOwnerLocalData();
+      const reportsList = Object.values(ownerWorkerReports || {});
+      const rows = [];
+      reportsList.forEach(rep => {
+        if (!rep || !Array.isArray(rep.groupedRows)) return;
+        rep.groupedRows.forEach(g => {
+          rows.push({
+            workerName: rep.workerName || rep.workerToken || 'Worker',
+            ...g
+          });
+        });
+      });
+
+      if (rows.length === 0) {
+        showToast('No worker data available to export', 'error');
+        return;
+      }
+
+      const headers = ['Worker', 'Main #', 'Packet #', 'Polyester', '44-Inch', '1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border', 'Total'];
+      const csvEscape = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(csvEscape).join(',')];
+      rows.forEach(r => {
+        lines.push([
+          r.workerName,
+          r.mainPkg || '',
+          r.subPkg || '',
+          r.polyester ? 'Yes' : 'No',
+          r.inch44 ? 'Yes' : 'No',
+          r.counts['1 Vaar'],
+          r.counts['2 Vaar'],
+          r.counts['3 Vaar'],
+          r.counts['4 Vaar Allover'],
+          r.counts['4 Vaar Border'],
+          r.total
+        ].map(csvEscape).join(','));
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `vaarlog-all-workers-${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exported ${rows.length} consolidated worker packet row(s)`, 'success');
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === OWNER_REPORTS_KEY || e.key === OWNER_LINKS_KEY) {
+        if (state.portalMode === 'owner') {
+          renderOwnerDashboard();
+        }
+      }
+    });
+
+    /**
      * Displays a non-intrusive status banner in the top corner and auto-hides it.
      */
     function showToast(message, tone = 'info') {
