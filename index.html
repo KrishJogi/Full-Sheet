@@ -137,12 +137,12 @@
         <span id="workerBannerDetails" class="mono font-bold truncate">Worker: —</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="workerSyncStatusPill" class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold">● Live Synced to Owner</span>
+        <span id="workerSyncStatusPill" class="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold">● Connecting Online Sync...</span>
       </div>
     </div>
   </div>
 
-  <!-- SEPARATE OWNER PORTAL VIEW (Hidden in Worker Mode; Active on ?mode=owner or Owner Toggle) -->
+  <!-- SEPARATE OWNER PORTAL VIEW (Hidden in Worker Mode; Active on ?mode=owner) -->
   <div id="ownerPortalView" class="hidden max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 flex-1 flex-col gap-4">
     <!-- Owner Top Control Bar -->
     <div class="bg-slate-900 rounded-2xl border border-amber-500/40 p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
@@ -151,9 +151,9 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-base sm:text-lg font-extrabold text-white leading-tight">Owner Command Dashboard</h2>
-            <span id="ownerCloudStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold">● Live Monitoring</span>
+            <span id="ownerCloudStatusBadge" class="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold">● Connecting Online...</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Generate permanent customized worker links &amp; monitor real-time floor counting</p>
+          <p class="text-xs text-slate-400 mt-0.5">Generate permanent customized worker links &amp; monitor real-time floor counting across all devices</p>
         </div>
       </div>
 
@@ -202,39 +202,13 @@
         <section class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">1. Create Permanent Worker Link</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30">Permanent URL</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30">Cloud Synced URL</span>
           </div>
 
           <form id="createWorkerLinkForm" class="space-y-3">
             <div>
               <label for="ownerWorkerNameInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-300 mb-1">Worker Name / Table # *</label>
               <input id="ownerWorkerNameInput" type="text" required placeholder="e.g. Ramesh Patel - Table 1" class="min-h-[42px] w-full text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400 bg-slate-950 text-white placeholder-slate-500" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label for="ownerDefaultMainInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-300 mb-1">Pre-Set Main # (Opt)</label>
-                <input id="ownerDefaultMainInput" type="number" inputmode="numeric" placeholder="e.g. 59595" class="mono min-h-[42px] w-full text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400 bg-slate-950 text-white placeholder-slate-500" />
-              </div>
-              <div>
-                <label for="ownerDefaultLangSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-300 mb-1">Default Language</label>
-                <select id="ownerDefaultLangSelect" class="min-h-[42px] w-full text-xs sm:text-sm font-bold px-2.5 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400 bg-slate-950 text-white">
-                  <option value="gu-IN">ગુજરાતી (Gujarati)</option>
-                  <option value="hi-IN">हिन्दी (Hindi)</option>
-                  <option value="en-IN">English (India)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <label class="min-h-[42px] flex items-center gap-2 p-2.5 rounded-xl border border-slate-700 bg-slate-950 cursor-pointer text-xs font-extrabold text-slate-200">
-                <input id="ownerDefaultPolyCheck" type="checkbox" class="w-4 h-4 accent-emerald-500" />
-                <span>Default Polyester</span>
-              </label>
-              <label class="min-h-[42px] flex items-center gap-2 p-2.5 rounded-xl border border-slate-700 bg-slate-950 cursor-pointer text-xs font-extrabold text-slate-200">
-                <input id="ownerDefaultInchCheck" type="checkbox" class="w-4 h-4 accent-sky-500" />
-                <span>Default 44-Inch</span>
-              </label>
             </div>
 
             <button type="submit" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-[0.99]">
@@ -276,7 +250,7 @@
           <div class="px-4 py-3 border-b border-slate-800 bg-slate-950/70 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Live Worker Progress &amp; Packet Log</h3>
-              <p class="text-[11px] text-slate-400">Real-time feed of every packet &amp; piece counted by workers</p>
+              <p class="text-[11px] text-slate-400">Real-time online feed of every packet &amp; piece counted by workers on their devices</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="ownerWorkerFilterSelect" aria-label="Filter by worker" class="min-h-[38px] bg-slate-800 text-slate-100 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-600 focus:outline-none focus:border-amber-400">
@@ -692,7 +666,7 @@
           <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base shrink-0">🎙️</div>
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-extrabold leading-tight truncate">Voice &amp; Accent Trainer</h2>
-            <p class="text-[11px] text-slate-400 truncate">Auto-saves pronunciation rules on this device</p>
+            <p class="text-[11px] text-slate-400 truncate">Syncs pronunciation rules online across devices</p>
           </div>
         </div>
         <button type="button" id="closeTrainerModalBtn" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-extrabold border border-slate-600 shrink-0 transition">
@@ -891,7 +865,7 @@
           </div>
 
           <div id="learnedRulesDrawer" class="hidden p-2.5 rounded-xl bg-slate-950 border border-emerald-700/50 space-y-1.5 max-h-28 overflow-y-auto">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Phone-Learned Rules (Tap ✕ to delete)</div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Synced Rules (Tap ✕ to delete)</div>
             <div id="learnedRulesList" class="flex flex-wrap gap-1.5 text-xs"></div>
           </div>
 
@@ -908,7 +882,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     window.__vaarlogCloud = {
       enabled: false,
@@ -918,6 +892,7 @@
       user: null,
       appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
       doc,
+      getDoc,
       setDoc,
       deleteDoc,
       onSnapshot,
@@ -957,12 +932,8 @@
 
   <script>
     // =========================================================================
-    // 1. APPLICATION STATE, OWNER PORTAL & WORKER LINK PERSISTENCE
+    // 1. APPLICATION STATE, CLOUD SYNC, OWNER PORTAL & WORKER LINK PERSISTENCE
     // =========================================================================
-    const STORAGE_KEY = 'vaarlog_floor_state_v1';
-    const LEARNED_ALIASES_KEY = 'vaarlog_learned_aliases_v1';
-    const OWNER_LINKS_KEY = 'vaarlog_owner_worker_links_v1';
-    const OWNER_REPORTS_KEY = 'vaarlog_owner_worker_reports_v1';
     const CATEGORY_SEQUENCE = ['1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border'];
 
     // Parse URL parameters for Permanent Worker Link or Direct Owner Mode
@@ -970,26 +941,22 @@
     const initialModeParam = (urlParams.get('mode') || '').toLowerCase();
     const assignedWorkerToken = (urlParams.get('worker') || '').trim();
     const assignedWorkerName = (urlParams.get('name') || '').trim();
-    const assignedDefaultMain = (urlParams.get('main') || '').trim();
-    const assignedDefaultLang = (urlParams.get('lang') || '').trim();
-    const assignedDefaultPoly = urlParams.get('poly') === '1';
-    const assignedDefaultInch = urlParams.get('inch') === '1';
 
-    // Empty initial state on first launch (no seed data)
+    // In-memory state synced with Firestore across devices
     const state = {
       portalMode: initialModeParam === 'owner' ? 'owner' : 'worker',
       workerToken: assignedWorkerToken || 'local-floor-worker',
       workerName: assignedWorkerName || 'Floor Worker (Direct)',
       isAssignedLink: Boolean(assignedWorkerToken),
-      mainPkg: assignedDefaultMain || '',
+      mainPkg: '',
       subPkg: 'Direct 1',
-      polyester: assignedDefaultPoly,
-      inch44: assignedDefaultInch,
+      polyester: false,
+      inch44: false,
       tapCategory: '1 Vaar',
       tapQty: 1,
       tapClearMode: false,
       audioMode: 'speed',
-      voiceLang: ['gu-IN', 'hi-IN', 'en-IN'].includes(assignedDefaultLang) ? assignedDefaultLang : 'en-IN',
+      voiceLang: 'en-IN',
       isListening: false,
       isSpeaking: false,
       activeTab: 'summary',
@@ -997,150 +964,76 @@
       logs: []
     };
 
-    // Owner Portal Registry & Live Reports
+    // Owner Portal Registry & Live Reports (In-Memory + Firestore Synced)
     let ownerWorkerLinks = [];
     let ownerWorkerReports = {};
     let ownerUnsubscribeLinks = null;
     let ownerUnsubscribeReports = null;
+    let workerUnsubscribeSession = null;
+    let aliasesUnsubscribe = null;
+    let isApplyingRemoteState = false;
+    let cloudSyncDebounceTimer = null;
 
     let cachedGroupedRows = [];
     let learnedAliases = {};
     let toastTimer = null;
 
-    function getWorkerStorageKey() {
-      return state.isAssignedLink ? `${STORAGE_KEY}_${state.workerToken}` : STORAGE_KEY;
-    }
-
-    function loadOwnerLocalData() {
+    /**
+- Saves custom pronunciation rules to the shared Firestore public collection
+- so all worker devices benefit from learned floor pronunciations.
+     */
+    async function saveLearnedAliasesToCloud() {
+      const cloud = window.__vaarlogCloud;
+      if (!cloud || !cloud.ready || !cloud.db || !cloud.user) return;
       try {
-        const rawLinks = JSON.parse(localStorage.getItem(OWNER_LINKS_KEY) || '[]');
-        if (Array.isArray(rawLinks)) ownerWorkerLinks = rawLinks;
+        const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'shared_config', 'learned_aliases');
+        await cloud.setDoc(ref, { aliases: learnedAliases, updatedAt: Date.now() });
       } catch (e) {
-        ownerWorkerLinks = [];
-      }
-      try {
-        const rawReports = JSON.parse(localStorage.getItem(OWNER_REPORTS_KEY) || '{}');
-        if (rawReports && typeof rawReports === 'object') ownerWorkerReports = rawReports;
-      } catch (e) {
-        ownerWorkerReports = {};
-      }
-    }
-
-    function saveOwnerLocalData() {
-      try {
-        localStorage.setItem(OWNER_LINKS_KEY, JSON.stringify(ownerWorkerLinks));
-        localStorage.setItem(OWNER_REPORTS_KEY, JSON.stringify(ownerWorkerReports));
-      } catch (e) {
-        // Ignore storage errors
+        // Ignore background cloud sync error
       }
     }
 
     /**
-     * Builds a permanent, self-contained Worker URL encoding the worker's unique token,
-     * name/table, and optional pre-configured Main #, language, Polyester, and 44-Inch defaults.
+- Subscribes to shared pronunciation aliases in Firestore.
+     */
+    function startAliasesRealtimeSync() {
+      const cloud = window.__vaarlogCloud;
+      if (!cloud || !cloud.ready || !cloud.db || !cloud.user || aliasesUnsubscribe) return;
+      try {
+        const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'shared_config', 'learned_aliases');
+        aliasesUnsubscribe = cloud.onSnapshot(ref, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.aliases && typeof data.aliases === 'object') {
+              learnedAliases = { ...learnedAliases, ...data.aliases };
+              renderLearnedRulesDrawer();
+            }
+          }
+        }, () => {});
+      } catch (e) {
+        // Ignore listener error
+      }
+    }
+
+    /**
+- Builds a permanent, self-contained Worker URL fixing only the worker's
+- unique token and Worker Name / Table #.
      */
     function buildPermanentWorkerUrl(linkObj) {
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const params = new URLSearchParams();
       params.set('worker', linkObj.token);
       params.set('name', linkObj.name);
-      if (linkObj.defaultMain) params.set('main', linkObj.defaultMain);
-      if (linkObj.defaultLang) params.set('lang', linkObj.defaultLang);
-      if (linkObj.defaultPoly) params.set('poly', '1');
-      if (linkObj.defaultInch) params.set('inch', '1');
       return `${baseUrl}?${params.toString()}`;
     }
 
     /**
-     * Switches between the Worker Counter screen and the separate Owner Command Dashboard.
-     */
-    function switchPortalMode(mode) {
-      state.portalMode = mode === 'owner' ? 'owner' : 'worker';
-      const ownerView = document.getElementById('ownerPortalView');
-      const workerMain = document.getElementById('workerPortalMain');
-      const workerDock = document.getElementById('workerBottomDock');
-
-      if (state.portalMode === 'owner') {
-        if (state.isListening) toggleMic();
-        if (ownerView) {
-          ownerView.classList.remove('hidden');
-          ownerView.classList.add('flex');
-        }
-        if (workerMain) workerMain.classList.add('hidden');
-        if (workerDock) workerDock.classList.add('hidden');
-        loadOwnerLocalData();
-        startOwnerRealtimeListeners();
-        renderOwnerDashboard();
-      } else {
-        if (ownerView) {
-          ownerView.classList.add('hidden');
-          ownerView.classList.remove('flex');
-        }
-        if (workerMain) workerMain.classList.remove('hidden');
-        if (workerDock) workerDock.classList.remove('hidden');
-      }
-    }
-
-    /**
-     * Publishes the worker's live packet summary snapshot to local owner storage
-     * and Firestore (when available) so the Owner Portal updates in real time.
-     */
-    async function publishWorkerSnapshotToOwner() {
-      loadOwnerLocalData();
-      const groupedRows = buildGroupedPacketSummary(state.logs);
-      const totalPieces = groupedRows.reduce((sum, g) => sum + (Number(g.total) || 0), 0);
-      const snapshot = {
-        workerToken: state.workerToken,
-        workerName: state.workerName,
-        isAssignedLink: state.isAssignedLink,
-        activeMainPkg: state.mainPkg || '',
-        activeSubPkg: state.subPkg || '',
-        totalPieces,
-        packetCount: groupedRows.length,
-        groupedRows,
-        updatedAt: Date.now(),
-        updatedTimeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      };
-
-      ownerWorkerReports[state.workerToken] = snapshot;
-      saveOwnerLocalData();
-
-      if (state.portalMode === 'owner') {
-        renderOwnerDashboard();
-      }
-
-      const cloud = window.__vaarlogCloud;
-      const syncPill = document.getElementById('workerSyncStatusPill');
-      if (cloud && cloud.ready && cloud.db) {
-        try {
-          const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports', state.workerToken);
-          await cloud.setDoc(ref, snapshot);
-          if (syncPill) {
-            syncPill.textContent = '● Live Synced to Owner';
-            syncPill.className = 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold';
-          }
-        } catch (err) {
-          if (syncPill) {
-            syncPill.textContent = '● Saved Locally';
-            syncPill.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
-          }
-        }
-      } else if (syncPill) {
-        syncPill.textContent = '● Saved on Device';
-        syncPill.className = 'px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-600/50 text-[10px] font-extrabold';
-      }
-    }
-
-    /**
-     * Generates and stores a new permanent customized worker link from the Owner Portal.
+- Generates and stores a new permanent worker link in Firestore from the Owner Portal
+- fixing only the Worker Name / Table #.
      */
     async function handleCreateWorkerLink(event) {
       event.preventDefault();
       const nameInput = document.getElementById('ownerWorkerNameInput');
-      const mainInput = document.getElementById('ownerDefaultMainInput');
-      const langSelect = document.getElementById('ownerDefaultLangSelect');
-      const polyCheck = document.getElementById('ownerDefaultPolyCheck');
-      const inchCheck = document.getElementById('ownerDefaultInchCheck');
 
       const workerName = nameInput ? nameInput.value.trim() : '';
       if (!workerName) {
@@ -1155,26 +1048,43 @@
       const linkRecord = {
         token,
         name: workerName,
-        defaultMain: mainInput ? mainInput.value.replace(/\D/g, '') : '',
-        defaultLang: langSelect ? langSelect.value : 'gu-IN',
-        defaultPoly: Boolean(polyCheck && polyCheck.checked),
-        defaultInch: Boolean(inchCheck && inchCheck.checked),
         createdAt: Date.now()
       };
       linkRecord.url = buildPermanentWorkerUrl(linkRecord);
 
-      loadOwnerLocalData();
       ownerWorkerLinks.unshift(linkRecord);
-      saveOwnerLocalData();
 
       const cloud = window.__vaarlogCloud;
-      if (cloud && cloud.ready && cloud.db) {
+      if (cloud && cloud.ready && cloud.db && cloud.user) {
         try {
           const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_links', token);
           await cloud.setDoc(ref, linkRecord);
+
+          // Pre-create initial online worker session document so the worker appears immediately
+          const reportRef = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports', token);
+          await cloud.setDoc(reportRef, {
+            workerToken: token,
+            workerName: linkRecord.name,
+            isAssignedLink: true,
+            activeMainPkg: '',
+            activeSubPkg: 'Direct 1',
+            polyester: false,
+            inch44: false,
+            audioMode: 'speed',
+            voiceLang: 'en-IN',
+            batchCounter: 0,
+            logs: [],
+            totalPieces: 0,
+            packetCount: 0,
+            groupedRows: [],
+            updatedAt: Date.now(),
+            updatedTimeStr: 'Link Created'
+          });
         } catch (err) {
-          // Local storage already persisted
+          showToast('Saved link in session — check online connection', 'error');
         }
+      } else {
+        showToast('Online sync connecting — link generated', 'info');
       }
 
       const resultBox = document.getElementById('generatedLinkResultBox');
@@ -1188,25 +1098,191 @@
       if (resultBox) resultBox.classList.remove('hidden');
 
       if (nameInput) nameInput.value = '';
-      if (mainInput) mainInput.value = '';
-      if (polyCheck) polyCheck.checked = false;
-      if (inchCheck) inchCheck.checked = false;
 
       renderOwnerDashboard();
       showToast(`Permanent link created for ${workerName}`, 'success');
     }
 
     /**
-     * Deletes an issued permanent worker link from the Owner Portal roster.
+- Switches between the Worker Counter Portal and the Owner Command Dashboard.
+     */
+    function switchPortalMode(mode) {
+      state.portalMode = mode === 'owner' ? 'owner' : 'worker';
+      const ownerView = document.getElementById('ownerPortalView');
+      const workerMain = document.getElementById('workerPortalMain');
+      const workerDock = document.getElementById('workerBottomDock');
+
+      if (state.portalMode === 'owner') {
+        if (ownerView) {
+          ownerView.classList.remove('hidden');
+          ownerView.classList.add('flex');
+        }
+        if (workerMain) workerMain.classList.add('hidden');
+        if (workerDock) workerDock.classList.add('hidden');
+        startOwnerRealtimeListeners();
+        renderOwnerDashboard();
+      } else {
+        if (ownerView) {
+          ownerView.classList.add('hidden');
+          ownerView.classList.remove('flex');
+        }
+        if (workerMain) workerMain.classList.remove('hidden');
+        if (workerDock) workerDock.classList.remove('hidden');
+      }
+    }
+
+    /**
+- Publishes the worker's full state and live packet summary snapshot directly
+- to Firestore so the Owner Portal and the worker's own device stay synced online.
+     */
+    async function publishWorkerSnapshotToOwner() {
+      const groupedRows = buildGroupedPacketSummary(state.logs);
+      const totalPieces = groupedRows.reduce((sum, g) => sum + (Number(g.total) || 0), 0);
+      const snapshot = {
+        workerToken: state.workerToken,
+        workerName: state.workerName,
+        isAssignedLink: state.isAssignedLink,
+        activeMainPkg: state.mainPkg || '',
+        activeSubPkg: state.subPkg || 'Direct 1',
+        polyester: Boolean(state.polyester),
+        inch44: Boolean(state.inch44),
+        audioMode: state.audioMode,
+        voiceLang: state.voiceLang,
+        batchCounter: Number(state.batchCounter) || 0,
+        logs: state.logs,
+        totalPieces,
+        packetCount: groupedRows.length,
+        groupedRows,
+        updatedAt: Date.now(),
+        updatedTimeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+
+      ownerWorkerReports[state.workerToken] = snapshot;
+
+      if (state.portalMode === 'owner') {
+        renderOwnerDashboard();
+      }
+
+      const cloud = window.__vaarlogCloud;
+      const syncPill = document.getElementById('workerSyncStatusPill');
+      if (cloud && cloud.ready && cloud.db && cloud.user) {
+        try {
+          if (syncPill) {
+            syncPill.textContent = '● Syncing Online...';
+            syncPill.className = 'px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-600/50 text-[10px] font-extrabold';
+          }
+          const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports', state.workerToken);
+          await cloud.setDoc(ref, snapshot);
+          if (syncPill) {
+            syncPill.textContent = '● Online Synced';
+            syncPill.className = 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold';
+          }
+        } catch (err) {
+          if (syncPill) {
+            syncPill.textContent = '● Sync Retry Pending';
+            syncPill.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
+          }
+        }
+      } else if (syncPill) {
+        syncPill.textContent = '● Connecting Online Sync...';
+        syncPill.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
+      }
+    }
+
+    /**
+- Schedules an online cloud save whenever the worker logs or edits data.
+     */
+    function scheduleCloudSync() {
+      if (isApplyingRemoteState) return;
+      if (cloudSyncDebounceTimer) clearTimeout(cloudSyncDebounceTimer);
+      cloudSyncDebounceTimer = setTimeout(() => {
+        publishWorkerSnapshotToOwner();
+      }, 150);
+    }
+
+    /**
+- Hydrates and subscribes to this worker's cloud document so opening the shared
+- worker link on any phone/tablet loads their live sheet and syncs edits.
+     */
+    async function startWorkerSessionCloudSync() {
+      const cloud = window.__vaarlogCloud;
+      if (!cloud || !cloud.ready || !cloud.db || !cloud.user) return;
+      if (!state.isAssignedLink && state.portalMode !== 'worker') return;
+
+      const syncPill = document.getElementById('workerSyncStatusPill');
+      const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_reports', state.workerToken);
+
+      try {
+        // Check if this worker already has saved online logs; if not, initialize their cloud record
+        const initialSnap = await cloud.getDoc(ref);
+        if (initialSnap.exists()) {
+          applyRemoteWorkerData(initialSnap.data());
+        } else if (state.isAssignedLink) {
+          await publishWorkerSnapshotToOwner();
+        }
+      } catch (e) {
+        // Fall through to listener
+      }
+
+      if (!workerUnsubscribeSession) {
+        workerUnsubscribeSession = cloud.onSnapshot(ref, (snap) => {
+          if (snap.exists()) {
+            applyRemoteWorkerData(snap.data());
+          }
+          if (syncPill) {
+            syncPill.textContent = '● Online Synced';
+            syncPill.className = 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold';
+          }
+        }, () => {
+          if (syncPill) {
+            syncPill.textContent = '● Online Reconnecting...';
+            syncPill.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
+          }
+        });
+      }
+    }
+
+    /**
+- Applies remote Firestore state onto the active worker UI without triggering a feedback loop.
+     */
+    function applyRemoteWorkerData(data) {
+      if (!data || !Array.isArray(data.logs)) return;
+      // Avoid overwriting if local batchCounter is strictly ahead of incoming snapshot
+      if ((Number(data.batchCounter) || 0) < state.batchCounter && state.logs.length > 0) {
+        return;
+      }
+
+      isApplyingRemoteState = true;
+      try {
+        if (data.workerName) state.workerName = String(data.workerName);
+        state.mainPkg = data.activeMainPkg !== undefined ? String(data.activeMainPkg) : state.mainPkg;
+        state.subPkg = data.activeSubPkg ? String(data.activeSubPkg) : (state.subPkg || 'Direct 1');
+        state.polyester = Boolean(data.polyester);
+        state.inch44 = Boolean(data.inch44);
+        state.batchCounter = Math.max(state.batchCounter, Number(data.batchCounter) || 0);
+        state.logs = data.logs;
+
+        const details = document.getElementById('workerBannerDetails');
+        if (details && state.isAssignedLink) {
+          details.textContent = `Worker: ${state.workerName}${state.mainPkg ? ` • Active Main #${state.mainPkg}` : ''}`;
+        }
+
+        updateContextUI();
+        renderTables();
+      } finally {
+        isApplyingRemoteState = false;
+      }
+    }
+
+    /**
+- Deletes an issued permanent worker link from the Owner Portal roster in Firestore.
      */
     async function deleteIssuedWorkerLink(token) {
       if (!token) return;
-      loadOwnerLocalData();
       ownerWorkerLinks = ownerWorkerLinks.filter(l => l.token !== token);
-      saveOwnerLocalData();
 
       const cloud = window.__vaarlogCloud;
-      if (cloud && cloud.ready && cloud.db) {
+      if (cloud && cloud.ready && cloud.db && cloud.user) {
         try {
           const ref = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'worker_links', token);
           await cloud.deleteDoc(ref);
@@ -1220,17 +1296,16 @@
     }
 
     /**
-     * Subscribes to real-time Firestore worker links & reports when cloud is active,
-     * and falls back cleanly to localStorage cross-tab sync events.
+- Subscribes to real-time Firestore worker links & reports so the Owner Portal
+- receives live updates from every worker's own phone or tablet.
      */
     function startOwnerRealtimeListeners() {
-      loadOwnerLocalData();
       const cloud = window.__vaarlogCloud;
       const badge = document.getElementById('ownerCloudStatusBadge');
 
-      if (cloud && cloud.ready && cloud.db) {
+      if (cloud && cloud.ready && cloud.db && cloud.user) {
         if (badge) {
-          badge.textContent = '● Live Cloud Sync';
+          badge.textContent = '● Live Online Sync';
           badge.className = 'px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 text-[10px] font-extrabold';
         }
         if (!ownerUnsubscribeLinks) {
@@ -1240,8 +1315,12 @@
             snap.forEach(d => list.push(d.data()));
             list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             ownerWorkerLinks = list;
-            saveOwnerLocalData();
             if (state.portalMode === 'owner') renderOwnerDashboard();
+          }, () => {
+            if (badge) {
+              badge.textContent = '● Sync Reconnecting...';
+              badge.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
+            }
           });
         }
         if (!ownerUnsubscribeReports) {
@@ -1252,30 +1331,30 @@
               map[d.id] = d.data();
             });
             ownerWorkerReports = map;
-            saveOwnerLocalData();
             if (state.portalMode === 'owner') renderOwnerDashboard();
-          });
+          }, () => {});
         }
       } else if (badge) {
-        badge.textContent = '● Live Local Sync';
-        badge.className = 'px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-600/50 text-[10px] font-extrabold';
+        badge.textContent = '● Connecting Online...';
+        badge.className = 'px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 text-[10px] font-extrabold';
       }
       renderOwnerDashboard();
     }
 
     window.onVaarlogCloudReady = () => {
-      publishWorkerSnapshotToOwner();
+      startAliasesRealtimeSync();
       if (state.portalMode === 'owner') {
         startOwnerRealtimeListeners();
+      } else {
+        startWorkerSessionCloudSync();
       }
     };
 
     /**
-     * Renders the Owner Command Dashboard KPIs, Issued Worker Links Roster,
-     * Worker Filter dropdown, and Live Consolidated Packet Progress table.
+- Renders the Owner Command Dashboard KPIs, Issued Worker Links Roster,
+- Worker Filter dropdown, and Live Consolidated Packet Progress table.
      */
     function renderOwnerDashboard() {
-      loadOwnerLocalData();
       const reportsList = Object.values(ownerWorkerReports || {});
       const rosterListEl = document.getElementById('ownerWorkerRosterList');
       const rosterBadge = document.getElementById('workerRosterCountBadge');
@@ -1312,19 +1391,13 @@
             const livePieces = report ? (Number(report.totalPieces) || 0) : 0;
             const livePackets = report ? (Number(report.packetCount) || 0) : 0;
             const url = link.url || buildPermanentWorkerUrl(link);
-            const metaTags = [
-              link.defaultMain ? `M#${link.defaultMain}` : null,
-              link.defaultLang === 'gu-IN' ? 'ગુજરાતી' : (link.defaultLang === 'hi-IN' ? 'हिन्दी' : 'English'),
-              link.defaultPoly ? 'Poly' : null,
-              link.defaultInch ? '44"' : null
-            ].filter(Boolean).join(' • ');
 
             return `
               <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(link.name)}</div>
-                    <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(metaTags)}</div>
+                    <div class="mono text-[10px] text-slate-400 truncate mt-0.5">ID: ${escapeHtml(link.token)}</div>
                   </div>
                   <div class="text-right shrink-0">
                     <span class="mono text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50">${livePieces} pcs</span>
@@ -1446,10 +1519,9 @@
     }
 
     /**
-     * Downloads a consolidated CSV of all workers' counted packets for the Owner.
+- Downloads a consolidated CSV of all workers' counted packets for the Owner.
      */
     function exportOwnerAllWorkersCsv() {
-      loadOwnerLocalData();
       const reportsList = Object.values(ownerWorkerReports || {});
       const rows = [];
       reportsList.forEach(rep => {
@@ -1499,16 +1571,8 @@
       showToast(`Exported ${rows.length} consolidated worker packet row(s)`, 'success');
     }
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === OWNER_REPORTS_KEY || e.key === OWNER_LINKS_KEY) {
-        if (state.portalMode === 'owner') {
-          renderOwnerDashboard();
-        }
-      }
-    });
-
     /**
-     * Displays a non-intrusive status banner in the top corner and auto-hides it.
+- Displays a non-intrusive status banner in the top corner and auto-hides it.
      */
     function showToast(message, tone = 'info') {
       const banner = document.getElementById('toastBanner');
@@ -1531,7 +1595,7 @@
     }
 
     /**
-     * Hides the toast banner and clears any active dismiss timer.
+- Hides the toast banner and clears any active dismiss timer.
      */
     function hideToast() {
       const banner = document.getElementById('toastBanner');
@@ -1542,26 +1606,9 @@
       }
     }
 
-    try {
-      const savedAliases = JSON.parse(localStorage.getItem(LEARNED_ALIASES_KEY) || '{}');
-      if (savedAliases && typeof savedAliases === 'object') {
-        learnedAliases = savedAliases;
-      }
-    } catch (e) {
-      learnedAliases = {};
-    }
-
-    function saveLearnedAliases() {
-      try {
-        localStorage.setItem(LEARNED_ALIASES_KEY, JSON.stringify(learnedAliases));
-      } catch (e) {
-        // Ignore storage errors
-      }
-    }
-
     /**
-     * Computes the next sequential "Direct N" label for a given Main Package ID
-     * based on existing logged entries in that main package scope.
+- Computes the next sequential "Direct N" label for a given Main Package ID
+- based on existing logged entries in that main package scope.
      */
     function getNextDirectLabel(mainPkgId) {
       let maxNum = 0;
@@ -1577,54 +1624,6 @@
         }
       });
       return `Direct ${maxNum + 1}`;
-    }
-
-    /**
-     * Persists active packet context, preferences, and log rows to localStorage.
-     */
-    function saveStateToStorage() {
-      try {
-        const payload = {
-          mainPkg: state.mainPkg,
-          subPkg: state.subPkg,
-          polyester: state.polyester,
-          inch44: state.inch44,
-          audioMode: state.audioMode,
-          voiceLang: state.voiceLang,
-          batchCounter: state.batchCounter,
-          logs: state.logs
-        };
-        localStorage.setItem(getWorkerStorageKey(), JSON.stringify(payload));
-      } catch (e) {
-        // Ignore storage quota or private-mode errors safely
-      }
-      publishWorkerSnapshotToOwner();
-    }
-
-    /**
-     * Loads saved state from localStorage if valid. Returns false on first launch
-     * so empty initial state defaults remain intact.
-     */
-    function loadStateFromStorage() {
-      try {
-        const raw = localStorage.getItem(getWorkerStorageKey());
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.logs)) {
-          state.mainPkg = parsed.mainPkg !== undefined && parsed.mainPkg !== null ? String(parsed.mainPkg) : (assignedDefaultMain || '');
-          state.subPkg = parsed.subPkg ? (parsed.subPkg === 'Direct' ? 'Direct 1' : String(parsed.subPkg)) : 'Direct 1';
-          state.polyester = Boolean(parsed.polyester);
-          state.inch44 = Boolean(parsed.inch44);
-          state.audioMode = parsed.audioMode === 'silent' ? 'silent' : 'speed';
-          state.voiceLang = ['gu-IN', 'hi-IN', 'en-IN'].includes(parsed.voiceLang) ? parsed.voiceLang : (assignedDefaultLang || 'en-IN');
-          state.batchCounter = Number(parsed.batchCounter) || 0;
-          state.logs = parsed.logs;
-          return true;
-        }
-      } catch (e) {
-        return false;
-      }
-      return false;
     }
 
     function jumpToSheetSection() {
@@ -1771,14 +1770,14 @@
         if (label) label.textContent = 'Speed Audio';
         showToast('Speed Audio cues active', 'success');
       }
-      saveStateToStorage();
+      scheduleCloudSync();
     }
 
     function handleLanguageChange() {
       const sel = document.getElementById('langSelect');
       if (!sel) return;
       state.voiceLang = sel.value;
-      saveStateToStorage();
+      scheduleCloudSync();
       if (recognition) {
         recognition.lang = state.voiceLang;
       }
@@ -1911,8 +1910,8 @@
     }
 
     /**
-     * Extracts a full numeric code (5+ digits or multi-part spoken sequences like
-     * "59 59 5" -> "59595") immediately following a command keyword index.
+- Extracts a full numeric code (5+ digits or multi-part spoken sequences like
+- "59 59 5" -> "59595") immediately following a command keyword index.
      */
     function extractSequenceCodeAfter(tokens, startIdx) {
       const STOP_WORDS = new Set([
@@ -1948,9 +1947,9 @@
     }
 
     /**
-     * Combines spoken multipliers (100 / 1000) and multi-part package/lot numbers
-     * (including 5+ digit numbers and sequences like "59 59 5" -> "59595") into
-     * single numeric tokens while preserving category counts.
+- Combines spoken multipliers (100 / 1000) and multi-part package/lot numbers
+- (including 5+ digit numbers and sequences like "59 59 5" -> "59595") into
+- single numeric tokens while preserving category counts.
      */
     function collapseCompoundNumbers(tokens) {
       const result = [];
@@ -2025,8 +2024,8 @@
     }
 
     /**
-     * Normalizes raw speech/text across Gujarati, Hindi, and English into
-     * canonical tokens (main, packet, bag, lot, direct, polyester, 44, vaar, border, pachad, digits).
+- Normalizes raw speech/text across Gujarati, Hindi, and English into
+- canonical tokens (main, packet, bag, lot, direct, polyester, 44, vaar, border, pachad, digits).
      */
     function normalizeText(raw) {
       let s = String(raw || '').toLowerCase().trim();
@@ -2165,8 +2164,8 @@
     }
 
     /**
-     * Clears any stale rows for the current packet slot and resets the active
-     * category pointer to 1 Vaar so a new packet always starts at 0.
+- Clears any stale rows for the current packet slot and resets the active
+- category pointer to 1 Vaar so a new packet always starts at 0.
      */
     function resetPacketForFreshEntry() {
       state.logs = state.logs.filter(r => !(
@@ -2180,9 +2179,9 @@
     }
 
     /**
-     * Parses a voice transcript or test command and updates packet context or
-     * category piece counts in the active packet, advancing the category highlight
-     * immediately after quantity entries.
+- Parses a voice transcript or test command and updates packet context or
+- category piece counts in the active packet, advancing the category highlight
+- immediately after quantity entries.
      */
     function processVoiceOrTextCommand(rawInput) {
       const normalized = normalizeText(rawInput);
@@ -2547,8 +2546,8 @@
     }
 
     /**
-     * Logs or replaces the piece count for categoryName in the active packet
-     * and advances state.tapCategory through CATEGORY_SEQUENCE.
+- Logs or replaces the piece count for categoryName in the active packet
+- and advances state.tapCategory through CATEGORY_SEQUENCE.
      */
     function commitTapCategoryAndQty(categoryName, qty) {
       const activeCat = CATEGORY_SEQUENCE.includes(categoryName) ? categoryName : '1 Vaar';
@@ -2686,7 +2685,6 @@
       const input = document.getElementById('modalNumberInput');
       const subFlags = document.getElementById('modalSubFlags');
 
-      // Always reset input cleanly so user can type fresh without backspacing
       input.value = '';
 
       if (target === 'main') {
@@ -3014,7 +3012,7 @@
       }
 
       syncTapControlsUI();
-      saveStateToStorage();
+      scheduleCloudSync();
     }
 
     function escapeHtml(str) {
@@ -3175,7 +3173,7 @@
         }
       }
 
-      saveStateToStorage();
+      scheduleCloudSync();
     }
 
     function switchSheetTab(tab) {
@@ -3589,7 +3587,7 @@
       const target = String(canonicalTarget || '').toLowerCase().trim();
       if (!cleanedSpoken || !target || cleanedSpoken === target) return;
       learnedAliases[cleanedSpoken] = target;
-      saveLearnedAliases();
+      saveLearnedAliasesToCloud();
       renderLearnedRulesDrawer();
     }
 
@@ -3631,7 +3629,7 @@
     function clearLearnedAliases() {
       learnedAliases = {};
       learnedNumbersSet.clear();
-      saveLearnedAliases();
+      saveLearnedAliasesToCloud();
       renderLearnedRulesDrawer();
       renderNumberFlashcards();
       const box = document.getElementById('calibTranscriptBox');
@@ -3719,8 +3717,8 @@
     }
 
     /**
-     * Maps a pasted or typed misheard transcript phrase directly to the selected
-     * canonical keyword so future voice/text inputs normalize to that keyword.
+- Maps a pasted or typed misheard transcript phrase directly to the selected
+- canonical keyword and syncs online so future voice/text inputs normalize properly.
      */
     function saveKeywordAliasMapping(event) {
       event.preventDefault();
@@ -3746,7 +3744,7 @@
       }
 
       learnedAliases[cleanedMisheard] = targetKw;
-      saveLearnedAliases();
+      saveLearnedAliasesToCloud();
       renderLearnedRulesDrawer();
       appendCalibLog(`✓ Mapped "${cleanedMisheard}" → "${targetKw}"`);
       if (misheardInput) misheardInput.value = '';
@@ -3976,14 +3974,18 @@
       document.getElementById('ownerExportCsvBtn')?.addEventListener('click', exportOwnerAllWorkersCsv);
       document.getElementById('ownerWorkerRosterList')?.addEventListener('click', (e) => {
         const copyBtn = e.target.closest('.owner-copy-link-btn');
-        if (copyBtn && copyBtn.dataset.copyWorkerUrl) {
-          copyTextToClipboard(copyBtn.dataset.copyWorkerUrl);
-          showToast('Permanent worker link copied!', 'success');
+        if (copyBtn) {
+          const url = copyBtn.getAttribute('data-copy-worker-url');
+          if (url) {
+            copyTextToClipboard(url);
+            showToast('Worker link copied to clipboard', 'success');
+          }
           return;
         }
         const delBtn = e.target.closest('.owner-del-link-btn');
-        if (delBtn && delBtn.dataset.delWorkerToken) {
-          deleteIssuedWorkerLink(delBtn.dataset.delWorkerToken);
+        if (delBtn) {
+          const tok = delBtn.getAttribute('data-del-worker-token');
+          if (tok) deleteIssuedWorkerLink(tok);
         }
       });
 
@@ -3996,23 +3998,18 @@
       document.getElementById('subPacketSetBtn')?.addEventListener('click', () => openPackageModal('sub'));
 
       document.querySelectorAll('.cat-col-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const cat = btn.dataset.cat;
-          if (cat) handleCategoryButtonTap(cat);
-        });
+        btn.addEventListener('click', () => handleCategoryButtonTap(btn.dataset.cat));
       });
 
-      document.querySelectorAll('.qty-pill[data-qty]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const q = parseInt(btn.dataset.qty, 10);
-          if (q > 0) selectTapQty(q);
-        });
+      document.querySelectorAll('.qty-pill').forEach(btn => {
+        btn.addEventListener('click', () => selectTapQty(parseInt(btn.dataset.qty, 10)));
       });
 
-      const customQtyEl = document.getElementById('customQtyInput');
-      if (customQtyEl) {
-        customQtyEl.addEventListener('input', (e) => handleCustomQty(e.target.value));
-        customQtyEl.addEventListener('keydown', (e) => {
+      const customQtyInput = document.getElementById('customQtyInput');
+      if (customQtyInput) {
+        customQtyInput.addEventListener('input', (e) => handleCustomQty(e.target.value));
+        customQtyInput.addEventListener('change', applyCustomQtyNow);
+        customQtyInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
             applyCustomQtyNow();
@@ -4022,8 +4019,6 @@
 
       document.getElementById('cardUndoBtn')?.addEventListener('click', undoLastBatch);
       document.getElementById('micBtn')?.addEventListener('click', toggleMic);
-      document.getElementById('dockMicBtn')?.addEventListener('click', toggleMic);
-      document.getElementById('dockUndoBtn')?.addEventListener('click', undoLastBatch);
       document.getElementById('simForm')?.addEventListener('submit', handleSimulatedSubmit);
 
       document.getElementById('tabSummaryBtn')?.addEventListener('click', () => switchSheetTab('summary'));
@@ -4033,28 +4028,31 @@
       document.getElementById('clearLogsBtn')?.addEventListener('click', clearAllLogs);
 
       document.getElementById('rawTableBody')?.addEventListener('click', (e) => {
-        const delBtn = e.target.closest('.raw-del-btn');
-        if (delBtn) {
-          const idNum = Number(delBtn.dataset.delId);
-          deleteSingleRow(idNum);
+        const btn = e.target.closest('.raw-del-btn');
+        if (btn) {
+          const id = Number(btn.getAttribute('data-del-id'));
+          if (id) deleteSingleRow(id);
         }
       });
 
       document.getElementById('summaryTableBody')?.addEventListener('click', (e) => {
-        const metaBtn = e.target.closest('.pivot-meta-btn');
-        if (metaBtn) {
-          const gIdx = parseInt(metaBtn.dataset.metaIdx, 10);
-          if (!Number.isNaN(gIdx)) openPivotMetaEdit(gIdx);
-          return;
-        }
         const cellBtn = e.target.closest('.pivot-cell-btn');
         if (cellBtn) {
-          const gIdx = parseInt(cellBtn.dataset.pivotIdx, 10);
-          const cat = cellBtn.dataset.pivotCat;
-          const curVal = parseInt(cellBtn.dataset.pivotVal, 10) || 0;
-          if (!Number.isNaN(gIdx) && cat) openPivotCellEdit(gIdx, cat, curVal);
+          const idx = parseInt(cellBtn.getAttribute('data-pivot-idx'), 10);
+          const cat = cellBtn.getAttribute('data-pivot-cat');
+          const val = parseInt(cellBtn.getAttribute('data-pivot-val'), 10) || 0;
+          openPivotCellEdit(idx, cat, val);
+          return;
+        }
+        const metaBtn = e.target.closest('.pivot-meta-btn');
+        if (metaBtn) {
+          const idx = parseInt(metaBtn.getAttribute('data-meta-idx'), 10);
+          openPivotMetaEdit(idx);
         }
       });
+
+      document.getElementById('dockMicBtn')?.addEventListener('click', toggleMic);
+      document.getElementById('dockUndoBtn')?.addEventListener('click', undoLastBatch);
 
       document.getElementById('packageModalForm')?.addEventListener('submit', savePackageModal);
       document.getElementById('cancelPkgModalBtn')?.addEventListener('click', closePackageModal);
@@ -4070,9 +4068,11 @@
       document.getElementById('trainerTabCoreBtn')?.addEventListener('click', () => switchTrainerTab('core'));
       document.getElementById('trainerTabNumbersBtn')?.addEventListener('click', () => switchTrainerTab('numbers'));
       document.getElementById('trainerTabCustomBtn')?.addEventListener('click', () => switchTrainerTab('custom'));
+
       document.getElementById('calibPrevBtn')?.addEventListener('click', prevCalibPrompt);
       document.getElementById('calibSkipBtn')?.addEventListener('click', nextCalibPrompt);
       document.getElementById('calibToggleBtn')?.addEventListener('click', toggleCalibrationMic);
+
       document.getElementById('numbersSweepBtn')?.addEventListener('click', toggleNumberSweepMic);
       document.getElementById('resetFlashcardsBtn')?.addEventListener('click', resetCountFlashcards);
       document.getElementById('markNumberOkBtn')?.addEventListener('click', markSelectedNumberGreen);
@@ -4081,78 +4081,82 @@
       document.getElementById('countFlashcardGrid')?.addEventListener('click', (e) => {
         const tile = e.target.closest('.teach-num-tile');
         if (tile) {
-          const num = parseInt(tile.dataset.teachNum, 10);
-          if (!Number.isNaN(num)) startTeachSingleNumber(num);
+          const num = parseInt(tile.getAttribute('data-teach-num'), 10);
+          if (num >= 1 && num <= 100) startTeachSingleNumber(num);
         }
       });
 
       document.querySelectorAll('.custom-tok-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (btn.dataset.token) appendCustomToken(btn.dataset.token);
-        });
+        btn.addEventListener('click', () => appendCustomToken(btn.dataset.token));
       });
-
+      document.getElementById('clearCustomBuilderBtn')?.addEventListener('click', clearCustomBuilderInput);
       document.getElementById('customCalibForm')?.addEventListener('submit', addCustomCalibPrompt);
       document.getElementById('keywordAliasMapForm')?.addEventListener('submit', saveKeywordAliasMapping);
-      document.getElementById('clearCustomBuilderBtn')?.addEventListener('click', clearCustomBuilderInput);
       document.getElementById('stopCustomListenBtn')?.addEventListener('click', stopAllTrainingMic);
+
       document.getElementById('toggleLearnedDrawerBtn')?.addEventListener('click', toggleLearnedRulesDrawer);
       document.getElementById('copyCalibLogBtn')?.addEventListener('click', copyCalibrationTranscript);
       document.getElementById('resetAllRulesBtn')?.addEventListener('click', clearLearnedAliases);
 
       document.getElementById('learnedRulesList')?.addEventListener('click', (e) => {
-        const delBtn = e.target.closest('.del-alias-btn');
-        if (delBtn) {
-          const phrase = delBtn.dataset.delAlias;
+        const btn = e.target.closest('.del-alias-btn');
+        if (btn) {
+          const phrase = btn.getAttribute('data-del-alias');
           if (phrase && learnedAliases[phrase] !== undefined) {
             delete learnedAliases[phrase];
-            saveLearnedAliases();
+            saveLearnedAliasesToCloud();
             renderLearnedRulesDrawer();
+            showToast('Removed learned rule', 'info');
           }
         }
       });
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      try {
-        wireAllEventListeners();
-        loadStateFromStorage();
+    (function initVaarLog() {
+      const langSel = document.getElementById('langSelect');
+      if (langSel) langSel.value = state.voiceLang;
 
-        const langSel = document.getElementById('langSelect');
-        if (langSel) langSel.value = state.voiceLang;
-
-        const audioIcon = document.getElementById('audioModeIcon');
-        const audioLabel = document.getElementById('audioModeLabel');
-        if (state.audioMode === 'silent') {
-          if (audioIcon) audioIcon.textContent = '🔇';
-          if (audioLabel) audioLabel.textContent = 'Silent Flash';
-        }
-
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.getVoices();
-          window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-        }
-
-        updateContextUI();
-        renderTables();
-        switchSheetTab(state.activeTab || 'summary');
-        renderCalibrationPrompt();
-        renderLearnedRulesDrawer();
-
-        if (state.isAssignedLink) {
-          const banner = document.getElementById('workerSessionBanner');
-          const details = document.getElementById('workerBannerDetails');
-          if (banner) banner.classList.remove('hidden');
-          if (details) {
-            details.textContent = `Worker: ${state.workerName}${state.mainPkg ? ` • Pre-set Main #${state.mainPkg}` : ''}`;
-          }
-        }
-
-        switchPortalMode(state.portalMode);
-      } catch (err) {
-        showToast('Initialization error — please reload', 'error');
+      const audioIcon = document.getElementById('audioModeIcon');
+      const audioLabel = document.getElementById('audioModeLabel');
+      if (state.audioMode === 'silent') {
+        if (audioIcon) audioIcon.textContent = '🔇';
+        if (audioLabel) audioLabel.textContent = 'Silent Flash';
+      } else {
+        if (audioIcon) audioIcon.textContent = '🔊';
+        if (audioLabel) audioLabel.textContent = 'Speed Audio';
       }
-    });
+
+      // Show Worker Assignment Banner when launched via a Customized Permanent Worker Link
+      if (state.isAssignedLink) {
+        const banner = document.getElementById('workerSessionBanner');
+        const details = document.getElementById('workerBannerDetails');
+        if (banner) banner.classList.remove('hidden');
+        if (details) {
+          details.textContent = `Worker: ${state.workerName}${state.mainPkg ? ` • Active Main #${state.mainPkg}` : ''}`;
+        }
+      }
+
+      wireAllEventListeners();
+      updateContextUI();
+      renderTables();
+      switchSheetTab('summary');
+      renderLearnedRulesDrawer();
+
+      // Switch to Owner Portal if ?mode=owner is present in the URL; otherwise stay in Worker Counter
+      switchPortalMode(state.portalMode);
+
+      // Connect to cloud sync if ready
+      if (window.__vaarlogCloud && window.__vaarlogCloud.ready && typeof window.onVaarlogCloudReady === 'function') {
+        window.onVaarlogCloudReady();
+      }
+    })();
   </script>
 </body>
 </html>
