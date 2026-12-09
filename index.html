@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Local Camera OCR Entry (No API)</title>
+  <title>Camera &amp; Crop Inventory Entry (Local OCR)</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
@@ -14,6 +14,7 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --success: #22c55e;
+      --warn: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,7 +24,7 @@
       color: var(--text);
       padding: 16px;
     }
-    .container { max-width: 1060px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     h1 { font-size: 1.35rem; margin: 0 0 12px; }
     .card {
       background: var(--card);
@@ -48,6 +49,7 @@
       font-size: 0.95rem;
     }
     .row-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .row-actions > button { flex: 1 1 150px; }
     button {
       cursor: pointer;
       font-weight: 600;
@@ -56,14 +58,38 @@
       border: none;
     }
     button.secondary { background: #334155; color: var(--text); }
+    button.warn { background: var(--warn); color: #271600; }
     button.save { background: var(--success); color: #052e16; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
+    video {
+      width: 100%;
+      max-height: 300px;
+      border-radius: 8px;
+      background: #020617;
+      display: none;
+      margin-top: 10px;
+      object-fit: contain;
+    }
+    .crop-stage {
+      margin-top: 10px;
+      display: none;
+    }
+    #cropCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      touch-action: none;
+      cursor: crosshair;
+      background: #020617;
+    }
     .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.88rem;
-      min-width: 840px;
+      min-width: 860px;
     }
     th, td {
       border: 1px solid var(--border);
@@ -75,28 +101,33 @@
       padding: 6px;
       text-align: center;
       font-size: 0.88rem;
-      min-width: 64px;
+      min-width: 62px;
+    }
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
     .status { font-size: 0.9rem; margin-top: 8px; color: var(--muted); }
-    .preview-img {
-      max-width: 100%;
-      max-height: 220px;
-      border-radius: 8px;
-      margin-top: 10px;
-      display: none;
-    }
     textarea { margin-top: 8px; min-height: 110px; font-family: monospace; font-size: 0.82rem; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>📸 Local Browser OCR Entry (No API Key)</h1>
+    <h1>📸 Camera &amp; Crop Inventory Entry</h1>
 
     <div class="card">
       <div class="grid-2">
         <div>
           <label for="mainNo">Main #</label>
-          <input id="mainNo" type="text" placeholder="e.g. 34749 or 36052" />
+          <input id="mainNo" type="text" placeholder="e.g. 34749" />
         </div>
         <div>
           <label for="targetTab">Target Sheet Tab Name</label>
@@ -110,9 +141,26 @@
       </div>
 
       <div style="margin-top: 12px;">
-        <label for="cameraInput">Take Photo or Choose Image (Upright &amp; Right-Side Up)</label>
-        <input id="cameraInput" type="file" accept="image/*" capture="environment" />
-        <img id="previewImg" class="preview-img" alt="Preview" />
+        <label for="fileInput">Or Upload Existing Image</label>
+        <input id="fileInput" type="file" accept="image/*" />
+      </div>
+
+      <div class="row-actions">
+        <button id="openCamBtn" type="button" class="secondary">Open Camera</button>
+        <button id="snapBtn" type="button" class="warn" disabled>Snap Photo</button>
+        <button id="flipCamBtn" type="button" class="secondary" disabled>Switch Camera</button>
+        <button id="stopCamBtn" type="button" class="secondary" disabled>Stop Camera</button>
+      </div>
+
+      <video id="cameraVideo" autoplay playsinline muted></video>
+
+      <div id="cropStage" class="crop-stage">
+        <label style="margin-top: 6px;">Drag across the image to select the crop area, then tap Apply Crop:</label>
+        <canvas id="cropCanvas"></canvas>
+        <div class="row-actions">
+          <button id="applyCropBtn" type="button" class="secondary">Apply Crop</button>
+          <button id="resetCropBtn" type="button" class="secondary">Reset Crop</button>
+        </div>
       </div>
 
       <div class="row-actions">
@@ -120,10 +168,19 @@
         <button id="addRowBtn" type="button" class="secondary">+ Add Blank Row</button>
         <button id="saveBtn" type="button" class="save">Save to Sheet</button>
       </div>
-      <div id="status" class="status">Ready (runs locally in browser via Tesseract.js).</div>
+      <div id="status" class="status">Ready.</div>
     </div>
 
     <div class="card">
+      <div id="summaryBar" class="summary-bar">
+        <span>Rows: <strong>0</strong></span>
+        <span>1 Vaar: <strong>0</strong></span>
+        <span>2 Vaar: <strong>0</strong></span>
+        <span>3 Vaar: <strong>0</strong></span>
+        <span>4 Vaar Allover: <strong>0</strong></span>
+        <span>4 Vaar Border: <strong>0</strong></span>
+        <span>Total Pieces: <strong>0</strong></span>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -156,11 +213,21 @@
     const mainNoInput = document.getElementById("mainNo");
     const targetTabInput = document.getElementById("targetTab");
     const scriptUrlInput = document.getElementById("scriptUrl");
-    const cameraInput = document.getElementById("cameraInput");
-    const previewImg = document.getElementById("previewImg");
+    const fileInput = document.getElementById("fileInput");
+    const openCamBtn = document.getElementById("openCamBtn");
+    const snapBtn = document.getElementById("snapBtn");
+    const flipCamBtn = document.getElementById("flipCamBtn");
+    const stopCamBtn = document.getElementById("stopCamBtn");
+    const cameraVideo = document.getElementById("cameraVideo");
+    const cropStage = document.getElementById("cropStage");
+    const cropCanvas = document.getElementById("cropCanvas");
+    const cropCtx = cropCanvas.getContext("2d");
+    const applyCropBtn = document.getElementById("applyCropBtn");
+    const resetCropBtn = document.getElementById("resetCropBtn");
     const rowsBody = document.getElementById("rowsBody");
     const rawOcrEl = document.getElementById("rawOcr");
     const statusEl = document.getElementById("status");
+    const summaryBar = document.getElementById("summaryBar");
 
     scriptUrlInput.value = localStorage.getItem("gas_web_app_url") || "";
     targetTabInput.value = localStorage.getItem("target_sheet_tab") || "Data Entry";
@@ -168,23 +235,244 @@
     scriptUrlInput.addEventListener("change", () => localStorage.setItem("gas_web_app_url", scriptUrlInput.value.trim()));
     targetTabInput.addEventListener("change", () => localStorage.setItem("target_sheet_tab", targetTabInput.value.trim()));
 
-    let selectedFile = null;
+    // Camera state
+    let mediaStream = null;
+    let facingMode = "environment";
 
-    cameraInput.addEventListener("change", (e) => {
+    // Working image state (holds current active image, including after cropping)
+    let activeImage = null;
+    let selection = null; // { x, y, w, h } in canvas pixel coordinates
+    let isDragging = false;
+    let dragStart = null;
+
+    function stopCameraStream() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+      cameraVideo.srcObject = null;
+      cameraVideo.style.display = "none";
+      snapBtn.disabled = true;
+      flipCamBtn.disabled = true;
+      stopCamBtn.disabled = true;
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Camera API not available in this browser or context (requires HTTPS or localhost).";
+        return;
+      }
+      stopCameraStream();
+      try {
+        statusEl.textContent = "Starting camera...";
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        cameraVideo.srcObject = mediaStream;
+        cameraVideo.style.display = "block";
+        await cameraVideo.play();
+        snapBtn.disabled = false;
+        flipCamBtn.disabled = false;
+        stopCamBtn.disabled = false;
+        statusEl.textContent = "Camera active. Frame the sheet upright and tap Snap Photo.";
+      } catch (err) {
+        statusEl.textContent = `Camera error (${err.name || "Error"}): ${err.message}`;
+      }
+    }
+
+    openCamBtn.addEventListener("click", startCamera);
+
+    flipCamBtn.addEventListener("click", async () => {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      await startCamera();
+    });
+
+    stopCamBtn.addEventListener("click", () => {
+      stopCameraStream();
+      statusEl.textContent = "Camera stopped.";
+    });
+
+    function loadSourceIntoCropper(img) {
+      activeImage = img;
+      selection = null;
+      cropStage.style.display = "block";
+
+      const maxDisplayW = Math.min(cropStage.clientWidth || 800, 960);
+      const scale = Math.min(1, maxDisplayW / Math.max(img.naturalWidth || img.width, 1));
+      cropCanvas.width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+      cropCanvas.height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+      renderCropCanvas();
+    }
+
+    function renderCropCanvas() {
+      if (!activeImage) return;
+      cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+      cropCtx.drawImage(activeImage, 0, 0, cropCanvas.width, cropCanvas.height);
+
+      if (selection && selection.w > 2 && selection.h > 2) {
+        cropCtx.save();
+        cropCtx.fillStyle = "rgba(2, 6, 23, 0.5)";
+        cropCtx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
+        cropCtx.clearRect(selection.x, selection.y, selection.w, selection.h);
+        cropCtx.drawImage(
+          activeImage,
+          (selection.x / cropCanvas.width) * (activeImage.naturalWidth || activeImage.width),
+          (selection.y / cropCanvas.height) * (activeImage.naturalHeight || activeImage.height),
+          (selection.w / cropCanvas.width) * (activeImage.naturalWidth || activeImage.width),
+          (selection.h / cropCanvas.height) * (activeImage.naturalHeight || activeImage.height),
+          selection.x,
+          selection.y,
+          selection.w,
+          selection.h
+        );
+        cropCtx.strokeStyle = "#38bdf8";
+        cropCtx.lineWidth = 2.5;
+        cropCtx.strokeRect(selection.x, selection.y, selection.w, selection.h);
+        cropCtx.restore();
+      }
+    }
+
+    snapBtn.addEventListener("click", () => {
+      const vw = cameraVideo.videoWidth;
+      const vh = cameraVideo.videoHeight;
+      if (!vw || !vh) {
+        statusEl.textContent = "Camera frame not ready yet.";
+        return;
+      }
+      const snapCanvas = document.createElement("canvas");
+      snapCanvas.width = vw;
+      snapCanvas.height = vh;
+      snapCanvas.getContext("2d").drawImage(cameraVideo, 0, 0, vw, vh);
+
+      const snappedImg = new Image();
+      snappedImg.onload = () => {
+        loadSourceIntoCropper(snappedImg);
+        stopCameraStream();
+        statusEl.textContent = "Photo snapped. Drag to select crop area or tap Run Local OCR.";
+      };
+      snappedImg.src = snapCanvas.toDataURL("image/jpeg", 0.92);
+    });
+
+    fileInput.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      selectedFile = file;
+      stopCameraStream();
       const reader = new FileReader();
       reader.onload = () => {
-        previewImg.src = reader.result;
-        previewImg.style.display = "block";
+        const img = new Image();
+        img.onload = () => {
+          loadSourceIntoCropper(img);
+          statusEl.textContent = "Image loaded. Drag to crop if needed or tap Run Local OCR.";
+        };
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
     });
 
+    function getCanvasPoint(evt) {
+      const rect = cropCanvas.getBoundingClientRect();
+      const scaleX = cropCanvas.width / Math.max(rect.width, 1);
+      const scaleY = cropCanvas.height / Math.max(rect.height, 1);
+      const x = Math.max(0, Math.min(cropCanvas.width, (evt.clientX - rect.left) * scaleX));
+      const y = Math.max(0, Math.min(cropCanvas.height, (evt.clientY - rect.top) * scaleY));
+      return { x, y };
+    }
+
+    cropCanvas.addEventListener("pointerdown", (evt) => {
+      if (!activeImage) return;
+      cropCanvas.setPointerCapture(evt.pointerId);
+      isDragging = true;
+      dragStart = getCanvasPoint(evt);
+      selection = { x: dragStart.x, y: dragStart.y, w: 0, h: 0 };
+      renderCropCanvas();
+    });
+
+    cropCanvas.addEventListener("pointermove", (evt) => {
+      if (!isDragging || !dragStart) return;
+      const cur = getCanvasPoint(evt);
+      selection = {
+        x: Math.min(dragStart.x, cur.x),
+        y: Math.min(dragStart.y, cur.y),
+        w: Math.abs(cur.x - dragStart.x),
+        h: Math.abs(cur.y - dragStart.y)
+      };
+      renderCropCanvas();
+    });
+
+    cropCanvas.addEventListener("pointerup", () => {
+      isDragging = false;
+      dragStart = null;
+    });
+
+    applyCropBtn.addEventListener("click", () => {
+      if (!activeImage || !selection || selection.w < 8 || selection.h < 8) {
+        statusEl.textContent = "Drag a box over the area you want to crop first.";
+        return;
+      }
+      const natW = activeImage.naturalWidth || activeImage.width;
+      const natH = activeImage.naturalHeight || activeImage.height;
+      const sx = Math.max(0, Math.round((selection.x / cropCanvas.width) * natW));
+      const sy = Math.max(0, Math.round((selection.y / cropCanvas.height) * natH));
+      const sw = Math.max(1, Math.min(natW - sx, Math.round((selection.w / cropCanvas.width) * natW)));
+      const sh = Math.max(1, Math.min(natH - sy, Math.round((selection.h / cropCanvas.height) * natH)));
+
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = sw;
+      outCanvas.height = sh;
+      outCanvas.getContext("2d").drawImage(activeImage, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      const croppedImg = new Image();
+      croppedImg.onload = () => {
+        loadSourceIntoCropper(croppedImg);
+        statusEl.textContent = `Cropped to ${sw}×${sh}px. Tap Run Local OCR or crop again.`;
+      };
+      croppedImg.src = outCanvas.toDataURL("image/png");
+    });
+
+    resetCropBtn.addEventListener("click", () => {
+      selection = null;
+      renderCropCanvas();
+      statusEl.textContent = "Crop selection cleared.";
+    });
+
+    // Inventory table & OCR logic
     function num(val) {
       const n = Number(val);
       return Number.isFinite(n) ? n : 0;
+    }
+
+    function normalizePacketNo(val) {
+      const cleaned = String(val ?? "").trim();
+      if (!cleaned || /^[*★☆]+$/.test(cleaned)) {
+        return "direct";
+      }
+      return cleaned;
+    }
+
+    function updateSummary() {
+      let rowCount = 0, s1 = 0, s2 = 0, s3 = 0, s4a = 0, s4b = 0, grand = 0;
+      rowsBody.querySelectorAll("tr").forEach(tr => {
+        const inputs = tr.querySelectorAll("input");
+        const v1 = num(inputs[4].value);
+        const v2 = num(inputs[5].value);
+        const v3 = num(inputs[6].value);
+        const v4a = num(inputs[7].value);
+        const v4b = num(inputs[8].value);
+        const tot = v1 + v2 + v3 + v4a + v4b;
+        inputs[9].value = tot;
+        rowCount++;
+        s1 += v1; s2 += v2; s3 += v3; s4a += v4a; s4b += v4b; grand += tot;
+      });
+      summaryBar.innerHTML = `
+        <span>Rows: <strong>${rowCount}</strong></span>
+        <span>1 Vaar: <strong>${s1}</strong></span>
+        <span>2 Vaar: <strong>${s2}</strong></span>
+        <span>3 Vaar: <strong>${s3}</strong></span>
+        <span>4 Vaar Allover: <strong>${s4a}</strong></span>
+        <span>4 Vaar Border: <strong>${s4b}</strong></span>
+        <span>Total Pieces: <strong>${grand}</strong></span>
+      `;
     }
 
     function recalcRow(tr) {
@@ -195,6 +483,7 @@
         num(inputs[6].value) +
         num(inputs[7].value) +
         num(inputs[8].value);
+      updateSummary();
     }
 
     function addRow(data = {}) {
@@ -208,7 +497,7 @@
 
       const values = [
         data.main_no ?? mainNoInput.value.trim(),
-        data.packet_no ?? "",
+        normalizePacketNo(data.packet_no),
         data.category_material ?? "Digital",
         data.width ?? "58 Inch",
         v1, v2, v3, v4a, v4b, total
@@ -218,7 +507,12 @@
         const td = document.createElement("td");
         const inp = document.createElement("input");
         inp.value = val;
-        if (idx >= 4 && idx <= 8) {
+        if (idx === 1) {
+          inp.type = "text";
+          inp.addEventListener("change", () => {
+            inp.value = normalizePacketNo(inp.value);
+          });
+        } else if (idx >= 4 && idx <= 8) {
           inp.type = "number";
           inp.step = "any";
           inp.addEventListener("input", () => recalcRow(tr));
@@ -238,37 +532,136 @@
       delBtn.textContent = "✕";
       delBtn.className = "secondary";
       delBtn.style.padding = "4px 8px";
-      delBtn.addEventListener("click", () => tr.remove());
+      delBtn.addEventListener("click", () => {
+        tr.remove();
+        updateSummary();
+      });
       delTd.appendChild(delBtn);
       tr.appendChild(delTd);
 
       rowsBody.appendChild(tr);
+      updateSummary();
     }
 
-    function parseLinesToRows(rawText) {
-      const mainVal = mainNoInput.value.trim();
-      const lines = rawText
-        .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(Boolean);
+    function preprocessImage(img) {
+      const srcW = img.naturalWidth || img.width;
+      const srcH = img.naturalHeight || img.height;
+      const maxWidth = 1800;
+      const scale = srcW > maxWidth ? maxWidth / srcW : Math.max(1, 1200 / Math.max(srcW, 1));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(srcW * scale);
+      canvas.height = Math.round(srcH * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.filter = "grayscale(100%) contrast(175%) brightness(105%)";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    }
 
+    function parseWordsToRows(words, imgWidth, fallbackText) {
+      const mainVal = mainNoInput.value.trim();
+      const tokens = (words || [])
+        .map(w => {
+          const raw = (w.text || "").trim();
+          const hasStar = /[*★☆]/.test(raw);
+          const digits = raw.replace(/[^0-9]/g, "");
+          return {
+            raw,
+            hasStar,
+            digits,
+            x0: w.bbox?.x0 ?? 0,
+            x1: w.bbox?.x1 ?? 0,
+            y0: w.bbox?.y0 ?? 0,
+            y1: w.bbox?.y1 ?? 0
+          };
+        })
+        .filter(w => w.digits.length > 0 || w.hasStar);
+
+      if (!tokens.length) {
+        return parseFallbackLines(fallbackText, mainVal);
+      }
+
+      tokens.forEach(w => {
+        w.cx = (w.x0 + w.x1) / 2;
+        w.cy = (w.y0 + w.y1) / 2;
+        w.h = Math.max(10, w.y1 - w.y0);
+      });
+
+      tokens.sort((a, b) => a.cy - b.cy);
+      const medianH = tokens
+        .map(w => w.h)
+        .sort((a, b) => a - b)[Math.floor(tokens.length / 2)] || 24;
+
+      const bands = [];
+      for (const w of tokens) {
+        let placed = false;
+        for (const band of bands) {
+          if (Math.abs(w.cy - band.cy) <= medianH * 0.65) {
+            band.items.push(w);
+            band.cy = band.items.reduce((acc, it) => acc + it.cy, 0) / band.items.length;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          bands.push({ cy: w.cy, items: [w] });
+        }
+      }
+
+      const packetCutoffX = imgWidth * 0.24;
+      const parsed = [];
+
+      for (const band of bands) {
+        band.items.sort((a, b) => a.cx - b.cx);
+        const leftItems = band.items.filter(it => it.cx <= packetCutoffX);
+        const rightItems = band.items.filter(it => it.cx > packetCutoffX && it.digits.length > 0);
+
+        const leftText = leftItems.map(it => it.hasStar ? "*" : it.digits).join("");
+        const packetNo = normalizePacketNo(leftText);
+
+        const counts = rightItems.flatMap(it => {
+          if (it.digits.length > 1 && rightItems.length < 5) {
+            return it.digits.split("").map(Number);
+          }
+          return [Number(it.digits)];
+        });
+
+        if (!leftText && counts.length === 0) continue;
+        while (counts.length < 5) counts.push(0);
+
+        parsed.push({
+          main_no: mainVal,
+          packet_no: packetNo,
+          category_material: "Digital",
+          width: "58 Inch",
+          vaar_1: counts[0] ?? 0,
+          vaar_2: counts[1] ?? 0,
+          vaar_3: counts[2] ?? 0,
+          vaar_4_allover: counts[3] ?? 0,
+          vaar_4_border: counts[4] ?? 0
+        });
+      }
+
+      return parsed.length ? parsed : parseFallbackLines(fallbackText, mainVal);
+    }
+
+    function parseFallbackLines(rawText, mainVal) {
+      const lines = (rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const parsed = [];
       for (const line of lines) {
         const tokens = line.match(/\d+/g);
         if (!tokens || tokens.length < 2) continue;
 
-        let packetNo = "";
+        let packetNo = "direct";
         let counts = [];
 
         if (tokens.length >= 6) {
-          packetNo = tokens[0];
+          packetNo = normalizePacketNo(tokens[0]);
           counts = tokens.slice(1, 6).map(Number);
         } else {
           counts = tokens.slice(0, 5).map(Number);
         }
 
         while (counts.length < 5) counts.push(0);
-
         parsed.push({
           main_no: mainVal,
           packet_no: packetNo,
@@ -287,16 +680,17 @@
     document.getElementById("addRowBtn").addEventListener("click", () => addRow());
 
     document.getElementById("ocrBtn").addEventListener("click", async () => {
-      if (!selectedFile) {
-        statusEl.textContent = "Choose or capture a photo first.";
+      if (!activeImage) {
+        statusEl.textContent = "Snap a photo or choose an image first.";
         return;
       }
 
       const btn = document.getElementById("ocrBtn");
       btn.disabled = true;
-      statusEl.textContent = "Running local OCR in browser...";
+      statusEl.textContent = "Preprocessing image & running local OCR...";
 
       try {
+        const processedCanvas = preprocessImage(activeImage);
         const worker = await Tesseract.createWorker("eng", 1, {
           logger: (m) => {
             if (m.status === "recognizing text" && typeof m.progress === "number") {
@@ -306,21 +700,22 @@
         });
 
         await worker.setParameters({
-          tessedit_char_whitelist: "0123456789 "
+          tessedit_char_whitelist: "0123456789* ",
+          tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK
         });
 
-        const { data } = await worker.recognize(selectedFile);
+        const { data } = await worker.recognize(processedCanvas);
         await worker.terminate();
 
         const text = data.text || "";
         rawOcrEl.value = text.trim();
 
-        const rows = parseLinesToRows(text);
+        const rows = parseWordsToRows(data.words, processedCanvas.width, text);
         rowsBody.innerHTML = "";
         rows.forEach(r => addRow(r));
         if (!rows.length) addRow();
 
-        statusEl.textContent = `Local OCR finished (${rows.length} candidate rows). Please verify every cell before saving—local OCR on handwriting often needs manual fixes.`;
+        statusEl.textContent = `Extracted ${rows.length} candidate rows. Review digits before saving.`;
       } catch (err) {
         statusEl.textContent = `Local OCR error: ${err.message}`;
       } finally {
@@ -342,7 +737,7 @@
         const inputs = tr.querySelectorAll("input");
         rows.push([
           inputs[0].value.trim(),
-          inputs[1].value.trim(),
+          normalizePacketNo(inputs[1].value),
           inputs[2].value.trim() || "Digital",
           inputs[3].value.trim() || "58 Inch",
           num(inputs[4].value),
@@ -378,6 +773,8 @@
         btn.disabled = false;
       }
     });
+
+    window.addEventListener("beforeunload", stopCameraStream);
   </script>
 </body>
 </html>
