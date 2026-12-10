@@ -1002,6 +1002,7 @@
     // 1. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
     // =========================================================================
     const STORAGE_KEY = 'vaarlog_floor_state_v1';
+    const SEED_PURGE_FLAG = 'vaarlog_seed_cleared_v1';
     const LEARNED_ALIASES_KEY = 'vaarlog_learned_aliases_v1';
     const PARTY_BILL_PREFS_KEY = 'vaarlog_party_bill_prefs_v1';
     const PORTAL_CONFIG_KEY = 'vaarlog_portal_config_v1';
@@ -1033,19 +1034,6 @@
       isSpeaking: false,
       logs: []
     };
-
-    function getSeedSampleLogs() {
-      const now = Date.now();
-      return [
-        { id: 'seed-1', worker: 'Ramesh', updatedAt: now - 3600000 * 3, batchId: 1, time: '09:15:00', mainPkg: '5959', subPkg: '101', polyester: false, inch44: false, category: '1 Vaar', pieces: 40 },
-        { id: 'seed-2', worker: 'Ramesh', updatedAt: now - 3600000 * 3, batchId: 1, time: '09:15:00', mainPkg: '5959', subPkg: '101', polyester: false, inch44: false, category: '2 Vaar', pieces: 35 },
-        { id: 'seed-3', worker: 'Ramesh', updatedAt: now - 3600000 * 2.5, batchId: 2, time: '09:42:00', mainPkg: '5959', subPkg: 'Direct 1 — Ramesh', polyester: false, inch44: false, category: '3 Vaar', pieces: 28 },
-        { id: 'seed-4', worker: 'Suresh', updatedAt: now - 3600000 * 2, batchId: 3, time: '10:05:00', mainPkg: '7012', subPkg: '201', polyester: true, inch44: true, category: '4 Vaar Allover', pieces: 50 },
-        { id: 'seed-5', worker: 'Suresh', updatedAt: now - 3600000 * 1.5, batchId: 4, time: '10:30:00', mainPkg: '7012', subPkg: 'Direct 1 — Suresh', polyester: true, inch44: true, category: '4 Vaar Border', pieces: 22 },
-        { id: 'seed-6', worker: 'Mahesh', updatedAt: now - 3600000 * 1, batchId: 5, time: '11:10:00', mainPkg: '8040', subPkg: '301', polyester: true, inch44: false, category: '2 Vaar', pieces: 30 },
-        { id: 'seed-7', worker: 'Mahesh', updatedAt: now - 1800000, batchId: 6, time: '11:35:00', mainPkg: '8040', subPkg: 'Direct 1 — Mahesh', polyester: false, inch44: true, category: '1 Vaar', pieces: 45 }
-      ];
-    }
 
     const partyBillState = {
       ratesByItem: {},
@@ -1849,29 +1837,6 @@ function jsonResponse_(obj) {
       }
     }
 
-    function openOwnerPortalModal() {
-      if (portalState.role === 'worker') return;
-      const modal = document.getElementById('ownerPortalModal');
-      const urlInput = document.getElementById('ownerSheetUrlInput');
-      const codePreview = document.getElementById('appsScriptCodePreview');
-      if (urlInput) urlInput.value = portalState.sheetUrl || '';
-      if (codePreview) codePreview.textContent = APPS_SCRIPT_CODE;
-      updateSyncIndicatorUI(portalState.sheetUrl ? portalState.syncStatus : 'idle');
-      renderWorkerLinksList();
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function closeOwnerPortalModal() {
-      const modal = document.getElementById('ownerPortalModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
     function renderWorkerLinksList() {
       const container = document.getElementById('workerLinksList');
       if (!container) return;
@@ -2105,8 +2070,10 @@ function jsonResponse_(obj) {
         modal.classList.remove('flex');
       }
     }
+
     function loadState() {
       try {
+        const seedAlreadyPurged = localStorage.getItem(SEED_PURGE_FLAG) === '1';
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -2122,15 +2089,22 @@ function jsonResponse_(obj) {
             state.tapCategory = CATEGORY_SEQUENCE.includes(parsed.tapCategory) ? parsed.tapCategory : '1 Vaar';
             state.tapQty = Number(parsed.tapQty) >= 0 ? Number(parsed.tapQty) : 1;
             if (Array.isArray(parsed.logs)) {
-              state.logs = parsed.logs
+              let loadedLogs = parsed.logs
                 .map((item, idx) => normalizeLogEntry(item, idx + 1))
                 .filter(Boolean);
+              if (!seedAlreadyPurged) {
+                loadedLogs = loadedLogs.filter(entry => !/^seed-\d+$/.test(String(entry.id || '')));
+                if (loadedLogs.length === 0) {
+                  state.batchCounter = 0;
+                }
+              }
+              state.logs = loadedLogs;
             }
           }
         }
-        if (!state.logs || state.logs.length === 0) {
-          state.logs = getSeedSampleLogs();
-          state.batchCounter = 6;
+        if (!seedAlreadyPurged) {
+          localStorage.setItem(SEED_PURGE_FLAG, '1');
+          saveState();
         }
         const savedAliases = localStorage.getItem(LEARNED_ALIASES_KEY);
         if (savedAliases) {
@@ -3243,11 +3217,11 @@ function jsonResponse_(obj) {
                 <tr>
                   <th class="px-2.5 py-2.5 text-amber-300">B NO</th>
                   <th class="px-2.5 py-2.5 text-white">ITEM</th>
-                  <th class="px-2 py-2.5 text-right text-sky-300">1 YARD</th>
-                  <th class="px-2 py-2.5 text-right text-amber-300">2 YARD</th>
-                  <th class="px-2 py-2.5 text-right text-violet-300">3 YARD</th>
-                  <th class="px-2 py-2.5 text-right text-emerald-300">4 YARD A</th>
-                  <th class="px-2 py-2.5 text-right text-indigo-300">4 YARD B</th>
+                  <th class="px-2.5 py-2.5 text-right text-sky-300">1 YARD</th>
+                  <th class="px-2.5 py-2.5 text-right text-amber-300">2 YARD</th>
+                  <th class="px-2.5 py-2.5 text-right text-violet-300">3 YARD</th>
+                  <th class="px-2.5 py-2.5 text-right text-emerald-300">4 YARD A</th>
+                  <th class="px-2.5 py-2.5 text-right text-indigo-300">4 YARD B</th>
                   <th class="px-2.5 py-2.5 text-right text-white">AMOUNT</th>
                 </tr>
               </thead>
@@ -4170,500 +4144,453 @@ function jsonResponse_(obj) {
       for (let n = 1; n <= 100; n++) {
         const done = masteredNumbers.has(n);
         const isTeachingThis = singleTeachNumber === n;
-        let cls = done
-          ? 'bg-emerald-600 text-white border-emerald-400'
-          : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400 hover:text-white';
+        let cls = 'mono min-h-[34px] py-1 rounded-lg text-[11px] font-extrabold text-center border transition select-none cursor-pointer ';
         if (isTeachingThis) {
-          cls = 'bg-amber-400 text-slate-950 border-white ring-2 ring-amber-300';
+          cls += 'bg-amber-400 text-slate-950 border-amber-200 ring-2 ring-amber-300 animate-pulse';
+        } else if (done) {
+          cls += 'bg-emerald-600 text-white border-emerald-400 shadow-xs';
+        } else {
+          cls += 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700';
         }
-        html += `<button type="button" data-card-num="${n}" title="Tap to teach #${n}" class="mono text-[10px] font-extrabold py-1.5 rounded border text-center transition cursor-pointer ${cls}">${n}</button>`;
+        html += `<button type="button" data-num-tile="${n}" title="Tap to train number ${n}" class="${cls}">${n}</button>`;
       }
       grid.innerHTML = html;
 
-      grid.querySelectorAll('[data-card-num]').forEach(btn => {
+      grid.querySelectorAll('[data-num-tile]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const num = parseInt(btn.dataset.cardNum, 10);
-          startSingleNumberTeach(num);
+          const numVal = Number(btn.dataset.numTile);
+          startSingleNumberTeach(numVal);
         });
       });
     }
 
-    function startSingleNumberTeach(num) {
-      singleTeachNumber = num;
-      trainerMode = 'numbers';
+    function startSingleNumberTeach(numVal) {
+      singleTeachNumber = numVal;
+      customTargetPhrase = String(numVal);
+
       const box = document.getElementById('singleNumberTeachBox');
       const badge = document.getElementById('singleNumberTargetBadge');
-      if (badge) badge.textContent = String(num);
+      if (badge) badge.textContent = String(numVal);
       if (box) box.classList.remove('hidden');
+
       renderCountFlashcards();
-      appendTrainerLog(`Tap-to-Teach selected: speak "${num}" now...`);
-      ensureRecognitionRunningForTrainer();
+      appendTrainerLog(`Tap-to-Teach #${numVal}: Say "${numVal}" in your accent...`);
+      speakSpeed(`Say ${numVal}`);
+
+      if (trainerMode !== 'custom') {
+        startTrainerListening('custom');
+      }
     }
 
-    function clearSingleNumberTeach(markDone = false) {
-      if (markDone && singleTeachNumber !== null) {
-        masteredNumbers.add(singleTeachNumber);
-      }
+    function cancelSingleNumberTeach() {
       singleTeachNumber = null;
       const box = document.getElementById('singleNumberTeachBox');
       if (box) box.classList.add('hidden');
       renderCountFlashcards();
     }
 
-    function extractSpokenNumbers1To100(rawText) {
-      const found = new Set();
-      const norm = normalizeSpokenText(rawText);
-      const tokens = norm.split(/\s+/).filter(Boolean);
-      for (const tok of tokens) {
-        if (/^\d+$/.test(tok)) {
-          const val = parseInt(tok, 10);
-          if (val >= 1 && val <= 100) found.add(val);
-        }
-      }
-      return Array.from(found);
-    }
-
-    function renderCalibrationStep() {
-      const step = CALIBRATION_STEPS[calibStepIndex] || CALIBRATION_STEPS[0];
-      document.getElementById('calibStepLabel').textContent = `Step ${calibStepIndex + 1} of ${CALIBRATION_STEPS.length}`;
-      document.getElementById('calibCategoryTag').textContent = step.category;
-      document.getElementById('calibRepBadge').textContent = `Pass ${Math.min(calibRepCount + 1, CALIB_REPS_REQUIRED)} / ${CALIB_REPS_REQUIRED}`;
-      document.getElementById('calibTargetPrompt').textContent = step.prompt;
-      document.getElementById('calibTargetHint').textContent = step.hint;
-
-      const dotsContainer = document.getElementById('calibRepDots');
-      if (dotsContainer) {
-        const dots = dotsContainer.children;
-        for (let i = 0; i < dots.length; i++) {
-          if (i < calibRepCount) {
-            dots[i].className = 'h-2 rounded-full bg-emerald-400 transition-all';
-          } else if (i === calibRepCount && trainerMode === 'core') {
-            dots[i].className = 'h-2 rounded-full bg-amber-400 animate-pulse transition-all';
-          } else {
-            dots[i].className = 'h-2 rounded-full bg-slate-800 transition-all';
-          }
-        }
-      }
-    }
-
-    function advanceCalibrationStep(auto = false) {
-      calibRepCount = 0;
-      calibStepIndex = (calibStepIndex + 1) % CALIBRATION_STEPS.length;
-      renderCalibrationStep();
-      if (auto) {
-        appendTrainerLog(`→ Next step (${calibStepIndex + 1}/${CALIBRATION_STEPS.length}): ${CALIBRATION_STEPS[calibStepIndex].prompt}`);
-      }
-    }
-
     function setTrainerTab(tabKey) {
       activeTrainerTab = tabKey;
       const coreBtn = document.getElementById('trainerTabCoreBtn');
       const numBtn = document.getElementById('trainerTabNumbersBtn');
-      const cusBtn = document.getElementById('trainerTabCustomBtn');
-
+      const custBtn = document.getElementById('trainerTabCustomBtn');
       const corePane = document.getElementById('trainerCorePane');
       const numPane = document.getElementById('trainerNumbersPane');
-      const cusPane = document.getElementById('trainerCustomPane');
+      const custPane = document.getElementById('trainerCustomPane');
 
-      const activeCls = 'min-h-[42px] py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1 transition';
       const idleCls = 'min-h-[42px] py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold text-slate-300 hover:text-white flex items-center justify-center gap-1 transition';
+      const activeCls = 'min-h-[42px] py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1 transition';
 
-      coreBtn.className = tabKey === 'core' ? activeCls : idleCls;
-      numBtn.className = tabKey === 'numbers' ? activeCls : idleCls;
-      cusBtn.className = tabKey === 'custom' ? activeCls : idleCls;
+      if (coreBtn) coreBtn.className = tabKey === 'core' ? activeCls : idleCls;
+      if (numBtn) numBtn.className = tabKey === 'numbers' ? activeCls : idleCls;
+      if (custBtn) custBtn.className = tabKey === 'custom' ? activeCls : idleCls;
 
-      corePane.classList.toggle('hidden', tabKey !== 'core');
-      numPane.classList.toggle('hidden', tabKey !== 'numbers');
-      cusPane.classList.toggle('hidden', tabKey !== 'custom');
+      if (corePane) corePane.classList.toggle('hidden', tabKey !== 'core');
+      if (numPane) numPane.classList.toggle('hidden', tabKey !== 'numbers');
+      if (custPane) custPane.classList.toggle('hidden', tabKey !== 'custom');
 
       if (tabKey === 'numbers') {
         renderCountFlashcards();
       }
     }
 
-    function openTrainerModal() {
+    function openTrainerModal(initialTab = 'core') {
       const modal = document.getElementById('trainerModal');
-      renderCalibrationStep();
-      renderCountFlashcards();
-      renderLearnedRulesDrawer();
-      setTrainerTab(activeTrainerTab);
+      if (!modal) return;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      setTrainerTab(initialTab);
+      updateTrainerUI();
     }
 
     function closeTrainerModal() {
       if (trainerMode !== 'off') {
         stopAllVoiceModes();
       }
-      clearSingleNumberTeach(false);
+      cancelSingleNumberTeach();
       const modal = document.getElementById('trainerModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
-    function updateMicUI() {
-      const micBtn = document.getElementById('micBtn');
-      const micIcon = document.getElementById('micIcon');
-      const micTitle = document.getElementById('micBtnTitle');
-      const micSub = document.getElementById('micBtnSub');
-      const statusPill = document.getElementById('micStatusPill');
+    function updateTrainerUI() {
+      const step = CALIBRATION_STEPS[calibStepIndex] || CALIBRATION_STEPS[0];
+      const stepLbl = document.getElementById('calibStepLabel');
+      const catTag = document.getElementById('calibCategoryTag');
+      const promptEl = document.getElementById('calibTargetPrompt');
+      const hintEl = document.getElementById('calibTargetHint');
+      const repBadge = document.getElementById('calibRepBadge');
+      const repDots = document.getElementById('calibRepDots');
+
+      if (stepLbl) stepLbl.textContent = `Step ${calibStepIndex + 1} of ${CALIBRATION_STEPS.length}`;
+      if (catTag) catTag.textContent = step.category;
+      if (promptEl) promptEl.textContent = step.prompt;
+      if (hintEl) hintEl.textContent = step.hint;
+      if (repBadge) {
+        const displayPass = Math.min(calibRepCount + 1, CALIB_REPS_REQUIRED);
+        repBadge.textContent = `Pass ${displayPass} / ${CALIB_REPS_REQUIRED}`;
+      }
+      if (repDots) {
+        let dotsHtml = '';
+        for (let i = 0; i < CALIB_REPS_REQUIRED; i++) {
+          if (i < calibRepCount) {
+            dotsHtml += '<div class="h-2 rounded-full bg-emerald-400 transition-all"></div>';
+          } else if (i === calibRepCount && trainerMode === 'core') {
+            dotsHtml += '<div class="h-2 rounded-full bg-amber-400 animate-pulse transition-all"></div>';
+          } else {
+            dotsHtml += '<div class="h-2 rounded-full bg-slate-800 transition-all"></div>';
+          }
+        }
+        repDots.innerHTML = dotsHtml;
+      }
+
+      const calibBtn = document.getElementById('calibToggleBtn');
+      const calibIcon = document.getElementById('calibBtnIcon');
+      const calibText = document.getElementById('calibBtnText');
+      if (calibBtn) {
+        if (trainerMode === 'core') {
+          calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition mic-active';
+          if (calibIcon) calibIcon.textContent = '⏹';
+          if (calibText) calibText.textContent = `Listening Pass ${calibRepCount + 1}/5 — Tap to Stop`;
+        } else {
+          calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99]';
+          if (calibIcon) calibIcon.textContent = '🎙️';
+          if (calibText) calibText.textContent = 'Start Category & Command Training (5x)';
+        }
+      }
+
+      const sweepBtn = document.getElementById('numbersSweepBtn');
+      const sweepIcon = document.getElementById('numbersSweepIcon');
+      const sweepText = document.getElementById('numbersSweepText');
+      if (sweepBtn) {
+        if (trainerMode === 'numbers') {
+          sweepBtn.className = 'min-h-[38px] px-3 py-1 rounded-xl bg-rose-600 text-white text-[11px] font-extrabold flex items-center gap-1 mic-active';
+          if (sweepIcon) sweepIcon.textContent = '⏹';
+          if (sweepText) sweepText.textContent = 'Stop Sweep';
+        } else {
+          sweepBtn.className = 'min-h-[38px] px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 transition';
+          if (sweepIcon) sweepIcon.textContent = '🎙️';
+          if (sweepText) sweepText.textContent = 'Sweep Count';
+        }
+      }
+
+      const customBox = document.getElementById('customActiveTargetBox');
+      const customLbl = document.getElementById('customActiveTargetLabel');
+      const customTeachBtn = document.getElementById('customTeachBtn');
+      const customTeachText = document.getElementById('customTeachText');
+      if (customBox && customLbl) {
+        if (trainerMode === 'custom' && customTargetPhrase && singleTeachNumber === null) {
+          customBox.classList.remove('hidden');
+          customLbl.textContent = customTargetPhrase;
+          if (customTeachBtn) customTeachBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm mic-active';
+          if (customTeachText) customTeachText.textContent = 'Listening... Speak Now';
+        } else {
+          customBox.classList.add('hidden');
+          if (customTeachBtn) customTeachBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99]';
+          if (customTeachText) customTeachText.textContent = 'Teach This Target via Voice';
+        }
+      }
+
+      renderLearnedRulesDrawer();
+    }
+
+    function handleTrainerUtterance(rawTranscript) {
+      const cleanRaw = rawTranscript.trim();
+      if (!cleanRaw) return;
+      const norm = normalizeSpokenText(cleanRaw);
+
+      if (trainerMode === 'core') {
+        const step = CALIBRATION_STEPS[calibStepIndex];
+        const learned = learnAliasMapping(cleanRaw, step.canonical);
+        calibRepCount += 1;
+
+        if (calibRepCount < CALIB_REPS_REQUIRED) {
+          playTone('success');
+          appendTrainerLog(`Step ${calibStepIndex + 1} (${step.prompt}) • Pass ${calibRepCount}/${CALIB_REPS_REQUIRED}: Heard "${cleanRaw}"${learned ? ` → Saved alias` : ' ✓'}`);
+          updateTrainerUI();
+        } else {
+          playTone('success');
+          triggerScreenFlash('green');
+          appendTrainerLog(`Step ${calibStepIndex + 1} (${step.prompt}) • Pass 5/5 COMPLETE! Advancing to next step.`);
+          calibRepCount = 0;
+          calibStepIndex = (calibStepIndex + 1) % CALIBRATION_STEPS.length;
+          updateTrainerUI();
+          const nextStep = CALIBRATION_STEPS[calibStepIndex];
+          speakSpeed(`Next, say ${nextStep.prompt}`);
+        }
+        return;
+      }
+
+      if (trainerMode === 'numbers') {
+        const digitTokens = norm.match(/\b\d+\b/g) || [];
+        let newlyMastered = [];
+        digitTokens.forEach(tok => {
+          const val = parseInt(tok, 10);
+          if (val >= 1 && val <= 100 && !masteredNumbers.has(val)) {
+            masteredNumbers.add(val);
+            newlyMastered.push(val);
+          }
+        });
+        renderCountFlashcards();
+        if (newlyMastered.length > 0) {
+          playTone('success');
+          appendTrainerLog(`1–100 Flashcards: Mastered ${newlyMastered.join(', ')} (${masteredNumbers.size}/100)`);
+        } else {
+          appendTrainerLog(`1–100 Sweep heard: "${cleanRaw}" → [${norm}]`);
+        }
+        return;
+      }
+
+      if (trainerMode === 'custom' && customTargetPhrase) {
+        const targetNorm = normalizeSpokenText(customTargetPhrase);
+        const learned = learnAliasMapping(cleanRaw, targetNorm);
+
+        if (singleTeachNumber !== null) {
+          masteredNumbers.add(singleTeachNumber);
+          appendTrainerLog(`Number #${singleTeachNumber} trained: Heard "${cleanRaw}" → Mapped to "${singleTeachNumber}" ✓`);
+          playTone('success');
+          triggerScreenFlash('green');
+          showToast(`Learned #${singleTeachNumber}: "${cleanRaw}" → ${singleTeachNumber}`, 'success');
+          cancelSingleNumberTeach();
+          stopAllVoiceModes();
+          return;
+        }
+
+        const digitMatches = targetNorm.match(/\b\d+\b/g) || [];
+        digitMatches.forEach(d => {
+          const n = parseInt(d, 10);
+          if (n >= 1 && n <= 100) masteredNumbers.add(n);
+        });
+        renderCountFlashcards();
+
+        appendTrainerLog(`Custom Target "${customTargetPhrase}": Heard "${cleanRaw}" → ${learned ? `Saved rule "${cleanRaw.toLowerCase()}" => "${targetNorm}"` : `Matched "${targetNorm}" ✓`}`);
+        playTone('success');
+        triggerScreenFlash('green');
+        showToast(`Saved pronunciation for "${customTargetPhrase}"`, 'success');
+        stopAllVoiceModes();
+      }
+    }
+
+    function initSpeechRecognition() {
+      if (!SpeechRecognition) {
+        const sub = document.getElementById('micBtnSub');
+        if (sub) sub.textContent = 'Browser speech unavailable — use Type Command box below';
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+      recognition.lang = state.voiceLang || 'en-IN';
+
+      recognition.onstart = () => {
+        state.isListening = true;
+        updateMicButtonUI();
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const transcript = res[0].transcript;
+          if (res.isFinal) {
+            if (trainerMode !== 'off') {
+              handleTrainerUtterance(transcript);
+            } else {
+              executeVoiceOrTextCommand(transcript);
+            }
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        if (interimTranscript && trainerMode === 'off') {
+          document.getElementById('liveTranscript').textContent = `Listening: ${interimTranscript}...`;
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          shouldKeepListening = false;
+          trainerMode = 'off';
+          state.isListening = false;
+          updateMicButtonUI();
+          updateTrainerUI();
+          showToast('Microphone permission denied — allow mic access or use text box', 'error');
+        }
+      };
+
+      recognition.onend = () => {
+        state.isListening = false;
+        updateMicButtonUI();
+        if (shouldKeepListening) {
+          if (restartTimer) clearTimeout(restartTimer);
+          restartTimer = setTimeout(() => {
+            try {
+              recognition.lang = state.voiceLang || 'en-IN';
+              recognition.start();
+            } catch (e) {}
+          }, 180);
+        }
+      };
+    }
+
+    function updateMicButtonUI() {
+      const btn = document.getElementById('micBtn');
+      const icon = document.getElementById('micIcon');
+      const title = document.getElementById('micBtnTitle');
+      const sub = document.getElementById('micBtnSub');
+      const pill = document.getElementById('micStatusPill');
 
       const dockBtn = document.getElementById('dockMicBtn');
       const dockIcon = document.getElementById('dockMicIcon');
       const dockLabel = document.getElementById('dockMicLabel');
 
-      const calibBtn = document.getElementById('calibToggleBtn');
-      const calibBtnIcon = document.getElementById('calibBtnIcon');
-      const calibBtnText = document.getElementById('calibBtnText');
+      const activeFloorVoice = shouldKeepListening && trainerMode === 'off';
 
-      const customBox = document.getElementById('customActiveTargetBox');
-      const customLabel = document.getElementById('customActiveTargetLabel');
-      const customTeachBtn = document.getElementById('customTeachBtn');
-      const customTeachText = document.getElementById('customTeachText');
-
-      const sweepBtn = document.getElementById('numbersSweepBtn');
-      const sweepIcon = document.getElementById('numbersSweepIcon');
-      const sweepText = document.getElementById('numbersSweepText');
-
-      if (state.isListening && trainerMode === 'core') {
-        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center gap-2.5 shadow-md mic-active transition';
-        micIcon.className = 'w-7 h-7 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center text-sm font-extrabold shrink-0';
-        micIcon.textContent = '🎙️';
-        micTitle.textContent = `Training Pass ${Math.min(calibRepCount + 1, CALIB_REPS_REQUIRED)}/5 — Tap to Stop`;
-        micSub.textContent = `Say "${CALIBRATION_STEPS[calibStepIndex].prompt}"`;
-        statusPill.textContent = 'TRAINING';
-        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold';
+      if (activeFloorVoice) {
+        btn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold flex items-center justify-center gap-2.5 shadow-sm transition mic-active';
+        icon.className = 'w-7 h-7 rounded-full bg-white text-rose-600 flex items-center justify-center text-sm font-extrabold shrink-0';
+        icon.textContent = '⏹';
+        title.textContent = 'Listening Continuously — Tap to Stop';
+        sub.className = 'text-[10px] text-rose-100 leading-tight';
+        sub.textContent = 'Speak commands naturally without pressing anything';
+        pill.className = 'px-1.5 py-0.5 rounded-full bg-rose-950 text-rose-200 border border-rose-500 text-[9px] font-extrabold';
+        pill.textContent = 'LIVE MIC';
 
         if (dockBtn) {
-          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm mic-active transition';
-          dockIcon.textContent = '🎙️';
-          dockLabel.textContent = `Train ${calibRepCount + 1}/5`;
+          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition mic-active';
+          if (dockIcon) dockIcon.textContent = '⏹';
+          if (dockLabel) dockLabel.textContent = 'Stop Voice';
         }
-
-        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm mic-active transition';
-        calibBtnIcon.textContent = '⏹';
-        calibBtnText.textContent = `Stop Training (Pass ${calibRepCount}/${CALIB_REPS_REQUIRED})`;
-        customBox.classList.add('hidden');
-      } else if (state.isListening && trainerMode === 'custom') {
-        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center gap-2.5 shadow-md mic-active transition';
-        micIcon.className = 'w-7 h-7 rounded-full bg-white text-indigo-700 flex items-center justify-center text-sm font-extrabold shrink-0';
-        micIcon.textContent = '🎤';
-        micTitle.textContent = `Teaching "${customTargetPhrase}" — Tap to Stop`;
-        micSub.textContent = 'Speak your custom phrase now';
-        statusPill.textContent = 'TEACHING';
-        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-indigo-500 text-white text-[9px] font-extrabold';
-
-        if (dockBtn) {
-          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-indigo-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm mic-active transition';
-          dockIcon.textContent = '🎤';
-          dockLabel.textContent = 'Teaching...';
-        }
-
-        customBox.classList.remove('hidden');
-        customLabel.textContent = customTargetPhrase;
-        customTeachText.textContent = 'Listening for Custom Phrase...';
-        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
-        calibBtnIcon.textContent = '🎙️';
-        calibBtnText.textContent = 'Start Category & Command Training';
-      } else if (state.isListening && trainerMode === 'numbers') {
-        const modeDesc = singleTeachNumber !== null ? `Teaching #${singleTeachNumber}` : '1–100 Sweep';
-        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center gap-2.5 shadow-md mic-active transition';
-        micIcon.className = 'w-7 h-7 rounded-full bg-slate-950 text-emerald-300 flex items-center justify-center text-sm font-extrabold shrink-0';
-        micIcon.textContent = '🔢';
-        micTitle.textContent = `${modeDesc} Active — Tap to Stop`;
-        micSub.textContent = 'Speak numbers aloud to light up tiles';
-        statusPill.textContent = '1–100 ACTIVE';
-        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[9px] font-extrabold';
-
-        if (dockBtn) {
-          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm mic-active transition';
-          dockIcon.textContent = '🔢';
-          dockLabel.textContent = 'Stop 1–100';
-        }
-
-        customBox.classList.add('hidden');
-        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
-        calibBtnIcon.textContent = '🎙️';
-        calibBtnText.textContent = 'Start Category & Command Training';
-      } else if (state.isListening) {
-        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold flex items-center justify-center gap-2.5 shadow-md mic-active transition';
-        micIcon.className = 'w-7 h-7 rounded-full bg-white text-rose-600 flex items-center justify-center text-sm font-extrabold shrink-0';
-        micIcon.textContent = '⏹';
-        micTitle.textContent = 'Continuous Voice ON — Tap to Stop';
-        micSub.textContent = 'Listening hands-free... say "Pachad" to undo';
-        statusPill.textContent = 'LISTENING';
-        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold';
-
-        if (dockBtn) {
-          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm mic-active transition';
-          dockIcon.textContent = '⏹';
-          dockLabel.textContent = 'Stop Voice';
-        }
-
-        customBox.classList.add('hidden');
-        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
-        calibBtnIcon.textContent = '🎙️';
-        calibBtnText.textContent = 'Start Category & Command Training';
       } else {
-        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center gap-2.5 border border-slate-600 shadow-sm transition active:scale-[0.99]';
-        micIcon.className = 'w-7 h-7 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-sm font-extrabold shrink-0';
-        micIcon.textContent = '🎤';
-        micTitle.textContent = 'Tap to Start Continuous Voice';
-        micSub.textContent = 'Listens continuously • instant processing & audio cues';
-        statusPill.textContent = 'MIC IDLE';
-        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[9px] font-extrabold';
+        btn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center gap-2.5 border border-slate-600 shadow-sm transition active:scale-[0.99]';
+        icon.className = 'w-7 h-7 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-sm font-extrabold shrink-0';
+        icon.textContent = '🎤';
+        title.textContent = 'Tap to Start Continuous Voice';
+        sub.className = 'text-[10px] text-slate-300 leading-tight';
+        sub.textContent = 'Listens continuously • instant processing & audio cues';
+        pill.className = 'px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[9px] font-extrabold';
+        pill.textContent = trainerMode !== 'off' ? 'TRAINER MIC' : 'MIC IDLE';
 
         if (dockBtn) {
           dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]';
-          dockIcon.textContent = '🎤';
-          dockLabel.textContent = 'Start Voice';
+          if (dockIcon) dockIcon.textContent = '🎤';
+          if (dockLabel) dockLabel.textContent = 'Start Voice';
         }
-
-        customBox.classList.add('hidden');
-        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
-        calibBtnIcon.textContent = '🎙️';
-        calibBtnText.textContent = 'Start Category & Command Training';
-      }
-
-      if (sweepBtn && sweepIcon && sweepText) {
-        if (state.isListening && trainerMode === 'numbers' && singleTeachNumber === null) {
-          sweepBtn.className = 'min-h-[38px] px-3 py-1 rounded-xl bg-rose-600 text-white text-[11px] font-extrabold flex items-center gap-1 mic-active';
-          sweepIcon.textContent = '⏹';
-          sweepText.textContent = 'Stop Sweep';
-        } else {
-          sweepBtn.className = 'min-h-[38px] px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 transition';
-          sweepIcon.textContent = '🎙️';
-          sweepText.textContent = 'Sweep Count';
-        }
-      }
-    }
-
-    function createRecognizer() {
-      if (!SpeechRecognition) return null;
-      const rec = new SpeechRecognition();
-      rec.continuous = true;
-      rec.interimResults = false;
-      rec.maxAlternatives = 3;
-      rec.lang = state.voiceLang || 'en-IN';
-
-      rec.onstart = () => {
-        state.isListening = true;
-        updateMicUI();
-      };
-
-      rec.onresult = (event) => {
-        if (state.isSpeaking && trainerMode === 'off') return;
-
-        let finalTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            finalTranscript += ' ' + event.results[i][0].transcript;
-          }
-        }
-        const cleaned = finalTranscript.trim();
-        if (!cleaned) return;
-
-        if (trainerMode === 'core') {
-          const step = CALIBRATION_STEPS[calibStepIndex] || CALIBRATION_STEPS[0];
-          const learned = learnAliasMapping(cleaned, step.canonical);
-          calibRepCount += 1;
-          appendTrainerLog(
-            learned
-              ? `Pass ${calibRepCount}/${CALIB_REPS_REQUIRED} • Heard "${cleaned}" → learned as "${step.canonical}"`
-              : `Pass ${calibRepCount}/${CALIB_REPS_REQUIRED} • Heard "${cleaned}" (already matches "${step.canonical}")`
-          );
-          playTone('success');
-          triggerScreenFlash('green');
-
-          if (calibRepCount >= CALIB_REPS_REQUIRED) {
-            appendTrainerLog(`✓ Completed 5 passes for "${step.prompt}"!`);
-            advanceCalibrationStep(true);
-          } else {
-            renderCalibrationStep();
-          }
-          updateMicUI();
-          return;
-        }
-
-        if (trainerMode === 'custom') {
-          const learned = learnAliasMapping(cleaned, customTargetPhrase);
-          appendTrainerLog(
-            learned
-              ? `✓ Custom rule saved: "${cleaned}" → "${customTargetPhrase}"`
-              : `Heard "${cleaned}" (already matches "${customTargetPhrase}")`
-          );
-          playTone('success');
-          triggerScreenFlash('green');
-          trainerMode = 'off';
-          customTargetPhrase = '';
-          updateMicUI();
-          return;
-        }
-
-        if (trainerMode === 'numbers') {
-          if (singleTeachNumber !== null) {
-            const targetStr = String(singleTeachNumber);
-            const learned = learnAliasMapping(cleaned, targetStr);
-            masteredNumbers.add(singleTeachNumber);
-            appendTrainerLog(
-              learned
-                ? `✓ Taught #${singleTeachNumber}: "${cleaned}" → "${targetStr}"`
-                : `✓ Recognized #${singleTeachNumber} from "${cleaned}"`
-            );
-            playTone('success');
-            triggerScreenFlash('green');
-            clearSingleNumberTeach(false);
-            updateMicUI();
-            return;
-          }
-
-          const nums = extractSpokenNumbers1To100(cleaned);
-          if (nums.length > 0) {
-            nums.forEach(n => masteredNumbers.add(n));
-            renderCountFlashcards();
-            appendTrainerLog(`Heard "${cleaned}" → marked [${nums.join(', ')}] (${masteredNumbers.size}/100)`);
-            playTone('success');
-            triggerScreenFlash('green');
-          } else {
-            appendTrainerLog(`Heard "${cleaned}" — no 1–100 number detected`);
-          }
-          return;
-        }
-
-        executeVoiceOrTextCommand(cleaned);
-      };
-
-      rec.onerror = (event) => {
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          shouldKeepListening = false;
-          state.isListening = false;
-          trainerMode = 'off';
-          updateMicUI();
-          notifyFeedback('Microphone permission denied', 'Allow microphone permission in browser settings and try again', true);
-        } else if (event.error === 'audio-capture') {
-          shouldKeepListening = false;
-          state.isListening = false;
-          trainerMode = 'off';
-          updateMicUI();
-          notifyFeedback('No microphone found', 'No audio input device detected on this device', true);
-        }
-      };
-
-      rec.onend = () => {
-        state.isListening = false;
-        updateMicUI();
-        if (shouldKeepListening) {
-          clearTimeout(restartTimer);
-          restartTimer = setTimeout(() => {
-            if (!shouldKeepListening) return;
-            try {
-              recognition = createRecognizer();
-              if (recognition) recognition.start();
-            } catch (e) {}
-          }, 180);
-        }
-      };
-
-      return rec;
-    }
-
-    function startVoiceMode(mode = 'normal') {
-      if (!SpeechRecognition) {
-        notifyFeedback('Voice not supported', 'SpeechRecognition is not supported in this browser — use the text box below', true);
-        return;
-      }
-      clearTimeout(restartTimer);
-      if (recognition) {
-        try { recognition.abort(); } catch (e) {}
-        recognition = null;
-      }
-      trainerMode = mode;
-      shouldKeepListening = true;
-      recognition = createRecognizer();
-      try {
-        recognition.start();
-        state.isListening = true;
-        updateMicUI();
-      } catch (e) {
-        shouldKeepListening = false;
-        state.isListening = false;
-        trainerMode = 'off';
-        updateMicUI();
       }
     }
 
     function stopAllVoiceModes() {
       shouldKeepListening = false;
       trainerMode = 'off';
-      customTargetPhrase = '';
-      clearTimeout(restartTimer);
+      if (restartTimer) clearTimeout(restartTimer);
       if (recognition) {
         try { recognition.stop(); } catch (e) {}
-        recognition = null;
       }
       state.isListening = false;
-      updateMicUI();
+      updateMicButtonUI();
+      updateTrainerUI();
     }
 
-    function ensureRecognitionRunningForTrainer() {
-      if (!state.isListening) {
-        startVoiceMode(trainerMode === 'off' ? 'core' : trainerMode);
-      } else {
-        updateMicUI();
+    function toggleFloorListening() {
+      if (!SpeechRecognition) {
+        showToast('Speech recognition unavailable — use the Type Command box', 'error');
+        return;
       }
-    }
-
-    function toggleContinuousVoice() {
-      if (state.isListening && trainerMode === 'off') {
+      if (shouldKeepListening && trainerMode === 'off') {
         stopAllVoiceModes();
-        document.getElementById('parsedActionLog').textContent = 'Continuous voice paused';
       } else {
-        startVoiceMode('normal');
-        document.getElementById('parsedActionLog').textContent = 'Continuous voice active — speak naturally';
+        trainerMode = 'off';
+        shouldKeepListening = true;
+        updateTrainerUI();
+        updateMicButtonUI();
+        try {
+          recognition.lang = state.voiceLang || 'en-IN';
+          recognition.start();
+        } catch (e) {}
       }
     }
 
-    function toggleCoreCalibration() {
-      if (state.isListening && trainerMode === 'core') {
-        stopAllVoiceModes();
-        appendTrainerLog(`Paused training on Step ${calibStepIndex + 1} (Pass ${calibRepCount}/${CALIB_REPS_REQUIRED}).`);
-      } else {
-        clearSingleNumberTeach(false);
-        renderCalibrationStep();
-        appendTrainerLog(`Training Step ${calibStepIndex + 1}/${CALIBRATION_STEPS.length}: speak "${CALIBRATION_STEPS[calibStepIndex].prompt}" 5 times...`);
-        startVoiceMode('core');
+    function startTrainerListening(mode) {
+      if (!SpeechRecognition) {
+        showToast('Speech recognition unavailable in this browser', 'error');
+        return;
       }
-    }
+      if (trainerMode === mode && shouldKeepListening) {
+        stopAllVoiceModes();
+        return;
+      }
 
-    function toggleNumbersSweep() {
-      if (state.isListening && trainerMode === 'numbers' && singleTeachNumber === null) {
-        stopAllVoiceModes();
-        appendTrainerLog(`Stopped 1–100 sweep (${masteredNumbers.size}/100 marked).`);
-      } else {
-        clearSingleNumberTeach(false);
-        appendTrainerLog('1–100 Sweep ON — count aloud or tap any number tile to teach it.');
-        startVoiceMode('numbers');
+      trainerMode = mode;
+      shouldKeepListening = true;
+      updateMicButtonUI();
+      updateTrainerUI();
+
+      if (mode === 'core') {
+        calibRepCount = 0;
+        const step = CALIBRATION_STEPS[calibStepIndex];
+        appendTrainerLog(`Started 5x Calibration — Step ${calibStepIndex + 1}: "${step.prompt}"`);
+        speakSpeed(`Say ${step.prompt} 5 times`);
+      } else if (mode === 'numbers') {
+        appendTrainerLog('Started 1–100 Flashcard Sweep — count numbers aloud...');
+        speakSpeed('Count numbers aloud');
+      } else if (mode === 'custom') {
+        appendTrainerLog(`Listening for custom target: "${customTargetPhrase}"...`);
+        speakSpeed(`Say ${customTargetPhrase}`);
       }
+
+      try {
+        recognition.lang = state.voiceLang || 'en-IN';
+        recognition.start();
+      } catch (e) {}
     }
 
     // =========================================================================
-    // 9. EVENT LISTENERS & INITIALIZATION
+    // 9. EVENT WIRING & INITIALIZATION
     // =========================================================================
-    function bindEvents() {
-      document.getElementById('toastOkBtn').addEventListener('click', () => {
-        document.getElementById('toastBanner').classList.add('hidden');
-      });
+    document.addEventListener('DOMContentLoaded', () => {
+      parsePortalUrlParams();
+      loadState();
+      initSpeechRecognition();
+      updateUI();
+      updateTrainerUI();
+      renderCountFlashcards();
 
-      document.getElementById('jumpSheetBtn').addEventListener('click', () => {
-        document.getElementById('sheetSectionCol').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+      if (portalState.sheetUrl) {
+        syncWithGoogleSheet(true);
+      }
+
+      if (portalState.openDashboardOnLoad && portalState.role !== 'worker') {
+        openOwnerPortalModal();
+      }
 
       document.getElementById('openOwnerPortalBtn').addEventListener('click', openOwnerPortalModal);
       document.getElementById('closeOwnerPortalBtn').addEventListener('click', closeOwnerPortalModal);
-      document.getElementById('dashSyncNowBtn').addEventListener('click', async () => {
-        await syncWithGoogleSheet(false);
-        renderOwnerDashboard();
-      });
+      document.getElementById('ownerSheetConnectForm').addEventListener('submit', handleOwnerSheetConnectSubmit);
+      document.getElementById('addWorkerForm').addEventListener('submit', handleAddWorkerSubmit);
 
       document.getElementById('copyCommonOwnerLinkBtn').addEventListener('click', () => {
         const link = buildCommonOwnerLink();
@@ -4671,45 +4598,78 @@ function jsonResponse_(obj) {
         showToast(ok ? 'Copied Common Owner Link' : 'Unable to copy automatically', ok ? 'success' : 'error');
       });
 
-      document.getElementById('ownerSheetConnectForm').addEventListener('submit', async (e) => {
-        await handleOwnerSheetConnectSubmit(e);
-        renderOwnerDashboard();
+      document.getElementById('dashSyncNowBtn').addEventListener('click', () => {
+        syncWithGoogleSheet(false);
       });
-      document.getElementById('pullAllWorkersBtn').addEventListener('click', async () => {
-        if (!portalState.sheetUrl) {
-          showToast('Enter a Google Sheet Web App URL first', 'error');
-          return;
+
+      document.getElementById('syncSheetBtn').addEventListener('click', () => {
+        syncWithGoogleSheet(false);
+      });
+
+      document.getElementById('pullAllWorkersBtn').addEventListener('click', () => {
+        syncWithGoogleSheet(false);
+      });
+
+      document.getElementById('ownerWorkerFilter').addEventListener('change', (e) => {
+        portalState.ownerFilterWorker = e.target.value || 'ALL';
+        updateUI();
+        const dashModal = document.getElementById('ownerPortalModal');
+        if (dashModal && !dashModal.classList.contains('hidden')) {
+          renderOwnerDashboard();
         }
-        await syncWithGoogleSheet(false);
-        renderOwnerDashboard();
       });
 
       document.getElementById('toggleAppsScriptCodeBtn').addEventListener('click', () => {
         const box = document.getElementById('appsScriptSetupBox');
-        const preview = document.getElementById('appsScriptCodePreview');
-        if (preview) preview.textContent = APPS_SCRIPT_CODE;
         if (box) box.classList.toggle('hidden');
       });
 
       document.getElementById('copyAppsScriptCodeBtn').addEventListener('click', () => {
         const ok = copyTextToClipboard(APPS_SCRIPT_CODE);
-        showToast(ok ? 'Copied Google Apps Script (Code.gs)' : 'Unable to copy code', ok ? 'success' : 'error');
+        showToast(ok ? 'Copied Code.gs to clipboard' : 'Unable to copy automatically', ok ? 'success' : 'error');
       });
 
-      document.getElementById('addWorkerForm').addEventListener('submit', handleAddWorkerSubmit);
+      document.getElementById('toastOkBtn').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
 
-      const ownerFilterSel = document.getElementById('ownerWorkerFilter');
-      if (ownerFilterSel) {
-        ownerFilterSel.addEventListener('change', () => {
-          portalState.ownerFilterWorker = ownerFilterSel.value;
-          renderTables();
-        });
-      }
+      document.getElementById('jumpSheetBtn').addEventListener('click', () => {
+        const sheetCol = document.getElementById('sheetSectionCol');
+        if (sheetCol) {
+          sheetCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
 
-      const syncSheetBtn = document.getElementById('syncSheetBtn');
-      if (syncSheetBtn) {
-        syncSheetBtn.addEventListener('click', () => syncWithGoogleSheet(false));
-      }
+      document.getElementById('openTrainerBtn').addEventListener('click', () => {
+        openTrainerModal('core');
+      });
+      document.getElementById('closeTrainerModalBtn').addEventListener('click', closeTrainerModal);
+      document.getElementById('trainerModal').addEventListener('click', (e) => {
+        if (e.target.id === 'trainerModal') closeTrainerModal();
+      });
+
+      document.getElementById('trainerTabCoreBtn').addEventListener('click', () => setTrainerTab('core'));
+      document.getElementById('trainerTabNumbersBtn').addEventListener('click', () => setTrainerTab('numbers'));
+      document.getElementById('trainerTabCustomBtn').addEventListener('click', () => setTrainerTab('custom'));
+
+      document.getElementById('langSelect').addEventListener('change', (e) => {
+        state.voiceLang = e.target.value;
+        saveState();
+        if (shouldKeepListening && recognition) {
+          try { recognition.stop(); } catch (err) {}
+        }
+        showToast(`Voice language: ${e.target.options[e.target.selectedIndex].text}`, 'info');
+      });
+
+      document.getElementById('audioToggleBtn').addEventListener('click', () => {
+        const modes = ['speed', 'beep', 'silent'];
+        const nextIdx = (modes.indexOf(state.audioMode) + 1) % modes.length;
+        state.audioMode = modes[nextIdx];
+        saveState();
+        updateUI();
+        if (state.audioMode === 'speed') speakSpeed('Speed audio');
+        else if (state.audioMode === 'beep') playTone('success');
+      });
 
       document.getElementById('headerMainSetBtn').addEventListener('click', () => openPackageModal('main'));
       document.getElementById('cardMainSetBtn').addEventListener('click', () => openPackageModal('main'));
@@ -4717,36 +4677,15 @@ function jsonResponse_(obj) {
       document.getElementById('newDirectBtn').addEventListener('click', () => startNextDirectPacket(false));
       document.getElementById('cancelPkgModalBtn').addEventListener('click', closePackageModal);
 
-      document.getElementById('packageModal').addEventListener('click', (e) => {
-        if (e.target.id === 'packageModal') closePackageModal();
-      });
-
       document.getElementById('packageModalForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const val = document.getElementById('modalNumberInput').value.trim();
+        const val = document.getElementById('modalNumberInput').value;
         if (modalTargetType === 'main') {
-          if (setMainPackage(val, true)) {
-            closePackageModal();
-            saveState();
-            updateUI();
-            notifyFeedback(`Main ${val}`, `Main Package set to #${val}`, false);
-          }
+          if (setMainPackage(val, false)) closePackageModal();
         } else {
           state.polyester = document.getElementById('modalPolyCheck').checked;
           state.inch44 = document.getElementById('modalInchCheck').checked;
-          if (val) {
-            if (setSubPackage(val, true)) {
-              closePackageModal();
-              saveState();
-              updateUI();
-              notifyFeedback(`Packet ${val}`, `Packet set to #${val}`, false);
-            }
-          } else {
-            closePackageModal();
-            saveState();
-            updateUI();
-            notifyFeedback('Packet updated', 'Updated packet flags', false);
-          }
+          if (setSubPackage(val, false)) closePackageModal();
         }
       });
 
@@ -4754,124 +4693,85 @@ function jsonResponse_(obj) {
         state.polyester = !state.polyester;
         saveState();
         updateUI();
-        notifyFeedback(
-          `Polyester ${state.polyester ? 'on' : 'off'}`,
-          `Material: ${state.polyester ? 'Polyester' : 'Digital'}`,
-          false
-        );
+        playTone('success');
+        speakSpeed(`Polyester ${state.polyester ? 'on' : 'off'}`);
       });
 
       document.getElementById('inchToggleBtn').addEventListener('click', () => {
         state.inch44 = !state.inch44;
         saveState();
         updateUI();
-        notifyFeedback(
-          `44 inch ${state.inch44 ? 'on' : 'off'}`,
-          `Width: ${state.inch44 ? '44-Inch' : '58-Inch'}`,
-          false
-        );
+        playTone('success');
+        speakSpeed(`44 inch ${state.inch44 ? 'on' : 'off'}`);
       });
 
-      const tapClearModeBtn = document.getElementById('tapClearModeBtn');
-      if (tapClearModeBtn) {
-        tapClearModeBtn.addEventListener('click', () => {
-          state.tapClearMode = !state.tapClearMode;
-          updateUI();
-          showToast(
-            state.tapClearMode
-              ? 'Clear (0) mode ON — tap any category column to set it to 0'
-              : 'Clear (0) mode OFF',
-            'info'
-          );
-        });
-      }
+      document.getElementById('tapClearModeBtn').addEventListener('click', () => {
+        state.tapClearMode = !state.tapClearMode;
+        updateUI();
+        if (state.tapClearMode) {
+          showToast('Tap any category column (1V–4V Brd) to zero it out', 'info');
+        }
+      });
+
+      let lastColTapCat = '';
+      let lastColTapTime = 0;
 
       document.querySelectorAll('.cat-col-btn').forEach(btn => {
-        const catName = btn.dataset.cat;
-        if (!catName) return;
         btn.addEventListener('click', () => {
+          const cat = btn.dataset.cat;
+          if (!cat) return;
+          const now = Date.now();
+
           if (state.tapClearMode) {
             state.tapClearMode = false;
-            clearActivePacketCategory(catName, false);
+            clearActivePacketCategory(cat, false);
             return;
           }
-          state.tapCategory = catName;
+
+          if (lastColTapCat === cat && (now - lastColTapTime) < 420) {
+            lastColTapCat = '';
+            lastColTapTime = 0;
+            clearActivePacketCategory(cat, false);
+            return;
+          }
+
+          lastColTapCat = cat;
+          lastColTapTime = now;
+          state.tapCategory = cat;
+          saveState();
           updateUI();
-        });
-        btn.addEventListener('dblclick', (e) => {
-          e.preventDefault();
-          state.tapClearMode = false;
-          clearActivePacketCategory(catName, false);
+          playTone('success');
         });
       });
 
       document.querySelectorAll('.qty-pill').forEach(pill => {
         pill.addEventListener('click', () => {
-          const qtyVal = parseInt(pill.dataset.qty, 10);
-          state.tapQty = qtyVal;
-          logManualEntry(state.tapCategory, qtyVal);
+          const val = Number(pill.dataset.qty);
+          state.tapQty = val;
+          document.getElementById('customQtyInput').value = '';
+          logManualEntry(state.tapCategory, val);
         });
       });
 
-      const customQtyInput = document.getElementById('customQtyInput');
-      const customQtyForm = document.getElementById('customQtyForm');
-
-      function commitCustomQuantityInput() {
-        if (!customQtyInput) return;
-        const rawVal = customQtyInput.value.trim();
-        if (rawVal === '') return;
-        const numVal = parseInt(rawVal, 10);
-        if (isNaN(numVal) || numVal < 0) {
-          notifyFeedback('Invalid quantity', 'Enter 0 or a positive number', true);
+      document.getElementById('customQtyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inputEl = document.getElementById('customQtyInput');
+        const raw = inputEl.value.trim();
+        if (raw === '') {
+          inputEl.focus();
           return;
         }
-        state.tapQty = numVal;
-        customQtyInput.value = '';
-        logManualEntry(state.tapCategory, numVal);
-      }
-
-      if (customQtyForm) {
-        customQtyForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          commitCustomQuantityInput();
-        });
-      }
-      if (customQtyInput) {
-        customQtyInput.addEventListener('change', () => {
-          commitCustomQuantityInput();
-        });
-        customQtyInput.addEventListener('blur', () => {
-          commitCustomQuantityInput();
-        });
-        customQtyInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            commitCustomQuantityInput();
-          }
-        });
-      }
-
-      document.getElementById('audioToggleBtn').addEventListener('click', () => {
-        if (state.audioMode === 'speed') state.audioMode = 'beep';
-        else if (state.audioMode === 'beep') state.audioMode = 'silent';
-        else state.audioMode = 'speed';
-        saveState();
-        updateUI();
-        showToast(`Audio mode: ${state.audioMode.toUpperCase()}`, 'info');
+        const val = parseInt(raw, 10);
+        if (isNaN(val) || val < 0) return;
+        state.tapQty = val;
+        inputEl.value = '';
+        inputEl.blur();
+        logManualEntry(state.tapCategory, val);
       });
 
-      document.getElementById('langSelect').addEventListener('change', (e) => {
-        state.voiceLang = e.target.value;
-        saveState();
-        if (state.isListening) {
-          startVoiceMode(trainerMode === 'off' ? 'normal' : trainerMode);
-        }
-        showToast(`Voice language: ${e.target.options[e.target.selectedIndex].text}`, 'info');
-      });
-
-      document.getElementById('micBtn').addEventListener('click', toggleContinuousVoice);
-      document.getElementById('dockMicBtn').addEventListener('click', toggleContinuousVoice);
+      document.getElementById('micBtn').addEventListener('click', toggleFloorListening);
       document.getElementById('cardUndoBtn').addEventListener('click', undoLastBatch);
+      document.getElementById('dockMicBtn').addEventListener('click', toggleFloorListening);
       document.getElementById('dockUndoBtn').addEventListener('click', undoLastBatch);
 
       document.getElementById('simForm').addEventListener('submit', (e) => {
@@ -4883,151 +4783,52 @@ function jsonResponse_(obj) {
         input.value = '';
       });
 
-      document.getElementById('tabSummaryBtn').addEventListener('click', () => setActiveTab('summary'));
-      document.getElementById('tabPartyBillBtn').addEventListener('click', () => setActiveTab('partyBill'));
-      document.getElementById('tabRawBtn').addEventListener('click', () => setActiveTab('raw'));
-
-      document.getElementById('copySheetsBtn').addEventListener('click', exportToGoogleSheetsTSV);
-      document.getElementById('downloadCsvBtn').addEventListener('click', downloadCSV);
-
-      const partyBillFileInput = document.getElementById('partyBillFileInput');
-      if (partyBillFileInput) {
-        partyBillFileInput.addEventListener('change', handlePartyBillFileUpload);
-      }
-      const importReplaceBtn = document.getElementById('importReplaceBtn');
-      if (importReplaceBtn) {
-        importReplaceBtn.addEventListener('click', () => {
-          if (pendingImportPayload) applyImportedBillPackets(pendingImportPayload, 'replace');
-        });
-      }
-      const importAppendBtn = document.getElementById('importAppendBtn');
-      if (importAppendBtn) {
-        importAppendBtn.addEventListener('click', () => {
-          if (pendingImportPayload) applyImportedBillPackets(pendingImportPayload, 'append');
-        });
-      }
-      const importCancelBtn = document.getElementById('importCancelBtn');
-      if (importCancelBtn) {
-        importCancelBtn.addEventListener('click', () => {
-          pendingImportPayload = null;
-          document.getElementById('importChoiceBanner').classList.add('hidden');
-        });
-      }
-
-      const partyBillLessInput = document.getElementById('partyBillLessInput');
-      if (partyBillLessInput) {
-        partyBillLessInput.addEventListener('input', () => {
-          partyBillState.lessBillAmt = partyBillLessInput.value === '' ? 0 : Number(partyBillLessInput.value);
-          if (isNaN(partyBillState.lessBillAmt)) partyBillState.lessBillAmt = 0;
-          savePartyBillPrefs();
-          updatePartyBillCalculatedDom();
-        });
-      }
-
-      const copyPartyBillTsvBtn = document.getElementById('copyPartyBillTsvBtn');
-      if (copyPartyBillTsvBtn) {
-        copyPartyBillTsvBtn.addEventListener('click', copyPartyBillTSV);
-      }
-      const downloadPartyBillXlsxBtn = document.getElementById('downloadPartyBillXlsxBtn');
-      if (downloadPartyBillXlsxBtn) {
-        downloadPartyBillXlsxBtn.addEventListener('click', exportPartyBillXLSX);
-      }
-
-      document.getElementById('clearLogsBtn').addEventListener('click', () => {
-        if (getScopedLogs().length === 0) return;
-        const activeWorker = getActiveWorkerName().toLowerCase();
-        if (activeWorker) {
-          state.logs = state.logs.filter(r => String(r.worker || '').trim().toLowerCase() !== activeWorker);
-        } else if (portalState.ownerFilterWorker && portalState.ownerFilterWorker !== 'ALL') {
-          const filterVal = portalState.ownerFilterWorker.toLowerCase();
-          state.logs = state.logs.filter(r => String(r.worker || '').trim().toLowerCase() !== filterVal);
-        } else {
-          state.logs = [];
-          state.batchCounter = 0;
-        }
-        saveState();
-        updateUI();
-        playTone('undo');
-        showToast('Cleared visible entries', 'info');
+      document.getElementById('calibToggleBtn').addEventListener('click', () => {
+        startTrainerListening('core');
       });
 
-      document.getElementById('pivotEditForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!activePivotEdit) return;
-        if (activePivotEdit.mode === 'qty') {
-          const val = document.getElementById('pivotQtyInput').value;
-          updateGroupedPacketCategoryQty(activePivotEdit.groupIndex, activePivotEdit.category, val);
-        } else if (activePivotEdit.mode === 'meta') {
-          const mVal = document.getElementById('pivotMainInput').value;
-          const sVal = document.getElementById('pivotSubInput').value;
-          const pVal = document.getElementById('pivotPolyCheck').checked;
-          const iVal = document.getElementById('pivotInchCheck').checked;
-          updateGroupedPacketMeta(activePivotEdit.groupIndex, mVal, sVal, pVal, iVal);
-        }
-        closePivotEditModal();
-      });
-
-      document.getElementById('cancelPivotModalBtn').addEventListener('click', closePivotEditModal);
-      document.getElementById('pivotDeleteRowBtn').addEventListener('click', () => {
-        if (!activePivotEdit) return;
-        const idx = activePivotEdit.groupIndex;
-        closePivotEditModal();
-        deleteGroupedPacket(idx);
-      });
-      document.getElementById('pivotEditModal').addEventListener('click', (e) => {
-        if (e.target.id === 'pivotEditModal') closePivotEditModal();
-      });
-
-      document.getElementById('pivotVoiceQtyBtn').addEventListener('click', function () {
-        startPivotFieldVoice('qty', this);
-      });
-      document.getElementById('pivotVoiceMainBtn').addEventListener('click', function () {
-        startPivotFieldVoice('main', this);
-      });
-      document.getElementById('pivotVoiceSubBtn').addEventListener('click', function () {
-        startPivotFieldVoice('sub', this);
-      });
-
-      document.getElementById('openTrainerBtn').addEventListener('click', openTrainerModal);
-      document.getElementById('closeTrainerModalBtn').addEventListener('click', closeTrainerModal);
-      document.getElementById('trainerModal').addEventListener('click', (e) => {
-        if (e.target.id === 'trainerModal') closeTrainerModal();
-      });
-
-      document.getElementById('trainerTabCoreBtn').addEventListener('click', () => setTrainerTab('core'));
-      document.getElementById('trainerTabNumbersBtn').addEventListener('click', () => setTrainerTab('numbers'));
-      document.getElementById('trainerTabCustomBtn').addEventListener('click', () => setTrainerTab('custom'));
-
-      document.getElementById('calibToggleBtn').addEventListener('click', toggleCoreCalibration);
       document.getElementById('calibPrevBtn').addEventListener('click', () => {
         calibRepCount = 0;
         calibStepIndex = (calibStepIndex - 1 + CALIBRATION_STEPS.length) % CALIBRATION_STEPS.length;
-        renderCalibrationStep();
-      });
-      document.getElementById('calibSkipBtn').addEventListener('click', () => advanceCalibrationStep(false));
-
-      document.getElementById('numbersSweepBtn').addEventListener('click', toggleNumbersSweep);
-      document.getElementById('resetFlashcardsBtn').addEventListener('click', () => {
-        masteredNumbers.clear();
-        clearSingleNumberTeach(false);
-        renderCountFlashcards();
-        appendTrainerLog('Reset 1–100 flashcard progress.');
-      });
-      document.getElementById('markNumberOkBtn').addEventListener('click', () => {
-        if (singleTeachNumber !== null) {
-          const n = singleTeachNumber;
-          clearSingleNumberTeach(true);
-          appendTrainerLog(`✓ Marked #${n} as OK.`);
+        updateTrainerUI();
+        if (trainerMode === 'core') {
+          speakSpeed(`Say ${CALIBRATION_STEPS[calibStepIndex].prompt}`);
         }
       });
+
+      document.getElementById('calibSkipBtn').addEventListener('click', () => {
+        calibRepCount = 0;
+        calibStepIndex = (calibStepIndex + 1) % CALIBRATION_STEPS.length;
+        updateTrainerUI();
+        if (trainerMode === 'core') {
+          speakSpeed(`Say ${CALIBRATION_STEPS[calibStepIndex].prompt}`);
+        }
+      });
+
+      document.getElementById('numbersSweepBtn').addEventListener('click', () => {
+        startTrainerListening('numbers');
+      });
+
+      document.getElementById('markNumberOkBtn').addEventListener('click', () => {
+        if (singleTeachNumber !== null) {
+          masteredNumbers.add(singleTeachNumber);
+          appendTrainerLog(`Marked #${singleTeachNumber} mastered (${masteredNumbers.size}/100)`);
+          playTone('success');
+          cancelSingleNumberTeach();
+          if (trainerMode === 'custom') stopAllVoiceModes();
+        }
+      });
+
       document.getElementById('cancelNumberTeachBtn').addEventListener('click', () => {
-        clearSingleNumberTeach(false);
+        cancelSingleNumberTeach();
+        if (trainerMode === 'custom') stopAllVoiceModes();
       });
 
       document.querySelectorAll('.custom-tok-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const tok = btn.dataset.token;
+          const tok = btn.dataset.token || '';
           const inp = document.getElementById('customCalibTargetInput');
+          if (!inp) return;
           const cur = inp.value.trim();
           inp.value = cur ? `${cur} ${tok}` : tok;
           inp.focus();
@@ -5036,75 +4837,149 @@ function jsonResponse_(obj) {
 
       document.getElementById('clearCustomBuilderBtn').addEventListener('click', () => {
         const inp = document.getElementById('customCalibTargetInput');
-        inp.value = '';
-        inp.focus();
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
       });
 
       document.getElementById('customCalibForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const target = document.getElementById('customCalibTargetInput').value.trim();
-        if (!target) {
-          appendTrainerLog('Enter or tap a target phrase first (e.g. "Main 59595" or "2 Vaar 39").');
+        const inp = document.getElementById('customCalibTargetInput');
+        const val = (inp ? inp.value : '').trim();
+        if (!val) {
+          showToast('Tap tags or type a phrase to train first', 'error');
           return;
         }
-        clearSingleNumberTeach(false);
-        customTargetPhrase = target;
-        appendTrainerLog(`Teaching custom target "${target}" — speak it now...`);
-        startVoiceMode('custom');
+        cancelSingleNumberTeach();
+        customTargetPhrase = val;
+        startTrainerListening('custom');
       });
 
       document.getElementById('stopCustomListenBtn').addEventListener('click', () => {
         stopAllVoiceModes();
-        appendTrainerLog('Stopped custom phrase listener.');
       });
 
       document.getElementById('toggleLearnedDrawerBtn').addEventListener('click', () => {
         const drawer = document.getElementById('learnedRulesDrawer');
-        renderLearnedRulesDrawer();
-        drawer.classList.toggle('hidden');
-      });
-
-      document.getElementById('copyCalibLogBtn').addEventListener('click', () => {
-        const txt = document.getElementById('calibTranscriptBox').value.trim();
-        if (!txt) {
-          appendTrainerLog('Nothing to copy yet.');
-          return;
-        }
-        const ok = copyTextToClipboard(txt);
-        appendTrainerLog(ok ? '✓ Copied training log.' : 'Unable to copy automatically.');
+        if (drawer) drawer.classList.toggle('hidden');
       });
 
       document.getElementById('resetAllRulesBtn').addEventListener('click', () => {
         learnedAliases = {};
         saveLearnedAliases();
-        masteredNumbers.clear();
-        clearSingleNumberTeach(false);
-        calibStepIndex = 0;
-        calibRepCount = 0;
-        renderCalibrationStep();
-        renderCountFlashcards();
         renderLearnedRulesDrawer();
-        appendTrainerLog('Cleared all learned voice rules & 1–100 progress.');
+        appendTrainerLog('Cleared all phone-learned pronunciation rules.');
+        showToast('Cleared all saved pronunciation rules', 'info');
       });
-    }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      parsePortalUrlParams();
-      loadState();
-      // If current subPkg is a bare "Direct N" and a worker is active, normalize label cleanly
-      const activeWorker = getActiveWorkerName();
-      const bareDirectMatch = String(state.subPkg || '').match(/^Direct\s+(\d+)$/i);
-      if (activeWorker && bareDirectMatch) {
-        state.subPkg = formatDirectPacketLabel(parseInt(bareDirectMatch[1], 10), activeWorker);
-      }
-      bindEvents();
-      updateUI();
-      if (portalState.openDashboardOnLoad && portalState.role !== 'worker') {
-        openOwnerPortalModal();
-      }
-      if (portalState.sheetUrl) {
-        syncWithGoogleSheet(true);
-      }
+      document.getElementById('resetFlashcardsBtn').addEventListener('click', () => {
+        masteredNumbers.clear();
+        cancelSingleNumberTeach();
+        renderCountFlashcards();
+        appendTrainerLog('Reset 1–100 flashcard progress.');
+      });
+
+      document.getElementById('copyCalibLogBtn').addEventListener('click', () => {
+        const txt = document.getElementById('calibTranscriptBox').value.trim();
+        if (!txt) {
+          showToast('No training log to copy yet', 'error');
+          return;
+        }
+        const ok = copyTextToClipboard(txt);
+        showToast(ok ? 'Copied training log' : 'Unable to copy automatically', ok ? 'success' : 'error');
+      });
+
+      document.getElementById('tabRawBtn').addEventListener('click', () => {
+        setActiveTab('raw');
+        saveState();
+      });
+      document.getElementById('tabSummaryBtn').addEventListener('click', () => {
+        setActiveTab('summary');
+        saveState();
+      });
+      document.getElementById('tabPartyBillBtn').addEventListener('click', () => {
+        setActiveTab('partyBill');
+        saveState();
+      });
+
+      document.getElementById('partyBillFileInput').addEventListener('change', handlePartyBillFileUpload);
+      document.getElementById('importReplaceBtn').addEventListener('click', () => {
+        if (pendingImportPayload) applyImportedBillPackets(pendingImportPayload, 'replace');
+      });
+      document.getElementById('importAppendBtn').addEventListener('click', () => {
+        if (pendingImportPayload) applyImportedBillPackets(pendingImportPayload, 'append');
+      });
+      document.getElementById('importCancelBtn').addEventListener('click', () => {
+        pendingImportPayload = null;
+        document.getElementById('importChoiceBanner').classList.add('hidden');
+      });
+      document.getElementById('copyPartyBillTsvBtn').addEventListener('click', copyPartyBillTSV);
+      document.getElementById('downloadPartyBillXlsxBtn').addEventListener('click', exportPartyBillXLSX);
+      document.getElementById('partyBillLessInput').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        partyBillState.lessBillAmt = isNaN(val) ? 0 : val;
+        savePartyBillPrefs();
+        updatePartyBillCalculatedDom();
+      });
+
+      document.getElementById('pivotVoiceQtyBtn').addEventListener('click', (e) => {
+        startPivotFieldVoice('qty', e.currentTarget);
+      });
+      document.getElementById('pivotVoiceMainBtn').addEventListener('click', (e) => {
+        startPivotFieldVoice('main', e.currentTarget);
+      });
+      document.getElementById('pivotVoiceSubBtn').addEventListener('click', (e) => {
+        startPivotFieldVoice('sub', e.currentTarget);
+      });
+
+      document.getElementById('cancelPivotModalBtn').addEventListener('click', closePivotEditModal);
+      document.getElementById('pivotDeleteRowBtn').addEventListener('click', () => {
+        if (!activePivotEdit) return;
+        deleteGroupedPacket(activePivotEdit.groupIndex);
+        closePivotEditModal();
+      });
+
+      document.getElementById('pivotEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activePivotEdit) return;
+        if (activePivotEdit.mode === 'qty') {
+          const val = document.getElementById('pivotQtyInput').value;
+          updateGroupedPacketCategoryQty(activePivotEdit.groupIndex, activePivotEdit.category, val);
+        } else {
+          const newMain = document.getElementById('pivotMainInput').value;
+          const newSub = document.getElementById('pivotSubInput').value;
+          const newPoly = document.getElementById('pivotPolyCheck').checked;
+          const newInch = document.getElementById('pivotInchCheck').checked;
+          updateGroupedPacketMeta(activePivotEdit.groupIndex, newMain, newSub, newPoly, newInch);
+        }
+        closePivotEditModal();
+      });
+
+      document.getElementById('copySheetsBtn').addEventListener('click', exportToGoogleSheetsTSV);
+      document.getElementById('downloadCsvBtn').addEventListener('click', downloadCSV);
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        const scoped = getScopedLogs();
+        if (scoped.length === 0) return;
+
+        if (portalState.role === 'worker' && portalState.workerId) {
+          const target = portalState.workerId.trim().toLowerCase();
+          state.logs = state.logs.filter(r => String(r.worker || '').trim().toLowerCase() !== target);
+          state.subPkg = formatDirectPacketLabel(1, portalState.workerId);
+        } else if (portalState.ownerFilterWorker && portalState.ownerFilterWorker !== 'ALL') {
+          const target = portalState.ownerFilterWorker.trim().toLowerCase();
+          state.logs = state.logs.filter(r => String(r.worker || '').trim().toLowerCase() !== target);
+        } else {
+          state.logs = [];
+          state.batchCounter = 0;
+          state.subPkg = formatDirectPacketLabel(1, getActiveWorkerName());
+        }
+
+        state.tapCategory = '1 Vaar';
+        saveState();
+        updateUI();
+        showToast('Cleared visible entries', 'info');
+      });
     });
   </script>
 </body>
