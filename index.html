@@ -52,9 +52,6 @@
     .mic-active {
       animation: pulseMic 1.6s infinite;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
     @media (max-width: 1023px) {
       .first-screen-fit {
         min-height: calc(100svh - 3.35rem - 3.55rem);
@@ -80,7 +77,7 @@
   <!-- Single-Row Responsive Dark Warehouse Header -->
   <header class="bg-slate-900/95 backdrop-blur-sm text-white px-2 sm:px-4 py-1.5 sm:py-2.5 safe-top shadow-md border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-1 sm:gap-2 min-w-0">
-      <!-- Brand + Quick Main # Pill -->
+      <!-- Brand + Quick Main # Pill + Active Role Badge -->
       <div class="flex items-center gap-1 sm:gap-2 min-w-0 flex-1 overflow-hidden">
         <div class="w-6 h-6 sm:w-9 sm:h-9 rounded-lg bg-indigo-500 text-white font-extrabold flex items-center justify-center text-xs sm:text-sm shadow-sm shrink-0">
           V
@@ -142,16 +139,16 @@
   <main class="max-w-6xl w-full mx-auto px-2.5 sm:px-4 py-1.5 sm:py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
 
     <!-- LEFT COLUMN: Zero-Scroll First Section (#mainEntryScreen) + Voice Input -->
-    <div class="lg:col-span-5 flex flex-col gap-2.5 sm:gap-3">
+    <div class="lg:col-span-5 flex flex-col gap-2.5 sm:gap-3 min-w-0">
 
       <!-- SECTION 1 (#mainEntryScreen): Fits inside mobile screen without scrolling -->
-      <div id="mainEntryScreen" class="first-screen-fit flex flex-col justify-between gap-2 sm:gap-3">
+      <div id="mainEntryScreen" class="first-screen-fit flex flex-col justify-between gap-2 sm:gap-3 min-w-0">
 
-        <!-- Active Packet Context Card (Main # + Polyester & 44-Inch Modifiers) -->
+        <!-- Active Packet Context Card (Main # + Polyester/Digital & 44-Inch/58-Inch Modifiers) -->
         <section class="bg-slate-900 text-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-800 p-2 sm:p-3.5 space-y-1.5 sm:space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300">Active Packet</span>
-            <span id="lastEntryStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 border border-slate-700 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300 shrink-0">Active Packet</span>
+            <span id="lastEntryStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 border border-slate-700 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider truncate">
               M#— • P#Direct 1
             </span>
           </div>
@@ -167,29 +164,29 @@
             </button>
           </div>
 
-          <!-- Additive Modifiers: Polyester & 44-Inch -->
+          <!-- Additive Modifiers: Polyester vs Digital & 44-Inch vs 58-Inch -->
           <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
             <button type="button" id="polyToggleBtn" class="min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
-              <div>
-                <div class="text-[10px] font-semibold text-slate-400 leading-none">Fabric</div>
-                <div class="text-xs sm:text-sm font-extrabold mt-0.5 leading-none">Polyester</div>
+              <div class="min-w-0">
+                <div id="polyModeSub" class="text-[10px] font-semibold text-slate-400 leading-none">Digital</div>
+                <div class="text-xs sm:text-sm font-extrabold mt-0.5 leading-none truncate">Polyester</div>
               </div>
-              <span id="polyBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300">OFF</span>
+              <span id="polyBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300 shrink-0">OFF</span>
             </button>
 
             <button type="button" id="inchToggleBtn" class="min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
-              <div>
-                <div class="text-[10px] font-semibold text-slate-400 leading-none">Width</div>
-                <div class="text-xs sm:text-sm font-extrabold mt-0.5 leading-none">44-Inch</div>
+              <div class="min-w-0">
+                <div id="inchModeSub" class="text-[10px] font-semibold text-slate-400 leading-none">58-Inch</div>
+                <div class="text-xs sm:text-sm font-extrabold mt-0.5 leading-none truncate">44-Inch</div>
               </div>
-              <span id="inchBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300">OFF</span>
+              <span id="inchBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300 shrink-0">OFF</span>
             </button>
           </div>
         </section>
 
         <!-- Quick-Tap Manual Counter Card -->
-        <section class="bg-slate-900 rounded-xl sm:rounded-2xl shadow-sm border border-slate-800 p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
-          <div class="flex items-center justify-between gap-1.5">
+        <section class="bg-slate-900 rounded-xl sm:rounded-2xl shadow-sm border border-slate-800 p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3 min-w-0">
+          <div class="flex items-center justify-between gap-1.5 min-w-0">
             <div class="min-w-0">
               <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white leading-none">1. Quick-Tap Counter</span>
               <p class="text-[11px] sm:text-xs text-slate-400 leading-tight truncate mt-0.5">Tap column (2x = 0) → tap qty</p>
@@ -203,13 +200,13 @@
           </div>
 
           <!-- Packet # ID Bar (+ Direct Left | Active Packet # Center | Set # Right) -->
-          <div class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2.5">
-            <button type="button" id="newDirectBtn" title="Start Next Unnumbered Direct Packet" class="min-h-[46px] sm:min-h-[50px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600 text-xs sm:text-sm font-extrabold shrink-0 transition active:scale-95">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 min-w-0">
+            <button type="button" id="newDirectBtn" title="Start Next Direct Packet (includes active worker name when set)" class="min-h-[46px] sm:min-h-[50px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600 text-xs sm:text-sm font-extrabold shrink-0 transition active:scale-95">
               + Direct
             </button>
             <div class="min-w-0 flex-1 text-center">
               <div class="text-[10px] sm:text-[11px] font-bold text-sky-300 uppercase tracking-wider leading-none">Packet #</div>
-              <div id="activeSubDisplay" class="mono text-base sm:text-xl font-extrabold text-white truncate leading-tight mt-0.5">Direct 1</div>
+              <div id="activeSubDisplay" class="mono text-sm sm:text-lg font-extrabold text-white truncate leading-tight mt-0.5">Direct 1</div>
             </div>
             <button type="button" id="subPacketSetBtn" class="min-h-[46px] sm:min-h-[50px] px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/50 text-xs sm:text-sm font-extrabold shrink-0 transition active:scale-95">
               Set #
@@ -218,7 +215,7 @@
 
           <!-- Single Interactive 5-Column Breakdown Strip -->
           <div class="rounded-xl bg-slate-950 text-white px-2.5 py-2 border border-slate-800 space-y-1.5">
-            <div class="flex items-center justify-between gap-1 text-[11px]">
+            <div class="flex items-center justify-between gap-1 text-[11px] min-w-0">
               <span id="qtyPacketHeader" class="mono font-extrabold text-amber-300 truncate">M#— • P#Direct 1</span>
               <span id="qtyPacketTotalBadge" class="mono font-extrabold px-2 py-0.5 rounded bg-emerald-400 text-slate-950 shrink-0">Total: 0</span>
             </div>
@@ -286,7 +283,7 @@
       </div>
 
       <!-- Voice Control & Command Simulator Card -->
-      <section class="bg-slate-900 rounded-xl sm:rounded-2xl shadow-sm border border-slate-800 p-2.5 sm:p-4">
+      <section class="bg-slate-900 rounded-xl sm:rounded-2xl shadow-sm border border-slate-800 p-2.5 sm:p-4 min-w-0">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-xs font-extrabold uppercase tracking-wider text-slate-200">2. Hands-Free Voice Input</span>
           <button type="button" id="cardUndoBtn" class="min-h-[36px] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/60 text-xs font-extrabold transition active:scale-95">
@@ -321,7 +318,7 @@
             Type or Test Command
           </label>
           <form id="simForm" class="flex gap-1.5">
-            <input id="simInput" type="text" placeholder='e.g. "main 59 59 5", "packet 12345", "4 vaar 20"' class="min-h-[38px] flex-1 text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-indigo-400 bg-slate-950 text-white placeholder-slate-500" />
+            <input id="simInput" type="text" placeholder='e.g. "main 59 59 5", "packet 12345", "4 vaar 20"' class="min-h-[38px] flex-1 min-w-0 text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-indigo-400 bg-slate-950 text-white placeholder-slate-500" />
             <button type="submit" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95">
               Run
             </button>
@@ -331,8 +328,8 @@
     </div>
 
     <!-- RIGHT COLUMN: Package Summary (Pivot), Party Detail (Bill) & Raw Sheet Log -->
-    <div id="sheetSectionCol" class="lg:col-span-7 flex flex-col">
-      <section class="bg-slate-900 rounded-2xl shadow-sm border border-slate-800 flex-1 flex flex-col overflow-hidden">
+    <div id="sheetSectionCol" class="lg:col-span-7 flex flex-col min-w-0">
+      <section class="bg-slate-900 rounded-2xl shadow-sm border border-slate-800 flex-1 flex flex-col overflow-hidden min-w-0">
         <div class="px-3.5 sm:px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/70">
           <!-- Tab Switcher (Package Summary | Owner-Only Party Detail Bill | Raw Sheet Log) -->
           <div class="flex flex-wrap items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
@@ -347,7 +344,7 @@
             </button>
           </div>
 
-          <!-- Sheet Export Actions -->
+          <!-- Sheet Export & Sync Actions -->
           <div class="flex flex-wrap items-center gap-1.5">
             <!-- Owner-Only Worker Filter -->
             <div id="ownerFilterBar" class="hidden items-center gap-1.5">
@@ -623,94 +620,192 @@
     </div>
   </div>
 
-  <!-- OWNER PORTAL MODAL (Common Owner Link + Google Sheets Setup + Worker Link Generator) -->
-  <div id="ownerPortalModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-slate-900 text-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-amber-500/40 my-auto flex flex-col max-h-[92vh]">
-      <div class="bg-slate-950 px-4 py-3.5 flex items-center justify-between gap-2 border-b border-slate-800 shrink-0">
+  <!-- FULL-SCREEN OWNER PORTAL DASHBOARD (Not a floating box) -->
+  <div id="ownerPortalModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950 text-white overflow-y-auto">
+    <!-- Sticky Full-Screen Dashboard Top Bar -->
+    <div class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur-sm border-b border-slate-800 px-3 sm:px-6 py-3 safe-top shadow-lg">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-lg shrink-0">👑</div>
+          <button type="button" id="closeOwnerPortalBtn" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-extrabold border border-slate-600 flex items-center gap-1.5 shrink-0 transition active:scale-95">
+            <span>←</span>
+            <span>Back to Counter</span>
+          </button>
           <div class="min-w-0">
-            <h2 class="text-sm sm:text-base font-extrabold text-white leading-tight truncate">Owner Portal &amp; Worker Links</h2>
-            <p class="text-[11px] text-slate-400 truncate">Connect your Google Sheet once, then create isolated worker links</p>
+            <div class="flex items-center gap-2">
+              <span class="text-lg">👑</span>
+              <h2 class="text-sm sm:text-lg font-extrabold text-white tracking-tight truncate">Owner Portal Dashboard</h2>
+              <span id="ownerSheetConnStatus" class="hidden md:inline-block px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-extrabold">
+                Not Linked
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">Live category piece counts, worker output, material split &amp; append-only Google Sheet sync</p>
           </div>
         </div>
-        <button type="button" id="closeOwnerPortalBtn" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-extrabold border border-slate-600 shrink-0">
-          ✕ Close
-        </button>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="dashSyncNowBtn" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
+            🔄 Sync Now
+          </button>
+          <button type="button" id="copyCommonOwnerLinkBtn" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition active:scale-95">
+            🔗 Copy Common Owner Link
+          </button>
+        </div>
       </div>
+    </div>
 
-      <div class="p-4 overflow-y-auto space-y-4">
-        <!-- Step 0: Common Owner Link -->
-        <div class="p-3.5 rounded-2xl bg-slate-950 border border-amber-500/40 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Your Master Access</span>
-              <h3 class="text-xs sm:text-sm font-extrabold text-white">Common Owner Link (View &amp; Manage All Workers)</h3>
-            </div>
-            <button type="button" id="copyCommonOwnerLinkBtn" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition active:scale-95">
-              🔗 Copy Common Owner Link
-            </button>
-          </div>
-          <p class="text-[11px] text-slate-400">Bookmark or save this link on your phone/PC to open Owner Mode anytime and view all workers' live counts &amp; Party Detail billing.</p>
+    <!-- Full-Screen Dashboard Content Grid -->
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6 flex-1">
+
+      <!-- 1. Top KPI Cards -->
+      <section aria-label="Key performance metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Pieces Logged</div>
+          <div id="kpiTotalPieces" class="mono text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-1">0</div>
+          <div id="kpiScopeSub" class="text-[11px] text-slate-400 mt-1">All workers</div>
         </div>
 
-        <!-- Step 1: Link Google Sheet (Apps Script Web App URL) -->
-        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Step 1 • Master Database</span>
-              <h3 class="text-xs sm:text-sm font-extrabold text-white">Connect Google Sheet Web App URL</h3>
-            </div>
-            <span id="ownerSheetConnStatus" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-extrabold">
-              Not Linked
-            </span>
-          </div>
-
-          <form id="ownerSheetConnectForm" class="space-y-2">
-            <input id="ownerSheetUrlInput" type="url" required placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="mono w-full min-h-[44px] text-xs px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400 bg-slate-900 text-white placeholder-slate-500" />
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="submit" id="saveAndSyncSheetBtn" class="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
-                ✓ Save &amp; Sync Sheet
-              </button>
-              <button type="button" id="pullAllWorkersBtn" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition active:scale-95">
-                🔄 Append &amp; Pull All
-              </button>
-              <button type="button" id="toggleAppsScriptCodeBtn" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/40 text-xs font-extrabold transition ml-auto">
-                📄 View Code.gs
-              </button>
-            </div>
-          </form>
-
-          <!-- Collapsible Apps Script Setup Guide -->
-          <div id="appsScriptSetupBox" class="hidden pt-2 border-t border-slate-800 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-slate-300">Google Sheet → Extensions → Apps Script → Paste &amp; Deploy as Web App (Anyone)</span>
-              <button type="button" id="copyAppsScriptCodeBtn" class="min-h-[34px] px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">
-                📋 Copy Code.gs
-              </button>
-            </div>
-            <pre id="appsScriptCodePreview" class="mono text-[10px] leading-relaxed p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-emerald-200 max-h-40 overflow-y-auto whitespace-pre-wrap"></pre>
-          </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Packets / Directs</div>
+          <div id="kpiTotalPackets" class="mono text-2xl sm:text-3xl font-extrabold text-sky-300 mt-1">0</div>
+          <div id="kpiDirectCountSub" class="text-[11px] text-slate-400 mt-1">0 Direct packets</div>
         </div>
 
-        <!-- Step 2: Add Workers & Generate Permanent Worker Links -->
-        <div class="p-3.5 rounded-2xl bg-slate-950 border border-sky-500/40 space-y-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Active Workers</div>
+          <div id="kpiActiveWorkers" class="mono text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Tracked in floor log</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Estimated Bill Value</div>
+          <div id="kpiBillValue" class="mono text-2xl sm:text-3xl font-extrabold text-indigo-300 mt-1">0</div>
+          <div id="kpiLessBillSub" class="text-[11px] text-slate-400 mt-1">Less bill: 0</div>
+        </div>
+      </section>
+
+      <!-- 2. Detailed Category Breakdown (Pieces & Packets per Category + Share Bars) -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">Step 2 • Worker Isolation</span>
-            <h3 class="text-xs sm:text-sm font-extrabold text-white">Add Worker &amp; Send Permanent Worker Link</h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">Each link embeds your Google Sheet + the worker's name as ID. Workers can ONLY see, edit, and export CSVs for their own entries.</p>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Category Output</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">Pieces &amp; Packets Done in Each Category</h3>
+            <p class="text-xs text-slate-400">Tap any category card to select it in the counter and jump back to Sheet view.</p>
+          </div>
+          <span id="dashCategoryGrandLabel" class="mono text-xs font-extrabold px-3 py-1 rounded-xl bg-slate-950 text-emerald-300 border border-slate-700">0 pcs total</span>
+        </div>
+
+        <div id="ownerCategoryCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </section>
+
+      <!-- 3. Material & Width Breakdown + Per-Worker Output Leaderboard -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Material & Width Split (4 cols) -->
+        <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">Fabric &amp; Panna Split</span>
+            <h3 class="text-base font-extrabold text-white">Material &amp; Width Breakdown</h3>
           </div>
 
-          <form id="addWorkerForm" class="flex gap-2">
-            <input id="newWorkerNameInput" type="text" required maxlength="40" placeholder="Worker Name (e.g. Ramesh, Suresh)" class="min-h-[44px] flex-1 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-sky-400 bg-slate-900 text-white placeholder-slate-500" />
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="text-emerald-300">Polyester</span>
+                <span id="splitPolyPieces" class="mono text-white">0 pcs</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="splitPolyBar" class="h-full bg-emerald-400 transition-all" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="text-slate-200">Digital</span>
+                <span id="splitDigitalPieces" class="mono text-white">0 pcs</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="splitDigitalBar" class="h-full bg-indigo-400 transition-all" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="text-sky-300">44-Inch</span>
+                <span id="split44Pieces" class="mono text-white">0 pcs</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="split44Bar" class="h-full bg-sky-400 transition-all" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="text-amber-300">58-Inch</span>
+                <span id="split58Pieces" class="mono text-white">0 pcs</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="split58Bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-Worker Output Leaderboard & Permanent Links (8 cols) -->
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Floor Workforce</span>
+              <h3 class="text-base font-extrabold text-white">Worker Output &amp; Permanent Links</h3>
+              <p class="text-xs text-slate-400">Each worker link isolates their view and tags their + Direct packets automatically.</p>
+            </div>
+          </div>
+
+          <form id="addWorkerForm" class="flex flex-col sm:flex-row gap-2">
+            <input id="newWorkerNameInput" type="text" required maxlength="40" placeholder="Worker Name (e.g. Ramesh, Suresh)" class="min-h-[44px] flex-1 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-sky-400 bg-slate-950 text-white placeholder-slate-500" />
             <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold shrink-0 shadow-sm transition active:scale-95">
-              + Add Worker
+              + Add Worker Link
             </button>
           </form>
 
-          <div id="workerLinksList" class="space-y-2"></div>
+          <div id="workerLinksList" class="space-y-2.5"></div>
         </div>
-      </div>
+      </section>
+
+      <!-- 4. Google Sheets Append-Only Sync & Code.gs -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Google Sheets Sync</span>
+            <h3 class="text-base font-extrabold text-white">Append-Only Sheet Web App &amp; Apps Script</h3>
+            <p class="text-xs text-slate-400">Existing sheet rows are never overwritten; new rows are appended safely using collision-free keys.</p>
+          </div>
+          <button type="button" id="toggleAppsScriptCodeBtn" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/40 text-xs font-extrabold transition">
+            📄 View / Copy Code.gs
+          </button>
+        </div>
+
+        <form id="ownerSheetConnectForm" class="flex flex-col sm:flex-row gap-2">
+          <input id="ownerSheetUrlInput" type="url" required placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="mono w-full min-h-[44px] flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-400 bg-slate-950 text-white placeholder-slate-500" />
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="submit" id="saveAndSyncSheetBtn" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
+              ✓ Save &amp; Sync
+            </button>
+            <button type="button" id="pullAllWorkersBtn" class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition active:scale-95">
+              ⬇ Pull All
+            </button>
+          </div>
+        </form>
+
+        <div id="appsScriptSetupBox" class="hidden pt-3 border-t border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-300">Google Sheet → Extensions → Apps Script → Deploy as Web App (Anyone)</span>
+            <button type="button" id="copyAppsScriptCodeBtn" class="min-h-[36px] px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">
+              📋 Copy Code.gs
+            </button>
+          </div>
+          <pre id="appsScriptCodePreview" class="mono text-[11px] leading-relaxed p-3 rounded-xl bg-slate-950 border border-slate-700 text-emerald-200 max-h-60 overflow-y-auto whitespace-pre-wrap"></pre>
+        </div>
+      </section>
+
     </div>
   </div>
 
@@ -925,8 +1020,8 @@
     const state = {
       mainPkg: '',
       subPkg: 'Direct 1',
-      polyester: false,
-      inch44: false,
+      polyester: false, // false = Digital, true = Polyester
+      inch44: false,    // false = 58-Inch, true = 44-Inch
       audioMode: 'speed',
       voiceLang: 'en-IN',
       activeTab: 'summary',
@@ -938,6 +1033,19 @@
       isSpeaking: false,
       logs: []
     };
+
+    function getSeedSampleLogs() {
+      const now = Date.now();
+      return [
+        { id: 'seed-1', worker: 'Ramesh', updatedAt: now - 3600000 * 3, batchId: 1, time: '09:15:00', mainPkg: '5959', subPkg: '101', polyester: false, inch44: false, category: '1 Vaar', pieces: 40 },
+        { id: 'seed-2', worker: 'Ramesh', updatedAt: now - 3600000 * 3, batchId: 1, time: '09:15:00', mainPkg: '5959', subPkg: '101', polyester: false, inch44: false, category: '2 Vaar', pieces: 35 },
+        { id: 'seed-3', worker: 'Ramesh', updatedAt: now - 3600000 * 2.5, batchId: 2, time: '09:42:00', mainPkg: '5959', subPkg: 'Direct 1 — Ramesh', polyester: false, inch44: false, category: '3 Vaar', pieces: 28 },
+        { id: 'seed-4', worker: 'Suresh', updatedAt: now - 3600000 * 2, batchId: 3, time: '10:05:00', mainPkg: '7012', subPkg: '201', polyester: true, inch44: true, category: '4 Vaar Allover', pieces: 50 },
+        { id: 'seed-5', worker: 'Suresh', updatedAt: now - 3600000 * 1.5, batchId: 4, time: '10:30:00', mainPkg: '7012', subPkg: 'Direct 1 — Suresh', polyester: true, inch44: true, category: '4 Vaar Border', pieces: 22 },
+        { id: 'seed-6', worker: 'Mahesh', updatedAt: now - 3600000 * 1, batchId: 5, time: '11:10:00', mainPkg: '8040', subPkg: '301', polyester: true, inch44: false, category: '2 Vaar', pieces: 30 },
+        { id: 'seed-7', worker: 'Mahesh', updatedAt: now - 1800000, batchId: 6, time: '11:35:00', mainPkg: '8040', subPkg: 'Direct 1 — Mahesh', polyester: false, inch44: true, category: '1 Vaar', pieces: 45 }
+      ];
+    }
 
     const partyBillState = {
       ratesByItem: {},
@@ -953,12 +1061,32 @@
       return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     }
 
+    /**
+     * Returns the currently active worker name when in Worker Mode,
+     * or empty string when operating as Owner.
+     */
+    function getActiveWorkerName() {
+      if (portalState.role === 'worker' && portalState.workerId) {
+        return String(portalState.workerId).trim();
+      }
+      return '';
+    }
+
+    /**
+     * Formats a "+ Direct" packet label with the active worker name when present.
+     * Example: formatDirectPacketLabel(1, "Ramesh") -> "Direct 1 — Ramesh"
+     * Example: formatDirectPacketLabel(1, "") -> "Direct 1"
+     */
+    function formatDirectPacketLabel(directIndex, workerName) {
+      const cleanWorker = String(workerName || '').trim();
+      const baseLabel = `Direct ${Number(directIndex) || 1}`;
+      return cleanWorker ? `${baseLabel} — ${cleanWorker}` : baseLabel;
+    }
+
     function normalizeLogEntry(r, fallbackBatch = 0) {
       if (!r || typeof r !== 'object') return null;
       const nowMs = Date.now();
-      const defaultWorker = (portalState.role === 'worker' && portalState.workerId)
-        ? portalState.workerId
-        : 'Owner';
+      const defaultWorker = getActiveWorkerName() || 'Owner';
       return {
         id: r.id !== undefined && r.id !== null && String(r.id).trim() !== '' ? String(r.id) : createEntryId(),
         worker: r.worker !== undefined && r.worker !== null && String(r.worker).trim() !== '' ? String(r.worker).trim() : defaultWorker,
@@ -1015,7 +1143,7 @@ function doPost(e) {
     var existingKeys = {};
     existing.forEach(function(r) {
       if (r.id) existingIds[String(r.id).trim()] = true;
-      existingKeys[buildRowCompositeKey_(r)] = true;
+      existingKeys[buildServerCompositeKey_(r)] = true;
     });
 
     // Append-only filter: NEVER overwrite, modify, or delete existing sheet rows
@@ -1026,7 +1154,7 @@ function doPost(e) {
         r.worker = workerId;
       }
       var rowId = String(r.id || '').trim();
-      var compKey = buildRowCompositeKey_(r);
+      var compKey = buildServerCompositeKey_(r);
       if ((rowId && existingIds[rowId]) || existingKeys[compKey]) {
         return;
       }
@@ -1075,15 +1203,27 @@ function doPost(e) {
   }
 }
 
-function buildRowCompositeKey_(r) {
+function normPart_(v) {
+  return String(v || '').trim().toLowerCase().replace(/\\s+/g, ' ');
+}
+
+function buildServerCompositeKey_(r) {
+  var workerRaw = String(r.worker || 'unassigned').trim();
+  var w = normPart_(workerRaw);
+  var pktRaw = String(r.subPkg || '').trim();
+  if (/^Direct\\s+\\d+$/i.test(pktRaw) && w !== 'unassigned') {
+    pktRaw = pktRaw + ' — ' + workerRaw;
+  }
+  var material = r.polyester ? 'polyester' : 'digital';
+  var width = r.inch44 ? '44-inch' : '58-inch';
   return [
-    String(r.worker || '').trim().toLowerCase(),
-    String(r.mainPkg || '').trim().toLowerCase(),
-    String(r.subPkg || '').trim().toLowerCase(),
-    r.polyester ? '1' : '0',
-    r.inch44 ? '1' : '0',
-    String(r.category || '').trim().toLowerCase()
-  ].join('||');
+    w,
+    normPart_(r.mainPkg),
+    normPart_(pktRaw),
+    material,
+    width,
+    normPart_(r.category)
+  ].join('|');
 }
 
 function ensureRawSheet_(ss) {
@@ -1280,6 +1420,7 @@ function jsonResponse_(obj) {
         portalState.role = 'owner';
         portalState.workerId = '';
         if (ownerParam === '1' || hashStr === 'owner') {
+          portalState.openDashboardOnLoad = true;
           try {
             window.history.replaceState(null, '', `${window.location.pathname}#owner`);
           } catch (e) {}
@@ -1296,6 +1437,110 @@ function jsonResponse_(obj) {
           workers: portalState.workers
         }));
       } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mainPkg: state.mainPkg,
+          subPkg: state.subPkg,
+          polyester: state.polyester,
+          inch44: state.inch44,
+          audioMode: state.audioMode,
+          voiceLang: state.voiceLang,
+          activeTab: state.activeTab,
+          batchCounter: state.batchCounter,
+          tapCategory: state.tapCategory,
+          tapQty: state.tapQty,
+          logs: state.logs
+        }));
+      } catch (e) {}
+      if (portalState.sheetUrl) {
+        scheduleSheetSync();
+      }
+    }
+
+    function saveLearnedAliases() {
+      try {
+        localStorage.setItem(LEARNED_ALIASES_KEY, JSON.stringify(learnedAliases));
+      } catch (e) {}
+    }
+
+    function savePartyBillPrefs() {
+      try {
+        localStorage.setItem(PARTY_BILL_PREFS_KEY, JSON.stringify(partyBillState));
+      } catch (e) {}
+    }
+
+    function playTone(kind = 'success') {
+      if (state.audioMode === 'silent') return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = kind === 'error' ? 'sawtooth' : (kind === 'undo' ? 'triangle' : 'sine');
+        osc.frequency.value = kind === 'error' ? 280 : (kind === 'undo' ? 360 : 760);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.11);
+      } catch (e) {}
+    }
+
+    function triggerScreenFlash(color = 'green') {
+      const flashEl = document.getElementById('screenFlash');
+      if (!flashEl) return;
+      flashEl.className = 'fixed inset-0 pointer-events-none z-50';
+      void flashEl.offsetWidth;
+      flashEl.classList.add(color === 'red' ? 'animate-flash-red' : 'animate-flash-green');
+    }
+
+    function speakSpeed(text) {
+      if (state.audioMode !== 'speed' || !text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = state.voiceLang || 'en-IN';
+        utter.rate = 1.35;
+        state.isSpeaking = true;
+        utter.onend = () => { state.isSpeaking = false; };
+        utter.onerror = () => { state.isSpeaking = false; };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        state.isSpeaking = false;
+      }
+    }
+
+    async function handleOwnerSheetConnectSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('ownerSheetUrlInput');
+      const urlVal = (input ? input.value : '').trim();
+      if (!urlVal) return;
+      portalState.sheetUrl = urlVal;
+      savePortalConfig();
+      updatePortalRoleUI();
+      renderWorkerLinksList();
+      await syncWithGoogleSheet(false);
+    }
+
+    function handleAddWorkerSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('newWorkerNameInput');
+      const name = (input ? input.value : '').trim();
+      if (!name) return;
+      const exists = portalState.workers.some(w => w.name.toLowerCase() === name.toLowerCase());
+      if (!exists) {
+        portalState.workers.push({ id: name, name, createdAt: Date.now() });
+        savePortalConfig();
+        refreshOwnerWorkerFilterDropdown();
+      }
+      if (input) input.value = '';
+      renderOwnerDashboard();
+      showToast(`Worker "${name}" added — share their permanent link`, 'success');
     }
 
     function getBaseAppUrl() {
@@ -1456,15 +1701,38 @@ function jsonResponse_(obj) {
       updateSyncIndicatorUI(portalState.sheetUrl ? portalState.syncStatus : 'idle');
     }
 
+    function normKeyPart(val) {
+      return String(val ?? '')
+        .normalize('NFC')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ');
+    }
+
+    /**
+     * Collision-free composite key across worker, mainNo, packetNo (including
+     * worker context even on legacy/un-suffixed Direct N labels), material,
+     * width, and category.
+     */
     function buildEntryCompositeKey(r) {
+      const workerRaw = String(r.worker || 'unassigned').trim();
+      const worker = normKeyPart(workerRaw);
+      const mainNo = normKeyPart(r.mainPkg);
+      const rawPacket = String(r.subPkg ?? '').trim();
+      const packetWithWorker = (/^Direct\s+\d+$/i.test(rawPacket) && worker !== 'unassigned')
+        ? `${rawPacket} — ${workerRaw}`
+        : rawPacket;
+      const material = r.polyester ? 'polyester' : 'digital';
+      const width = r.inch44 ? '44-inch' : '58-inch';
+
       return [
-        String(r.worker || '').trim().toLowerCase(),
-        String(r.mainPkg || '').trim().toLowerCase(),
-        String(r.subPkg || '').trim().toLowerCase(),
-        r.polyester ? '1' : '0',
-        r.inch44 ? '1' : '0',
-        String(r.category || '').trim().toLowerCase()
-      ].join('||');
+        worker,
+        mainNo,
+        normKeyPart(packetWithWorker),
+        material,
+        width,
+        normKeyPart(r.category)
+      ].join('|');
     }
 
     let sheetSyncTimer = null;
@@ -1485,7 +1753,7 @@ function jsonResponse_(obj) {
       updateSyncIndicatorUI('syncing', 'Checking existing Google Sheet rows...');
 
       try {
-        // 1. Pull existing rows from Google Sheet first to detect existing Entry IDs & composite keys
+        // 1. Pull existing Raw_Log rows first so existing rows remain untouched
         const pullUrl = new URL(portalState.sheetUrl);
         pullUrl.searchParams.set('action', 'pull');
         if (portalState.role === 'worker' && portalState.workerId) {
@@ -1510,7 +1778,7 @@ function jsonResponse_(obj) {
           existingSheetKeys.add(buildEntryCompositeKey(r));
         });
 
-        // 2. Identify ONLY local entries that do NOT yet exist in Google Sheets (append-only)
+        // 2. Append ONLY new rows not already present in the sheet
         const candidateLocalRows = (portalState.role === 'worker' && portalState.workerId)
           ? state.logs.filter(r => String(r.worker || '').trim().toLowerCase() === portalState.workerId.toLowerCase())
           : state.logs;
@@ -1527,7 +1795,6 @@ function jsonResponse_(obj) {
           }
         });
 
-        // 3. Append new entries to Google Sheet if any exist, leaving existing rows unaltered
         let appendedCount = 0;
         if (newRowsToAppend.length > 0) {
           updateSyncIndicatorUI('syncing', `Appending ${newRowsToAppend.length} new row(s)...`);
@@ -1549,7 +1816,7 @@ function jsonResponse_(obj) {
           appendedCount = Number(postData.appendedCount) || newRowsToAppend.length;
         }
 
-        // 4. Merge existing sheet rows + newly appended rows into local view without altering existing sheet data
+        // 3. Merge existing sheet rows + newly appended rows without altering existing rows
         const mergedMap = new Map();
         scopedSheetRows.forEach(r => {
           mergedMap.set(buildEntryCompositeKey(r), r);
@@ -1608,57 +1875,79 @@ function jsonResponse_(obj) {
     function renderWorkerLinksList() {
       const container = document.getElementById('workerLinksList');
       if (!container) return;
-      if (!portalState.workers.length) {
-        container.innerHTML = `<div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-400 text-center">No workers added yet. Add a worker name above to create their permanent isolated link.</div>`;
+
+      const workerStatsMap = new Map();
+      portalState.workers.forEach(w => {
+        if (w && w.name) {
+          workerStatsMap.set(w.name.trim(), { name: w.name.trim(), pieces: 0, packets: new Set(), lastTime: '' });
+        }
+      });
+      state.logs.forEach(r => {
+        const wName = String(r.worker || 'Owner').trim();
+        if (!workerStatsMap.has(wName)) {
+          workerStatsMap.set(wName, { name: wName, pieces: 0, packets: new Set(), lastTime: '' });
+        }
+        const st = workerStatsMap.get(wName);
+        st.pieces += Number(r.pieces) || 0;
+        st.packets.add(`${r.mainPkg || '—'}||${r.subPkg || 'Direct 1'}`);
+        if (r.time) st.lastTime = r.time;
+      });
+
+      const entries = Array.from(workerStatsMap.values()).sort((a, b) => b.pieces - a.pieces);
+      if (!entries.length) {
+        container.innerHTML = `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 text-center">No workers added yet. Add a worker name above to create their permanent isolated link.</div>`;
         return;
       }
 
-      container.innerHTML = portalState.workers.map((w, idx) => {
-        const link = buildPermanentWorkerLink(w.name);
-        const workerEntryCount = state.logs.filter(r => String(r.worker || '').trim().toLowerCase() === w.name.toLowerCase()).length;
+      container.innerHTML = entries.map(st => {
+        const idx = portalState.workers.findIndex(w => w.name.toLowerCase() === st.name.toLowerCase());
+        const link = buildPermanentWorkerLink(st.name);
+        const removeBtnHtml = idx >= 0
+          ? `<button type="button" data-worker-del="${idx}" title="Remove worker from list" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-rose-300 border border-slate-700 text-[11px] font-extrabold transition">✕</button>`
+          : '';
         return `
-          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs sm:text-sm font-extrabold text-white">👷 ${escapeHtml(w.name)}</span>
-                <span class="mono px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[10px] font-bold">${workerEntryCount} logs</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-white">👷 ${escapeHtml(st.name)}</span>
+                <span class="mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50 text-[11px] font-extrabold">${st.pieces} pcs</span>
+                <span class="mono px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700/50 text-[11px] font-bold">${st.packets.size} pkt</span>
+                ${st.lastTime ? `<span class="mono text-[10px] text-slate-500">${escapeHtml(st.lastTime)}</span>` : ''}
               </div>
-              <div class="mono text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(link)}</div>
+              <div class="mono text-[10px] text-slate-400 truncate mt-1">${escapeHtml(link)}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-worker-copy="${idx}" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-extrabold transition active:scale-95">
+              <button type="button" data-worker-copy-name="${escapeHtml(st.name)}" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-extrabold transition active:scale-95">
                 📋 Copy Link
               </button>
-              <button type="button" data-worker-wa="${idx}" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold transition active:scale-95">
+              <button type="button" data-worker-wa-name="${escapeHtml(st.name)}" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold transition active:scale-95">
                 💬 WhatsApp
               </button>
-              <button type="button" data-worker-del="${idx}" title="Remove worker from list" class="min-h-[36px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-rose-300 border border-slate-700 text-[11px] font-extrabold transition">
-                ✕
-              </button>
+              ${removeBtnHtml}
             </div>
           </div>
         `;
       }).join('');
 
-      container.querySelectorAll('[data-worker-copy]').forEach(btn => {
+      container.querySelectorAll('[data-worker-copy-name]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const w = portalState.workers[Number(btn.dataset.workerCopy)];
-          if (!w) return;
+          const wName = btn.dataset.workerCopyName;
+          if (!wName) return;
           if (!portalState.sheetUrl) {
-            showToast('Warning: Connect your Google Sheet URL in Step 1 first!', 'error');
+            showToast('Tip: Link your Google Sheet Web App URL above for multi-device sync', 'info');
           }
-          const link = buildPermanentWorkerLink(w.name);
+          const link = buildPermanentWorkerLink(wName);
           const ok = copyTextToClipboard(link);
-          showToast(ok ? `Copied permanent link for ${w.name}` : 'Unable to copy automatically', ok ? 'success' : 'error');
+          showToast(ok ? `Copied permanent link for ${wName}` : 'Unable to copy automatically', ok ? 'success' : 'error');
         });
       });
 
-      container.querySelectorAll('[data-worker-wa]').forEach(btn => {
+      container.querySelectorAll('[data-worker-wa-name]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const w = portalState.workers[Number(btn.dataset.workerWa)];
-          if (!w) return;
-          const link = buildPermanentWorkerLink(w.name);
-          const msg = `VaarLog Worker Link for ${w.name}:\n${link}`;
+          const wName = btn.dataset.workerWaName;
+          if (!wName) return;
+          const link = buildPermanentWorkerLink(wName);
+          const msg = `VaarLog Worker Link for ${wName}:\n${link}`;
           window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
         });
       });
@@ -1668,42 +1957,154 @@ function jsonResponse_(obj) {
           const idx = Number(btn.dataset.workerDel);
           portalState.workers.splice(idx, 1);
           savePortalConfig();
-          renderWorkerLinksList();
+          renderOwnerDashboard();
           refreshOwnerWorkerFilterDropdown();
         });
       });
     }
 
-    async function handleOwnerSheetConnectSubmit(event) {
-      event.preventDefault();
-      const input = document.getElementById('ownerSheetUrlInput');
-      const urlVal = (input ? input.value : '').trim();
-      if (!urlVal) return;
-      portalState.sheetUrl = urlVal;
-      savePortalConfig();
-      updatePortalRoleUI();
-      renderWorkerLinksList();
-      await syncWithGoogleSheet(false);
-    }
+    function renderOwnerDashboard() {
+      if (portalState.role === 'worker') return;
 
-    function handleAddWorkerSubmit(event) {
-      event.preventDefault();
-      const input = document.getElementById('newWorkerNameInput');
-      const rawName = (input ? input.value : '').trim();
-      if (!rawName) return;
-      const exists = portalState.workers.some(w => w.name.toLowerCase() === rawName.toLowerCase());
-      if (exists) {
-        showToast(`Worker "${rawName}" already exists`, 'info');
-        return;
+      const urlInput = document.getElementById('ownerSheetUrlInput');
+      const codePreview = document.getElementById('appsScriptCodePreview');
+      if (urlInput && document.activeElement !== urlInput) urlInput.value = portalState.sheetUrl || '';
+      if (codePreview) codePreview.textContent = APPS_SCRIPT_CODE;
+      updateSyncIndicatorUI(portalState.sheetUrl ? portalState.syncStatus : 'idle');
+
+      const scoped = getScopedLogs();
+      const grouped = buildGroupedSummary();
+      const billModel = buildPartyBillModel();
+
+      let totalPieces = 0;
+      let polyPieces = 0;
+      let digitalPieces = 0;
+      let inch44Pieces = 0;
+      let inch58Pieces = 0;
+
+      const catStats = {
+        '1 Vaar': { pieces: 0, packets: new Set() },
+        '2 Vaar': { pieces: 0, packets: new Set() },
+        '3 Vaar': { pieces: 0, packets: new Set() },
+        '4 Vaar Allover': { pieces: 0, packets: new Set() },
+        '4 Vaar Border': { pieces: 0, packets: new Set() }
+      };
+
+      const workerSet = new Set();
+      scoped.forEach(r => {
+        const p = Number(r.pieces) || 0;
+        totalPieces += p;
+        if (r.polyester) polyPieces += p;
+        else digitalPieces += p;
+        if (r.inch44) inch44Pieces += p;
+        else inch58Pieces += p;
+        if (r.worker) workerSet.add(String(r.worker).trim());
+        if (catStats[r.category]) {
+          catStats[r.category].pieces += p;
+          catStats[r.category].packets.add(`${r.worker || 'Owner'}||${r.mainPkg || '—'}||${r.subPkg || 'Direct 1'}`);
+        }
+      });
+
+      let directPacketsCount = 0;
+      grouped.forEach(g => {
+        if (/^Direct\b/i.test(String(g.subPkg || '').trim())) {
+          directPacketsCount += 1;
+        }
+      });
+
+      const kpiPieces = document.getElementById('kpiTotalPieces');
+      const kpiScopeSub = document.getElementById('kpiScopeSub');
+      const kpiPackets = document.getElementById('kpiTotalPackets');
+      const kpiDirectSub = document.getElementById('kpiDirectCountSub');
+      const kpiWorkers = document.getElementById('kpiActiveWorkers');
+      const kpiBill = document.getElementById('kpiBillValue');
+      const kpiLessSub = document.getElementById('kpiLessBillSub');
+      const catGrandLbl = document.getElementById('dashCategoryGrandLabel');
+
+      if (kpiPieces) kpiPieces.textContent = formatBillNumber(totalPieces);
+      if (kpiScopeSub) {
+        kpiScopeSub.textContent = portalState.ownerFilterWorker && portalState.ownerFilterWorker !== 'ALL'
+          ? `Filtered: ${portalState.ownerFilterWorker}`
+          : 'All workers combined';
       }
-      portalState.workers.push({ id: rawName, name: rawName, createdAt: Date.now() });
-      savePortalConfig();
-      if (input) input.value = '';
+      if (kpiPackets) kpiPackets.textContent = String(grouped.length);
+      if (kpiDirectSub) kpiDirectSub.textContent = `${directPacketsCount} Direct packet${directPacketsCount === 1 ? '' : 's'}`;
+      if (kpiWorkers) kpiWorkers.textContent = String(workerSet.size);
+      if (kpiBill) kpiBill.textContent = formatBillNumber(billModel.shortGoods);
+      if (kpiLessSub) kpiLessSub.textContent = `Gross: ${formatBillNumber(billModel.grandTotal)} • Less: ${formatBillNumber(billModel.lessAmt)}`;
+      if (catGrandLbl) catGrandLbl.textContent = `${totalPieces} pcs across ${grouped.length} pkts`;
+
+      const catCardMeta = [
+        { cat: '1 Vaar', short: '1V', accent: 'text-sky-300', bar: 'bg-sky-400', border: 'border-sky-500/40' },
+        { cat: '2 Vaar', short: '2V', accent: 'text-amber-300', bar: 'bg-amber-400', border: 'border-amber-500/40' },
+        { cat: '3 Vaar', short: '3V', accent: 'text-violet-300', bar: 'bg-violet-400', border: 'border-violet-500/40' },
+        { cat: '4 Vaar Allover', short: '4V ALL', accent: 'text-emerald-300', bar: 'bg-emerald-400', border: 'border-emerald-500/40' },
+        { cat: '4 Vaar Border', short: '4V BRD', accent: 'text-indigo-300', bar: 'bg-indigo-400', border: 'border-indigo-500/40' }
+      ];
+
+      const catGrid = document.getElementById('ownerCategoryCardsGrid');
+      if (catGrid) {
+        catGrid.innerHTML = catCardMeta.map(m => {
+          const st = catStats[m.cat];
+          const pct = totalPieces > 0 ? Math.min(100, Math.round((st.pieces / totalPieces) * 100)) : 0;
+          return `
+            <button type="button" data-dash-cat="${escapeHtml(m.cat)}" class="text-left p-3.5 rounded-xl bg-slate-950 hover:bg-slate-800/80 border ${m.border} transition space-y-2 cursor-pointer active:scale-[0.99]">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold ${m.accent}">${escapeHtml(m.cat)}</span>
+                <span class="mono text-[10px] font-bold text-slate-400">${pct}%</span>
+              </div>
+              <div class="mono text-2xl font-extrabold text-white">${st.pieces} <span class="text-xs font-bold text-slate-400">pcs</span></div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full ${m.bar} transition-all" style="width:${pct}%"></div>
+              </div>
+              <div class="text-[11px] text-slate-400 font-semibold">${st.packets.size} packet${st.packets.size === 1 ? '' : 's'}</div>
+            </button>
+          `;
+        }).join('');
+
+        catGrid.querySelectorAll('[data-dash-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tapCategory = btn.dataset.dashCat;
+            saveState();
+            updateUI();
+            closeOwnerPortalModal();
+            showToast(`Selected ${state.tapCategory} in counter`, 'success');
+          });
+        });
+      }
+
+      const setSplit = (pcsId, barId, val) => {
+        const pEl = document.getElementById(pcsId);
+        const bEl = document.getElementById(barId);
+        const pct = totalPieces > 0 ? Math.min(100, Math.round((val / totalPieces) * 100)) : 0;
+        if (pEl) pEl.textContent = `${val} pcs (${pct}%)`;
+        if (bEl) bEl.style.width = `${pct}%`;
+      };
+      setSplit('splitPolyPieces', 'splitPolyBar', polyPieces);
+      setSplit('splitDigitalPieces', 'splitDigitalBar', digitalPieces);
+      setSplit('split44Pieces', 'split44Bar', inch44Pieces);
+      setSplit('split58Pieces', 'split58Bar', inch58Pieces);
+
       renderWorkerLinksList();
-      refreshOwnerWorkerFilterDropdown();
-      showToast(`Added worker "${rawName}" — copy or share their link`, 'success');
     }
 
+    function openOwnerPortalModal() {
+      if (portalState.role === 'worker') return;
+      renderOwnerDashboard();
+      const modal = document.getElementById('ownerPortalModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeOwnerPortalModal() {
+      const modal = document.getElementById('ownerPortalModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1711,7 +2112,7 @@ function jsonResponse_(obj) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             state.mainPkg = typeof parsed.mainPkg === 'string' ? parsed.mainPkg : '';
-            state.subPkg = typeof parsed.subPkg === 'string' && parsed.subPkg ? parsed.subPkg : 'Direct 1';
+            state.subPkg = typeof parsed.subPkg === 'string' && parsed.subPkg ? parsed.subPkg : formatDirectPacketLabel(1, getActiveWorkerName());
             state.polyester = Boolean(parsed.polyester);
             state.inch44 = Boolean(parsed.inch44);
             state.audioMode = ['speed', 'beep', 'silent'].includes(parsed.audioMode) ? parsed.audioMode : 'speed';
@@ -1726,6 +2127,10 @@ function jsonResponse_(obj) {
                 .filter(Boolean);
             }
           }
+        }
+        if (!state.logs || state.logs.length === 0) {
+          state.logs = getSeedSampleLogs();
+          state.batchCounter = 6;
         }
         const savedAliases = localStorage.getItem(LEARNED_ALIASES_KEY);
         if (savedAliases) {
@@ -1747,113 +2152,6 @@ function jsonResponse_(obj) {
           }
         }
       } catch (e) {}
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          mainPkg: state.mainPkg,
-          subPkg: state.subPkg,
-          polyester: state.polyester,
-          inch44: state.inch44,
-          audioMode: state.audioMode,
-          voiceLang: state.voiceLang,
-          activeTab: state.activeTab,
-          batchCounter: state.batchCounter,
-          tapCategory: state.tapCategory,
-          tapQty: state.tapQty,
-          logs: state.logs
-        }));
-      } catch (e) {}
-      scheduleSheetSync();
-    }
-
-    function savePartyBillPrefs() {
-      try {
-        localStorage.setItem(PARTY_BILL_PREFS_KEY, JSON.stringify({
-          ratesByItem: partyBillState.ratesByItem,
-          lessBillAmt: partyBillState.lessBillAmt
-        }));
-      } catch (e) {}
-    }
-
-    function saveLearnedAliases() {
-      try {
-        localStorage.setItem(LEARNED_ALIASES_KEY, JSON.stringify(learnedAliases));
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // 2. AUDITORY & VISUAL WAREHOUSE FEEDBACK
-    // =========================================================================
-    let audioCtx = null;
-
-    function playTone(type = 'success') {
-      if (state.audioMode === 'silent') return;
-      try {
-        if (!audioCtx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AudioContext();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        const now = audioCtx.currentTime;
-        if (type === 'success') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(660, now);
-          osc.frequency.exponentialRampToValueAtTime(990, now + 0.11);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-          osc.start(now);
-          osc.stop(now + 0.14);
-        } else if (type === 'undo') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(300, now + 0.18);
-          gain.gain.setValueAtTime(0.2, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-          osc.start(now);
-          osc.stop(now + 0.19);
-        } else {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(190, now);
-          osc.frequency.linearRampToValueAtTime(140, now + 0.24);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-          osc.start(now);
-          osc.stop(now + 0.25);
-        }
-      } catch (e) {}
-    }
-
-    function speakSpeed(text) {
-      if (state.audioMode !== 'speed' || !('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 1.25;
-        utterance.pitch = 1.05;
-        utterance.lang = state.voiceLang || 'en-IN';
-        utterance.onstart = () => { state.isSpeaking = true; };
-        utterance.onend = () => { state.isSpeaking = false; };
-        utterance.onerror = () => { state.isSpeaking = false; };
-        window.speechSynthesis.speak(utterance);
-      } catch (e) {
-        state.isSpeaking = false;
-      }
-    }
-
-    function triggerScreenFlash(kind = 'green') {
-      const flashEl = document.getElementById('screenFlash');
-      flashEl.classList.remove('animate-flash-green', 'animate-flash-red');
-      void flashEl.offsetWidth;
-      flashEl.classList.add(kind === 'green' ? 'animate-flash-green' : 'animate-flash-red');
     }
 
     function showToast(message, variant = 'info') {
@@ -1915,16 +2213,15 @@ function jsonResponse_(obj) {
       'iktalis': 41, 'bayalis': 42, 'taintalis': 43, 'chauwalis': 44, 'chavalis': 44, 'paintalis': 45,
       'chhiyalis': 46, 'saintalis': 47, 'adtalis': 48, 'unchas': 49, 'pachas': 50, 'pachaas': 50,
       'saath': 60, 'sattar': 70, 'assi': 80, 'nabbe': 90, 'sau': 100, 'so': 100,
-      'ek': 1, 'be': 2, 'bay': 2, 'tran': 3, 'char': 4, 'panch': 5,
-      'chha': 6, 'saat': 7, 'aath': 8, 'nav': 9, 'das': 10,
+      'be': 2, 'bay': 2, 'tran': 3, 'chha': 6, 'nav': 9,
       'agiyar': 11, 'bar': 12, 'baar': 12, 'ter': 13, 'chaud': 14, 'pandar': 15,
-      'sol': 16, 'sattar': 17, 'adhaar': 18, 'ognis': 19, 'vis': 20, 'vees': 20,
-      'ekvis': 21, 'bavis': 22, 'trevis': 23, 'chovis': 24, 'pachis': 25,
+      'sol': 16, 'adhaar': 18, 'ognis': 19, 'vis': 20, 'vees': 20,
+      'ekvis': 21, 'bavis': 22, 'trevis': 23, 'chovis': 24,
       'chhavvis': 26, 'sattavis': 27, 'atthavis': 28, 'ogantris': 29, 'tris': 30,
       'ekatris': 31, 'batris': 32, 'tetri': 33, 'tetriis': 33, 'chotris': 34, 'pantris': 35,
-      'chhatris': 36, 'sadatris': 37, 'adatris': 38, 'oganchalis': 39, 'chalis': 40,
+      'chhatris': 36, 'sadatris': 37, 'adatris': 38, 'oganchalis': 39,
       'ektalis': 41, 'betalis': 42, 'tetalis': 43, 'chummalis': 44, 'pistalis': 45,
-      'chhetalis': 46, 'sudtalis': 47, 'adtalis': 48, 'oganpachas': 49, 'pachas': 50,
+      'chhetalis': 46, 'sudtalis': 47, 'oganpachas': 49,
       'sath': 60, 'sitter': 70, 'ensi': 80, 'nevu': 90,
       'શૂન્ય': 0, 'એક': 1, 'બે': 2, 'ત્રણ': 3, 'ચાર': 4, 'પાંચ': 5, 'છ': 6, 'સાત': 7, 'આઠ': 8, 'નવ': 9, 'દસ': 10,
       'અગિયાર': 11, 'બાર': 12, 'તેર': 13, 'ચૌદ': 14, 'પંદર': 15, 'સોળ': 16, 'સત્તર': 17, 'અઢાર': 18, 'ઓગણીસ': 19, 'વીસ': 20,
@@ -2112,7 +2409,7 @@ function jsonResponse_(obj) {
         const batchId = state.batchCounter;
         const nowStr = new Date().toTimeString().slice(0, 8);
         const nowMs = Date.now();
-        const activeWorker = (portalState.role === 'worker' && portalState.workerId) ? portalState.workerId : 'Owner';
+        const activeWorker = getActiveWorkerName() || 'Owner';
 
         parsed.entries.forEach(item => {
           state.logs.push({
@@ -2157,16 +2454,31 @@ function jsonResponse_(obj) {
     // =========================================================================
     // 5. CORE STATE MUTATIONS (PACKAGES, DIRECT COUNTER, TAP ENTRY, UNDO)
     // =========================================================================
+    /**
+     * Computes the next Direct N index for the active worker (or global when no
+     * active worker is set), keeping each worker's Direct sequence distinct.
+     */
     function getNextDirectNumber() {
+      const activeWorker = getActiveWorkerName().toLowerCase();
       let maxNum = 0;
-      const allSubs = [state.subPkg, ...getScopedLogs().map(l => l.subPkg)];
-      allSubs.forEach(s => {
-        const m = String(s || '').match(/^Direct\s+(\d+)$/i);
+
+      const candidatePackets = [state.subPkg];
+      state.logs.forEach(entry => {
+        if (!entry) return;
+        const entryWorker = String(entry.worker || '').trim().toLowerCase();
+        if (!activeWorker || entryWorker === activeWorker) {
+          candidatePackets.push(entry.subPkg);
+        }
+      });
+
+      candidatePackets.forEach(s => {
+        const m = String(s || '').match(/^Direct\s+(\d+)/i);
         if (m) {
           const n = parseInt(m[1], 10);
           if (n > maxNum) maxNum = n;
         }
       });
+
       return maxNum + 1;
     }
 
@@ -2201,20 +2513,25 @@ function jsonResponse_(obj) {
       return true;
     }
 
+    /**
+     * Assigns the next Direct N label for the active worker and formats it as
+     * "Direct N — <Worker Name>" when a worker name is active (or "Direct N" otherwise).
+     */
     function startNextDirectPacket(silent = false) {
       const nextNum = getNextDirectNumber();
-      state.subPkg = `Direct ${nextNum}`;
+      const activeWorker = getActiveWorkerName();
+      state.subPkg = formatDirectPacketLabel(nextNum, activeWorker);
       state.tapCategory = '1 Vaar';
       if (!silent) {
         saveState();
         updateUI();
-        notifyFeedback(state.subPkg, `Switched to unnumbered packet: ${state.subPkg}`, false);
+        notifyFeedback(state.subPkg, `Switched to ${state.subPkg}`, false);
       }
     }
 
     function getActivePacketRow() {
       const curMain = state.mainPkg || '';
-      const curSub = state.subPkg || 'Direct 1';
+      const curSub = state.subPkg || formatDirectPacketLabel(1, getActiveWorkerName());
       const curPoly = Boolean(state.polyester);
       const curInch = Boolean(state.inch44);
       const scopedLogs = getScopedLogs();
@@ -2235,7 +2552,7 @@ function jsonResponse_(obj) {
       for (const entry of scopedLogs) {
         if (
           (entry.mainPkg || '') === curMain &&
-          (entry.subPkg || 'Direct 1') === curSub &&
+          (entry.subPkg || '') === curSub &&
           Boolean(entry.polyester) === curPoly &&
           Boolean(entry.inch44) === curInch
         ) {
@@ -2253,16 +2570,16 @@ function jsonResponse_(obj) {
 
     function clearActivePacketCategory(category, advanceAfter = false) {
       const targetMain = state.mainPkg || '';
-      const targetSub = state.subPkg || 'Direct 1';
+      const targetSub = state.subPkg || formatDirectPacketLabel(1, getActiveWorkerName());
       const targetPoly = Boolean(state.polyester);
       const targetInch = Boolean(state.inch44);
-      const activeWorker = (portalState.role === 'worker' && portalState.workerId) ? portalState.workerId : '';
+      const activeWorker = getActiveWorkerName();
 
       const beforeLen = state.logs.length;
       state.logs = state.logs.filter(r => !(
         (!activeWorker || String(r.worker || '').trim().toLowerCase() === activeWorker.toLowerCase()) &&
         (r.mainPkg || '') === targetMain &&
-        (r.subPkg || 'Direct 1') === targetSub &&
+        (r.subPkg || '') === targetSub &&
         Boolean(r.polyester) === targetPoly &&
         Boolean(r.inch44) === targetInch &&
         r.category === category
@@ -2301,7 +2618,7 @@ function jsonResponse_(obj) {
       }
 
       state.batchCounter += 1;
-      const activeWorker = (portalState.role === 'worker' && portalState.workerId) ? portalState.workerId : 'Owner';
+      const activeWorker = getActiveWorkerName() || 'Owner';
       state.logs.push({
         id: createEntryId(),
         worker: activeWorker,
@@ -2342,7 +2659,7 @@ function jsonResponse_(obj) {
 
       const lastEntry = scopedLogs[scopedLogs.length - 1];
       const targetBatchId = lastEntry.batchId;
-      const activeWorker = (portalState.role === 'worker' && portalState.workerId) ? portalState.workerId.toLowerCase() : '';
+      const activeWorker = getActiveWorkerName().toLowerCase();
       const removed = [];
 
       state.logs = state.logs.filter(item => {
@@ -2367,7 +2684,7 @@ function jsonResponse_(obj) {
     }
 
     function deleteLogById(id) {
-      const activeWorker = (portalState.role === 'worker' && portalState.workerId) ? portalState.workerId.toLowerCase() : '';
+      const activeWorker = getActiveWorkerName().toLowerCase();
       state.logs = state.logs.filter(item => {
         if (item.id !== id) return true;
         if (activeWorker && String(item.worker || '').trim().toLowerCase() !== activeWorker) {
@@ -2385,18 +2702,18 @@ function jsonResponse_(obj) {
       const group = cachedGroupedRows[groupIndex];
       if (!group) return;
       const targetMain = group.mainPkg || '';
-      const targetSub = group.subPkg || 'Direct 1';
+      const targetSub = group.subPkg || '';
       const targetPoly = Boolean(group.polyester);
       const targetInch = Boolean(group.inch44);
       const targetWorker = group.worker ? String(group.worker).trim().toLowerCase() : '';
-      const activeWorker = (portalState.role === 'worker' && portalState.workerId) ? portalState.workerId.toLowerCase() : '';
+      const activeWorker = getActiveWorkerName().toLowerCase();
 
       state.logs = state.logs.filter(r => {
         if (activeWorker && String(r.worker || '').trim().toLowerCase() !== activeWorker) return true;
         if (targetWorker && String(r.worker || '').trim().toLowerCase() !== targetWorker) return true;
         return !(
           (r.mainPkg || '') === targetMain &&
-          (r.subPkg || 'Direct 1') === targetSub &&
+          (r.subPkg || '') === targetSub &&
           Boolean(r.polyester) === targetPoly &&
           Boolean(r.inch44) === targetInch
         );
@@ -2412,18 +2729,18 @@ function jsonResponse_(obj) {
       if (!group) return;
       const qty = Math.max(0, Math.floor(Number(newQty) || 0));
       const targetMain = group.mainPkg || '';
-      const targetSub = group.subPkg || 'Direct 1';
+      const targetSub = group.subPkg || '';
       const targetPoly = Boolean(group.polyester);
       const targetInch = Boolean(group.inch44);
-      const targetWorker = group.worker || ((portalState.role === 'worker' && portalState.workerId) ? portalState.workerId : 'Owner');
-      const activeWorker = (portalState.role === 'worker' && portalState.workerId) ? portalState.workerId.toLowerCase() : '';
+      const targetWorker = group.worker || (getActiveWorkerName() || 'Owner');
+      const activeWorker = getActiveWorkerName().toLowerCase();
 
       state.logs = state.logs.filter(r => {
         if (activeWorker && String(r.worker || '').trim().toLowerCase() !== activeWorker) return true;
         if (targetWorker && String(r.worker || '').trim().toLowerCase() !== String(targetWorker).trim().toLowerCase()) return true;
         return !(
           (r.mainPkg || '') === targetMain &&
-          (r.subPkg || 'Direct 1') === targetSub &&
+          (r.subPkg || '') === targetSub &&
           Boolean(r.polyester) === targetPoly &&
           Boolean(r.inch44) === targetInch &&
           r.category === category
@@ -2458,10 +2775,2337 @@ function jsonResponse_(obj) {
       const group = cachedGroupedRows[groupIndex];
       if (!group) return;
       const oldMain = group.mainPkg || '';
-      const oldSub = group.subPkg || 'Direct 1';
+      const oldSub = group.subPkg || '';
       const oldPoly = Boolean(group.polyester);
       const oldInch = Boolean(group.inch44);
       const targetWorker = group.worker ? String(group.worker).trim().toLowerCase() : '';
-      const activeWorker = (portalState.role === 'worker' && portalState.workerId) ? portalState.workerId.toLowerCase() : '';
+      const activeWorker = getActiveWorkerName().toLowerCase();
 
-      const cleanMain = String(new
+      const cleanMain = String(newMain || '').trim();
+      const cleanSub = String(newSub || '').trim() || formatDirectPacketLabel(1, getActiveWorkerName());
+      const nowMs = Date.now();
+
+      state.logs.forEach(r => {
+        if (activeWorker && String(r.worker || '').trim().toLowerCase() !== activeWorker) return;
+        if (targetWorker && String(r.worker || '').trim().toLowerCase() !== targetWorker) return;
+        if (
+          (r.mainPkg || '') === oldMain &&
+          (r.subPkg || '') === oldSub &&
+          Boolean(r.polyester) === oldPoly &&
+          Boolean(r.inch44) === oldInch
+        ) {
+          r.mainPkg = cleanMain;
+          r.subPkg = cleanSub;
+          r.polyester = Boolean(newPoly);
+          r.inch44 = Boolean(newInch);
+          r.updatedAt = nowMs;
+        }
+      });
+
+      if (state.mainPkg === oldMain && state.subPkg === oldSub && state.polyester === oldPoly && state.inch44 === oldInch) {
+        state.mainPkg = cleanMain;
+        state.subPkg = cleanSub;
+        state.polyester = Boolean(newPoly);
+        state.inch44 = Boolean(newInch);
+      }
+
+      saveState();
+      updateUI();
+      playTone('success');
+      showToast(`Updated packet to M#${cleanMain || '—'} • P#${cleanSub}`, 'success');
+    }
+
+    // =========================================================================
+    // 6. PIVOT GROUPING & PARTY DETAIL (BILL) ENGINE + EXPORTS
+    // =========================================================================
+    function buildGroupedSummary() {
+      const map = new Map();
+      const scopedLogs = getScopedLogs();
+
+      for (const r of scopedLogs) {
+        const main = r.mainPkg || '';
+        const sub = r.subPkg || 'Direct 1';
+        const poly = Boolean(r.polyester);
+        const inch = Boolean(r.inch44);
+        const worker = String(r.worker || '').trim();
+        const key = `${worker}|||${main}|||${sub}|||${poly ? 1 : 0}|||${inch ? 1 : 0}`;
+
+        if (!map.has(key)) {
+          map.set(key, {
+            worker,
+            mainPkg: main,
+            subPkg: sub,
+            polyester: poly,
+            inch44: inch,
+            c1: 0,
+            c2: 0,
+            c3: 0,
+            c4a: 0,
+            c4b: 0,
+            total: 0
+          });
+        }
+        const entry = map.get(key);
+        const p = Number(r.pieces) || 0;
+        if (r.category === '1 Vaar') entry.c1 += p;
+        else if (r.category === '2 Vaar') entry.c2 += p;
+        else if (r.category === '3 Vaar') entry.c3 += p;
+        else if (r.category === '4 Vaar Allover') entry.c4a += p;
+        else if (r.category === '4 Vaar Border') entry.c4b += p;
+        entry.total += p;
+      }
+
+      return Array.from(map.values());
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+        return true;
+      }
+      const helper = document.getElementById('clipboardHelper');
+      helper.value = text;
+      helper.select();
+      try {
+        document.execCommand('copy');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function exportToGoogleSheetsTSV() {
+      const grouped = buildGroupedSummary();
+      if (grouped.length === 0) {
+        showToast('No packet rows to copy yet', 'error');
+        return;
+      }
+      const includeWorkerCol = portalState.role === 'owner';
+      const header = includeWorkerCol
+        ? ['Worker', 'Main #', 'Packet #', 'Polyester', '44-Inch', '1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border', 'Total Pieces'].join('\t')
+        : ['Main #', 'Packet #', 'Polyester', '44-Inch', '1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border', 'Total Pieces'].join('\t');
+      const rows = grouped.map(g => {
+        const base = [
+          g.mainPkg || '',
+          g.subPkg || 'Direct 1',
+          g.polyester ? 'Yes' : 'No',
+          g.inch44 ? 'Yes' : 'No',
+          g.c1,
+          g.c2,
+          g.c3,
+          g.c4a,
+          g.c4b,
+          g.total
+        ];
+        return (includeWorkerCol ? [g.worker || 'Owner', ...base] : base).join('\t');
+      });
+      const tsv = [header, ...rows].join('\n');
+      const ok = copyTextToClipboard(tsv);
+      if (ok) {
+        playTone('success');
+        const scopeLabel = portalState.role === 'worker' ? `${portalState.workerId}'s ` : '';
+        showToast(`Copied ${grouped.length} ${scopeLabel}packet row(s) — paste directly into Google Sheets`, 'success');
+      } else {
+        showToast('Unable to copy automatically — please use Packet CSV', 'error');
+      }
+    }
+
+    function downloadCSV() {
+      const grouped = buildGroupedSummary();
+      if (grouped.length === 0) {
+        showToast('No packet rows to download yet', 'error');
+        return;
+      }
+      const includeWorkerCol = portalState.role === 'owner';
+      const header = includeWorkerCol
+        ? ['Worker', 'Main #', 'Packet #', 'Polyester', '44-Inch', '1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border', 'Total Pieces']
+        : ['Main #', 'Packet #', 'Polyester', '44-Inch', '1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border', 'Total Pieces'];
+      const lines = [header.join(',')];
+
+      grouped.forEach(g => {
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const base = [
+          esc(g.mainPkg || ''),
+          esc(g.subPkg || 'Direct 1'),
+          esc(g.polyester ? 'Yes' : 'No'),
+          esc(g.inch44 ? 'Yes' : 'No'),
+          g.c1,
+          g.c2,
+          g.c3,
+          g.c4a,
+          g.c4b,
+          g.total
+        ];
+        lines.push((includeWorkerCol ? [esc(g.worker || 'Owner'), ...base] : base).join(','));
+      });
+
+      const csvContent = lines.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const scopeSlug = portalState.role === 'worker' && portalState.workerId
+        ? `worker-${portalState.workerId.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+        : (portalState.ownerFilterWorker && portalState.ownerFilterWorker !== 'ALL'
+          ? `worker-${portalState.ownerFilterWorker.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+          : 'all-workers');
+      a.download = `vaarlog-${scopeSlug}-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      playTone('success');
+      showToast(`Downloaded ${scopeSlug} CSV`, 'success');
+    }
+
+    // =========================================================================
+    // 6B. PARTY DETAIL (BILL) ENGINE (4 YARD A & 4 YARD B SPLIT — OWNER ONLY)
+    // =========================================================================
+    function formatBillNumber(val) {
+      const n = Number(val);
+      if (!isFinite(n) || n === 0) return '0';
+      return Number.isInteger(n)
+        ? n.toLocaleString('en-IN')
+        : n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getItemRates(itemLabel) {
+      const existing = partyBillState.ratesByItem[itemLabel];
+      if (Array.isArray(existing) && existing.length === 5) {
+        return existing;
+      }
+      if (Array.isArray(existing) && existing.length === 4) {
+        const migrated = [existing[0] || '', existing[1] || '', existing[2] || '', existing[3] || '', existing[3] || ''];
+        partyBillState.ratesByItem[itemLabel] = migrated;
+        return migrated;
+      }
+      partyBillState.ratesByItem[itemLabel] = ['', '', '', '', ''];
+      return partyBillState.ratesByItem[itemLabel];
+    }
+
+    function parseImportedBillRows(rawRows) {
+      const parsed = [];
+      let carriedBNo = '';
+      let carriedItem = '';
+
+      for (const row of rawRows) {
+        if (!Array.isArray(row) || row.length === 0) continue;
+        const c0 = String(row[0] ?? '').trim();
+        const c1 = String(row[1] ?? '').trim();
+        const upper1 = c1.toUpperCase();
+        const upper0 = c0.toUpperCase();
+        const upperRowJoined = row.map(c => String(c ?? '').trim().toUpperCase()).join('|');
+
+        if (
+          upper0 === 'B NO' || upper0 === 'B.NO' || upper0 === 'MAIN #' ||
+          upper1 === 'ITEM' || upper1 === 'QTY TOTAL' || upper1 === 'RATE' ||
+          upper1 === 'AMOUNT' || upper1 === 'TOTAL' ||
+          upperRowJoined.includes('LESS BILL AMT') || upperRowJoined.includes('SHORT GOODS')
+        ) {
+          continue;
+        }
+
+        if (c0) carriedBNo = c0;
+        if (c1) carriedItem = c1;
+
+        const y1 = Number(row[2]) || 0;
+        const y2 = Number(row[3]) || 0;
+        const y3 = Number(row[4]) || 0;
+        const y4A = Number(row[5]) || 0;
+        const y4B = row.length >= 8 ? (Number(row[6]) || 0) : 0;
+
+        if (!carriedBNo && !carriedItem && y1 === 0 && y2 === 0 && y3 === 0 && y4A === 0 && y4B === 0) {
+          continue;
+        }
+
+        if (y1 === 0 && y2 === 0 && y3 === 0 && y4A === 0 && y4B === 0) {
+          continue;
+        }
+
+        const itemUpper = carriedItem.toUpperCase();
+        const isPoly = itemUpper.includes('POLY');
+        const isInch44 = itemUpper.includes('44');
+
+        parsed.push({
+          bNo: carriedBNo || '—',
+          item: carriedItem || `${isPoly ? 'POLY' : 'DIGITAL'} ${isInch44 ? '44"' : '58"'}`,
+          polyester: isPoly,
+          inch44: isInch44,
+          y1,
+          y2,
+          y3,
+          y4A,
+          y4B
+        });
+      }
+      return parsed;
+    }
+
+    function buildPartyBillModel() {
+      const grouped = buildGroupedSummary();
+      const pairMap = new Map();
+
+      grouped.forEach(g => {
+        const bNo = String(g.mainPkg || '').trim() || '—';
+        const itemLabel = `${g.polyester ? 'POLY' : 'DIGITAL'} ${g.inch44 ? '44"' : '58"'}`;
+        const key = `${bNo}|||${itemLabel}`;
+
+        if (!pairMap.has(key)) {
+          pairMap.set(key, {
+            bNo,
+            item: itemLabel,
+            polyester: g.polyester,
+            inch44: g.inch44,
+            y1: 0,
+            y2: 0,
+            y3: 0,
+            y4A: 0,
+            y4B: 0
+          });
+        }
+        const entry = pairMap.get(key);
+        entry.y1 += Number(g.c1) || 0;
+        entry.y2 += Number(g.c2) || 0;
+        entry.y3 += Number(g.c3) || 0;
+        entry.y4A += Number(g.c4a) || 0;
+        entry.y4B += Number(g.c4b) || 0;
+      });
+
+      const mergedRows = Array.from(pairMap.values());
+      const groupsMap = new Map();
+      mergedRows.forEach(r => {
+        if (!groupsMap.has(r.item)) {
+          groupsMap.set(r.item, []);
+        }
+        groupsMap.get(r.item).push(r);
+      });
+
+      const blocks = [];
+      let grandTotal = 0;
+
+      groupsMap.forEach((rows, itemLabel) => {
+        const rates = getItemRates(itemLabel);
+        const r1 = Number(rates[0]) || 0;
+        const r2 = Number(rates[1]) || 0;
+        const r3 = Number(rates[2]) || 0;
+        const r4A = Number(rates[3]) || 0;
+        const r4B = Number(rates[4]) || 0;
+
+        let sumY1 = 0;
+        let sumY2 = 0;
+        let sumY3 = 0;
+        let sumY4A = 0;
+        let sumY4B = 0;
+        let blockAmount = 0;
+
+        const computedRows = rows.map(r => {
+          sumY1 += r.y1;
+          sumY2 += r.y2;
+          sumY3 += r.y3;
+          sumY4A += r.y4A;
+          sumY4B += r.y4B;
+          const rowAmt = (r.y1 * r1) + (r.y2 * r2) + (r.y3 * r3) + (r.y4A * r4A) + (r.y4B * r4B);
+          blockAmount += rowAmt;
+          return { ...r, amount: rowAmt };
+        });
+
+        const colAmounts = [
+          sumY1 * r1,
+          sumY2 * r2,
+          sumY3 * r3,
+          sumY4A * r4A,
+          sumY4B * r4B
+        ];
+
+        grandTotal += blockAmount;
+        blocks.push({
+          item: itemLabel,
+          rows: computedRows,
+          qtyTotals: [sumY1, sumY2, sumY3, sumY4A, sumY4B],
+          rates,
+          colAmounts,
+          blockAmount
+        });
+      });
+
+      const lessAmt = Number(partyBillState.lessBillAmt) || 0;
+      const shortGoods = grandTotal + lessAmt;
+
+      return {
+        blocks,
+        grandTotal,
+        lessAmt,
+        shortGoods
+      };
+    }
+
+    function updatePartyBillCalculatedDom() {
+      const model = buildPartyBillModel();
+
+      model.blocks.forEach((block, bIdx) => {
+        block.rows.forEach((r, rIdx) => {
+          const cell = document.getElementById(`pb_row_amt_${bIdx}_${rIdx}`);
+          if (cell) cell.textContent = formatBillNumber(r.amount);
+        });
+        for (let c = 0; c < 5; c++) {
+          const colCell = document.getElementById(`pb_col_amt_${bIdx}_${c}`);
+          if (colCell) colCell.textContent = formatBillNumber(block.colAmounts[c]);
+        }
+        const blkTotCell = document.getElementById(`pb_blk_amt_${bIdx}`);
+        if (blkTotCell) blkTotCell.textContent = formatBillNumber(block.blockAmount);
+      });
+
+      const grandCell = document.getElementById('partyBillGrandTotalCell');
+      const shortCell = document.getElementById('partyBillShortGoodsCell');
+      if (grandCell) grandCell.textContent = formatBillNumber(model.grandTotal);
+      if (shortCell) {
+        shortCell.textContent = formatBillNumber(model.shortGoods);
+        shortCell.className = model.shortGoods < 0
+          ? 'px-3 py-2 text-right mono font-extrabold text-rose-300'
+          : 'px-3 py-2 text-right mono font-extrabold text-emerald-300';
+      }
+    }
+
+    function renderPartyBillView() {
+      if (portalState.role === 'worker') return;
+      const emptyEl = document.getElementById('emptyPartyBillState');
+      const contentEl = document.getElementById('partyBillContent');
+      const blocksContainer = document.getElementById('partyBillBlocksContainer');
+      const sourceTextEl = document.getElementById('partyBillSourceText');
+      const lessInput = document.getElementById('partyBillLessInput');
+      if (!emptyEl || !contentEl || !blocksContainer) return;
+
+      const model = buildPartyBillModel();
+      const totalPackets = buildGroupedSummary().length;
+
+      if (sourceTextEl) {
+        const filterLabel = portalState.ownerFilterWorker && portalState.ownerFilterWorker !== 'ALL'
+          ? `Worker: ${portalState.ownerFilterWorker}`
+          : 'All Workers';
+        sourceTextEl.textContent = `Unified VaarLog (${filterLabel} • ${totalPackets} Packet${totalPackets === 1 ? '' : 's'})`;
+      }
+
+      if (lessInput && document.activeElement !== lessInput) {
+        lessInput.value = partyBillState.lessBillAmt !== 0 ? String(partyBillState.lessBillAmt) : '0';
+      }
+
+      if (model.blocks.length === 0) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        blocksContainer.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      blocksContainer.innerHTML = model.blocks.map((block, bIdx) => {
+        const dataRowsHtml = block.rows.map((r, rIdx) => `
+          <tr class="border-b border-slate-800/80 hover:bg-slate-800/50 transition">
+            <td class="px-2.5 py-2 mono font-extrabold text-amber-300">${escapeHtml(r.bNo)}</td>
+            <td class="px-2.5 py-2 font-bold text-slate-200 whitespace-nowrap">${escapeHtml(r.item)}</td>
+            <td class="px-2 py-2 text-right mono font-bold text-sky-200">${r.y1}</td>
+            <td class="px-2 py-2 text-right mono font-bold text-amber-200">${r.y2}</td>
+            <td class="px-2 py-2 text-right mono font-bold text-violet-200">${r.y3}</td>
+            <td class="px-2 py-2 text-right mono font-bold text-emerald-200">${r.y4A}</td>
+            <td class="px-2 py-2 text-right mono font-bold text-indigo-200">${r.y4B}</td>
+            <td id="pb_row_amt_${bIdx}_${rIdx}" class="px-2.5 py-2 text-right mono font-extrabold text-white">${formatBillNumber(r.amount)}</td>
+          </tr>
+        `).join('');
+
+        const rateInputsHtml = [0, 1, 2, 3, 4].map(colIdx => `
+          <td class="px-1.5 py-1.5 text-right">
+            <input
+              type="number"
+              step="any"
+              min="0"
+              placeholder="Rate"
+              data-pb-item="${escapeHtml(block.item)}"
+              data-pb-col="${colIdx}"
+              value="${block.rates[colIdx] !== '' && block.rates[colIdx] !== undefined ? escapeHtml(String(block.rates[colIdx])) : ''}"
+              class="pb-rate-input mono w-16 sm:w-20 px-1.5 py-1 text-right text-xs font-extrabold bg-slate-950 text-amber-200 border border-amber-500/50 rounded-lg focus:outline-none focus:border-amber-400"
+            />
+          </td>
+        `).join('');
+
+        return `
+          <div class="rounded-xl border border-slate-700 overflow-x-auto bg-slate-950/70">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-slate-950 border-b border-slate-700 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-300">
+                <tr>
+                  <th class="px-2.5 py-2.5 text-amber-300">B NO</th>
+                  <th class="px-2.5 py-2.5 text-white">ITEM</th>
+                  <th class="px-2 py-2.5 text-right text-sky-300">1 YARD</th>
+                  <th class="px-2 py-2.5 text-right text-amber-300">2 YARD</th>
+                  <th class="px-2 py-2.5 text-right text-violet-300">3 YARD</th>
+                  <th class="px-2 py-2.5 text-right text-emerald-300">4 YARD A</th>
+                  <th class="px-2 py-2.5 text-right text-indigo-300">4 YARD B</th>
+                  <th class="px-2.5 py-2.5 text-right text-white">AMOUNT</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${dataRowsHtml}
+                <tr class="bg-slate-900/95 border-t-2 border-slate-700 font-extrabold">
+                  <td class="px-2.5 py-2"></td>
+                  <td class="px-2.5 py-2 text-slate-300 uppercase text-[11px] tracking-wider">QTY TOTAL</td>
+                  <td class="px-2 py-2 text-right mono text-sky-300">${block.qtyTotals[0]}</td>
+                  <td class="px-2 py-2 text-right mono text-amber-300">${block.qtyTotals[1]}</td>
+                  <td class="px-2 py-2 text-right mono text-violet-300">${block.qtyTotals[2]}</td>
+                  <td class="px-2 py-2 text-right mono text-emerald-300">${block.qtyTotals[3]}</td>
+                  <td class="px-2 py-2 text-right mono text-indigo-300">${block.qtyTotals[4]}</td>
+                  <td class="px-2.5 py-2"></td>
+                </tr>
+                <tr class="bg-amber-950/25 border-t border-slate-800">
+                  <td class="px-2.5 py-1.5"></td>
+                  <td class="px-2.5 py-1.5 font-extrabold text-amber-200 uppercase text-[11px] tracking-wider">RATE</td>
+                  ${rateInputsHtml}
+                  <td class="px-2.5 py-1.5"></td>
+                </tr>
+                <tr class="bg-indigo-950/45 border-t border-slate-700 font-extrabold">
+                  <td class="px-2.5 py-2"></td>
+                  <td class="px-2.5 py-2 text-indigo-200 uppercase text-[11px] tracking-wider">AMOUNT</td>
+                  <td id="pb_col_amt_${bIdx}_0" class="px-2 py-2 text-right mono text-slate-200">${formatBillNumber(block.colAmounts[0])}</td>
+                  <td id="pb_col_amt_${bIdx}_1" class="px-2 py-2 text-right mono text-slate-200">${formatBillNumber(block.colAmounts[1])}</td>
+                  <td id="pb_col_amt_${bIdx}_2" class="px-2 py-2 text-right mono text-slate-200">${formatBillNumber(block.colAmounts[2])}</td>
+                  <td id="pb_col_amt_${bIdx}_3" class="px-2 py-2 text-right mono text-slate-200">${formatBillNumber(block.colAmounts[3])}</td>
+                  <td id="pb_col_amt_${bIdx}_4" class="px-2 py-2 text-right mono text-slate-200">${formatBillNumber(block.colAmounts[4])}</td>
+                  <td id="pb_blk_amt_${bIdx}" class="px-2.5 py-2 text-right mono text-emerald-300 text-sm">${formatBillNumber(block.blockAmount)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join('');
+
+      blocksContainer.querySelectorAll('.pb-rate-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const itemKey = inp.dataset.pbItem;
+          const colIdx = Number(inp.dataset.pbCol);
+          const ratesArr = getItemRates(itemKey);
+          ratesArr[colIdx] = inp.value === '' ? '' : Number(inp.value);
+          savePartyBillPrefs();
+          updatePartyBillCalculatedDom();
+        });
+      });
+
+      updatePartyBillCalculatedDom();
+    }
+
+    function applyImportedBillPackets(parsedPackets, mode = 'replace') {
+      if (!Array.isArray(parsedPackets) || parsedPackets.length === 0) {
+        showToast('No valid packet rows found in file', 'error');
+        return;
+      }
+
+      if (mode === 'replace') {
+        state.logs = [];
+        state.batchCounter = 0;
+      }
+
+      const nowStr = new Date().toTimeString().slice(0, 8);
+      const nowMs = Date.now();
+      let directSeq = getNextDirectNumber();
+      const activeWorker = getActiveWorkerName() || 'Owner';
+
+      parsedPackets.forEach(pkt => {
+        state.batchCounter += 1;
+        const bId = state.batchCounter;
+        const mainVal = (pkt.bNo && pkt.bNo !== '—') ? pkt.bNo : '';
+        const subVal = formatDirectPacketLabel(directSeq++, activeWorker);
+
+        const cats = [
+          { category: '1 Vaar', pieces: pkt.y1 },
+          { category: '2 Vaar', pieces: pkt.y2 },
+          { category: '3 Vaar', pieces: pkt.y3 },
+          { category: '4 Vaar Allover', pieces: pkt.y4A },
+          { category: '4 Vaar Border', pieces: pkt.y4B }
+        ];
+
+        cats.forEach(c => {
+          if (c.pieces > 0) {
+            state.logs.push({
+              id: createEntryId(),
+              worker: activeWorker,
+              updatedAt: nowMs,
+              batchId: bId,
+              time: nowStr,
+              mainPkg: mainVal,
+              subPkg: subVal,
+              polyester: Boolean(pkt.polyester),
+              inch44: Boolean(pkt.inch44),
+              category: c.category,
+              pieces: c.pieces
+            });
+          }
+        });
+      });
+
+      pendingImportPayload = null;
+      const banner = document.getElementById('importChoiceBanner');
+      if (banner) banner.classList.add('hidden');
+
+      saveState();
+      updateUI();
+      playTone('success');
+      triggerScreenFlash('green');
+      showToast(`${mode === 'replace' ? 'Loaded' : 'Appended'} ${parsedPackets.length} packet(s) into VaarLog`, 'success');
+    }
+
+    function handlePartyBillFileUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('Spreadsheet parser still loading — please retry in a second', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rawRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+          const parsed = parseImportedBillRows(rawRows);
+          if (parsed.length === 0) {
+            showToast('Could not find B NO / ITEM / 1–4 YARD rows in that file', 'error');
+            return;
+          }
+
+          if (state.logs.length === 0) {
+            applyImportedBillPackets(parsed, 'replace');
+          } else {
+            pendingImportPayload = parsed;
+            const banner = document.getElementById('importChoiceBanner');
+            const label = document.getElementById('importChoiceLabel');
+            if (label) label.textContent = `Import ${parsed.length} packet(s) from "${file.name}"?`;
+            if (banner) banner.classList.remove('hidden');
+          }
+        } catch (err) {
+          showToast('Error reading spreadsheet file', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function copyPartyBillTSV() {
+      const model = buildPartyBillModel();
+      if (model.blocks.length === 0) {
+        showToast('No Party Detail rows to copy yet', 'error');
+        return;
+      }
+
+      const lines = [];
+      model.blocks.forEach((block, idx) => {
+        if (idx > 0) lines.push('');
+        lines.push(['B NO', 'ITEM', '1 YARD', '2 YARD', '3 YARD', '4 YARD A', '4 YARD B', 'AMOUNT'].join('\t'));
+        block.rows.forEach(r => {
+          lines.push([r.bNo, r.item, r.y1, r.y2, r.y3, r.y4A, r.y4B, r.amount.toFixed(2)].join('\t'));
+        });
+        lines.push(['', 'QTY TOTAL', ...block.qtyTotals, ''].join('\t'));
+        lines.push(['', 'RATE', ...block.rates.map(v => v === '' ? '' : v), ''].join('\t'));
+        lines.push(['', 'AMOUNT', ...block.colAmounts.map(v => v.toFixed(2)), block.blockAmount.toFixed(2)].join('\t'));
+      });
+
+      lines.push('');
+      lines.push(['', '', '', '', '', 'TOTAL', '', model.grandTotal.toFixed(2)].join('\t'));
+      lines.push(['', '', '', '', '', 'LESS BILL AMT', '', model.lessAmt.toFixed(2)].join('\t'));
+      lines.push(['', '', '', '', '', 'SHORT GOODS', '', model.shortGoods.toFixed(2)].join('\t'));
+
+      const ok = copyTextToClipboard(lines.join('\n'));
+      if (ok) {
+        playTone('success');
+        showToast('Copied Party Detail (Bill) table — paste into Google Sheets / Excel', 'success');
+      } else {
+        showToast('Unable to copy automatically', 'error');
+      }
+    }
+
+    function exportPartyBillXLSX() {
+      const model = buildPartyBillModel();
+      if (model.blocks.length === 0) {
+        showToast('No Party Detail data to export yet', 'error');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel generator still loading — please retry in a second', 'error');
+        return;
+      }
+
+      const aoa = [];
+      const amountTotalRows = [];
+
+      model.blocks.forEach((block, bIdx) => {
+        if (bIdx > 0) {
+          aoa.push(['', '', '', '', '', '', '', '']);
+        }
+        aoa.push(['B NO', 'ITEM', '1 YARD', '2 YARD', '3 YARD', '4 YARD A', '4 YARD B', 'AMOUNT']);
+
+        const firstDataExcelRow = aoa.length + 1;
+        const lastDataExcelRow = firstDataExcelRow + block.rows.length - 1;
+        const sumExcelRow = lastDataExcelRow + 1;
+        const rateExcelRow = lastDataExcelRow + 2;
+        const amtExcelRow = lastDataExcelRow + 3;
+
+        block.rows.forEach((r, rIdx) => {
+          const curExcelRow = firstDataExcelRow + rIdx;
+          aoa.push([
+            r.bNo,
+            r.item,
+            r.y1,
+            r.y2,
+            r.y3,
+            r.y4A,
+            r.y4B,
+            {
+              f: `C${curExcelRow}*$C$${rateExcelRow}+D${curExcelRow}*$D$${rateExcelRow}+E${curExcelRow}*$E$${rateExcelRow}+F${curExcelRow}*$F$${rateExcelRow}+G${curExcelRow}*$G$${rateExcelRow}`,
+              v: r.amount
+            }
+          ]);
+        });
+
+        aoa.push([
+          '',
+          'QTY TOTAL',
+          { f: `SUM(C${firstDataExcelRow}:C${lastDataExcelRow})`, v: block.qtyTotals[0] },
+          { f: `SUM(D${firstDataExcelRow}:D${lastDataExcelRow})`, v: block.qtyTotals[1] },
+          { f: `SUM(E${firstDataExcelRow}:E${lastDataExcelRow})`, v: block.qtyTotals[2] },
+          { f: `SUM(F${firstDataExcelRow}:F${lastDataExcelRow})`, v: block.qtyTotals[3] },
+          { f: `SUM(G${firstDataExcelRow}:G${lastDataExcelRow})`, v: block.qtyTotals[4] },
+          ''
+        ]);
+
+        aoa.push([
+          '',
+          'RATE',
+          block.rates[0] === '' ? '' : Number(block.rates[0]),
+          block.rates[1] === '' ? '' : Number(block.rates[1]),
+          block.rates[2] === '' ? '' : Number(block.rates[2]),
+          block.rates[3] === '' ? '' : Number(block.rates[3]),
+          block.rates[4] === '' ? '' : Number(block.rates[4]),
+          ''
+        ]);
+
+        aoa.push([
+          '',
+          'AMOUNT',
+          { f: `C${sumExcelRow}*C${rateExcelRow}`, v: block.colAmounts[0] },
+          { f: `D${sumExcelRow}*D${rateExcelRow}`, v: block.colAmounts[1] },
+          { f: `E${sumExcelRow}*E${rateExcelRow}`, v: block.colAmounts[2] },
+          { f: `F${sumExcelRow}*F${rateExcelRow}`, v: block.colAmounts[3] },
+          { f: `G${sumExcelRow}*G${rateExcelRow}`, v: block.colAmounts[4] },
+          { f: `SUM(H${firstDataExcelRow}:H${lastDataExcelRow})`, v: block.blockAmount }
+        ]);
+
+        amountTotalRows.push(amtExcelRow);
+      });
+
+      aoa.push(['', '', '', '', '', '', '', '']);
+      const grandTotalExcelRow = aoa.length + 1;
+      const grandFormula = amountTotalRows.length
+        ? amountTotalRows.map(r => `H${r}`).join('+')
+        : '0';
+
+      aoa.push([
+        '',
+        '',
+        '',
+        '',
+        '',
+        'TOTAL',
+        '',
+        { f: grandFormula, v: model.grandTotal }
+      ]);
+
+      const lessExcelRow = aoa.length + 1;
+      aoa.push([
+        '',
+        '',
+        '',
+        '',
+        '',
+        'LESS BILL AMT',
+        '',
+        Number(model.lessAmt) || 0
+      ]);
+
+      aoa.push([
+        '',
+        '',
+        '',
+        '',
+        '',
+        'SHORT GOODS',
+        '',
+        { f: `H${grandTotalExcelRow}+H${lessExcelRow}`, v: model.shortGoods }
+      ]);
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [
+        { wch: 12 },
+        { wch: 16 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 14 },
+        { wch: 14 },
+        { wch: 16 }
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Party Detail');
+      XLSX.writeFile(wb, `party-detail-bill-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      playTone('success');
+      showToast('Downloaded Party Detail .XLSX with live formulas', 'success');
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING & MODALS
+    // =========================================================================
+    function updateUI() {
+      const mainLabel = state.mainPkg ? `#${state.mainPkg}` : '—';
+      document.getElementById('activeMainDisplay').textContent = mainLabel;
+      document.getElementById('headerMainDisplay').textContent = state.mainPkg ? `M#${state.mainPkg}` : 'M#—';
+      document.getElementById('activeSubDisplay').textContent = state.subPkg;
+
+      const polyBtn = document.getElementById('polyToggleBtn');
+      const polyBadge = document.getElementById('polyBadge');
+      const polyModeSub = document.getElementById('polyModeSub');
+      if (polyModeSub) polyModeSub.textContent = state.polyester ? 'Polyester' : 'Digital';
+      if (state.polyester) {
+        polyBtn.className = 'min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-emerald-950/80 border-emerald-500 text-emerald-200 active:scale-[0.98]';
+        polyBadge.textContent = 'POLY';
+        polyBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-400 text-slate-950 shrink-0';
+      } else {
+        polyBtn.className = 'min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
+        polyBadge.textContent = 'DIG';
+        polyBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300 shrink-0';
+      }
+
+      const inchBtn = document.getElementById('inchToggleBtn');
+      const inchBadge = document.getElementById('inchBadge');
+      const inchModeSub = document.getElementById('inchModeSub');
+      if (inchModeSub) inchModeSub.textContent = state.inch44 ? '44-Inch' : '58-Inch';
+      if (state.inch44) {
+        inchBtn.className = 'min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-sky-950/80 border-sky-500 text-sky-200 active:scale-[0.98]';
+        inchBadge.textContent = '44"';
+        inchBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-sky-400 text-slate-950 shrink-0';
+      } else {
+        inchBtn.className = 'min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
+        inchBadge.textContent = '58"';
+        inchBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300 shrink-0';
+      }
+
+      const activeRow = getActivePacketRow();
+      const packetSummaryText = `M#${state.mainPkg || '—'} • P#${state.subPkg}`;
+      document.getElementById('lastEntryStatusBadge').textContent = packetSummaryText;
+      document.getElementById('qtyPacketHeader').textContent = packetSummaryText;
+      document.getElementById('qtyPacketTotalBadge').textContent = `Total: ${activeRow.total}`;
+
+      document.getElementById('detailVal_1V').textContent = activeRow.c1;
+      document.getElementById('detailVal_2V').textContent = activeRow.c2;
+      document.getElementById('detailVal_3V').textContent = activeRow.c3;
+      document.getElementById('detailVal_4VAll').textContent = activeRow.c4a;
+      document.getElementById('detailVal_4VBrd').textContent = activeRow.c4b;
+
+      const clearModeBtn = document.getElementById('tapClearModeBtn');
+      if (clearModeBtn) {
+        if (state.tapClearMode) {
+          clearModeBtn.className = 'min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold border-2 border-rose-400 bg-rose-600 text-white shadow-sm transition active:scale-95';
+          clearModeBtn.textContent = 'Clearing (0)';
+        } else {
+          clearModeBtn.className = 'min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold border border-slate-700 bg-slate-800 hover:bg-rose-950/80 hover:text-rose-200 hover:border-rose-500/60 text-slate-200 transition active:scale-95';
+          clearModeBtn.textContent = 'Clear (0)';
+        }
+      }
+
+      const colConfigs = [
+        {
+          id: 'detailBox_1V',
+          labelId: 'detailLabel_1V',
+          cat: '1 Vaar',
+          activeCls: 'cat-col-btn rounded-lg bg-sky-600 text-white border-2 border-sky-200 ring-2 ring-sky-400/70 py-2 px-1 shadow-md transition-all cursor-pointer active:scale-95',
+          idleCls: 'cat-col-btn rounded-lg bg-sky-950/60 hover:bg-sky-900/70 text-sky-200 border border-sky-500/50 py-2 px-1 transition-all cursor-pointer active:scale-95',
+          activeLabelCls: 'text-[10px] font-extrabold text-white leading-none',
+          idleLabelCls: 'text-[10px] font-extrabold text-sky-300 leading-none'
+        },
+        {
+          id: 'detailBox_2V',
+          labelId: 'detailLabel_2V',
+          cat: '2 Vaar',
+          activeCls: 'cat-col-btn rounded-lg bg-amber-500 text-slate-950 border-2 border-amber-100 ring-2 ring-amber-300/80 py-2 px-1 shadow-md transition-all cursor-pointer active:scale-95',
+          idleCls: 'cat-col-btn rounded-lg bg-amber-950/60 hover:bg-amber-900/70 text-amber-200 border border-amber-500/50 py-2 px-1 transition-all cursor-pointer active:scale-95',
+          activeLabelCls: 'text-[10px] font-extrabold text-slate-950 leading-none',
+          idleLabelCls: 'text-[10px] font-extrabold text-amber-300 leading-none'
+        },
+        {
+          id: 'detailBox_3V',
+          labelId: 'detailLabel_3V',
+          cat: '3 Vaar',
+          activeCls: 'cat-col-btn rounded-lg bg-violet-600 text-white border-2 border-violet-200 ring-2 ring-violet-400/70 py-2 px-1 shadow-md transition-all cursor-pointer active:scale-95',
+          idleCls: 'cat-col-btn rounded-lg bg-violet-950/60 hover:bg-violet-900/70 text-violet-200 border border-violet-500/50 py-2 px-1 transition-all cursor-pointer active:scale-95',
+          activeLabelCls: 'text-[10px] font-extrabold text-white leading-none',
+          idleLabelCls: 'text-[10px] font-extrabold text-violet-300 leading-none'
+        },
+        {
+          id: 'detailBox_4VAll',
+          labelId: 'detailLabel_4VAll',
+          cat: '4 Vaar Allover',
+          activeCls: 'cat-col-btn rounded-lg bg-emerald-600 text-white border-2 border-emerald-200 ring-2 ring-emerald-400/70 py-2 px-1 shadow-md transition-all cursor-pointer active:scale-95',
+          idleCls: 'cat-col-btn rounded-lg bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-200 border border-emerald-500/50 py-2 px-1 transition-all cursor-pointer active:scale-95',
+          activeLabelCls: 'text-[10px] font-extrabold text-white leading-none',
+          idleLabelCls: 'text-[10px] font-extrabold text-emerald-300 leading-none'
+        },
+        {
+          id: 'detailBox_4VBrd',
+          labelId: 'detailLabel_4VBrd',
+          cat: '4 Vaar Border',
+          activeCls: 'cat-col-btn rounded-lg bg-indigo-600 text-white border-2 border-indigo-200 ring-2 ring-indigo-400/70 py-2 px-1 shadow-md transition-all cursor-pointer active:scale-95',
+          idleCls: 'cat-col-btn rounded-lg bg-indigo-950/60 hover:bg-indigo-900/70 text-indigo-200 border border-indigo-500/50 py-2 px-1 transition-all cursor-pointer active:scale-95',
+          activeLabelCls: 'text-[10px] font-extrabold text-white leading-none',
+          idleLabelCls: 'text-[10px] font-extrabold text-indigo-300 leading-none'
+        }
+      ];
+
+      colConfigs.forEach(cfg => {
+        const boxEl = document.getElementById(cfg.id);
+        const lblEl = document.getElementById(cfg.labelId);
+        const isSelected = state.tapCategory === cfg.cat;
+        if (boxEl) boxEl.className = isSelected ? cfg.activeCls : cfg.idleCls;
+        if (lblEl) lblEl.className = isSelected ? cfg.activeLabelCls : cfg.idleLabelCls;
+      });
+
+      document.getElementById('selectedCategoryBadge').textContent = state.tapCategory;
+      document.getElementById('activeTapQtyBadge').textContent = `Filling: ${state.tapCategory} • Qty: ${state.tapQty}`;
+
+      document.querySelectorAll('.qty-pill').forEach(pill => {
+        const pVal = Number(pill.dataset.qty);
+        if (pVal === 0) {
+          pill.className = pVal === state.tapQty
+            ? 'qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl px-2 border-2 border-amber-300 bg-amber-500 text-slate-950 flex flex-col items-center justify-center leading-none shadow-sm transition active:scale-95'
+            : 'qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl px-2 border border-amber-500/50 bg-slate-950 hover:bg-amber-950/50 text-amber-300 flex flex-col items-center justify-center leading-none transition active:scale-95';
+        } else {
+          pill.className = pVal === state.tapQty
+            ? 'qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border-2 border-indigo-400 bg-indigo-600 text-white shadow-sm transition active:scale-95'
+            : 'qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition active:scale-95';
+        }
+      });
+
+      const audioIcon = document.getElementById('audioModeIcon');
+      const audioLabel = document.getElementById('audioModeLabel');
+      if (state.audioMode === 'speed') {
+        audioIcon.textContent = '🔊';
+        audioLabel.textContent = 'Speed Audio';
+      } else if (state.audioMode === 'beep') {
+        audioIcon.textContent = '🔔';
+        audioLabel.textContent = 'Beep Only';
+      } else {
+        audioIcon.textContent = '🔇';
+        audioLabel.textContent = 'Silent';
+      }
+
+      document.getElementById('langSelect').value = state.voiceLang;
+
+      updatePortalRoleUI();
+      setActiveTab(state.activeTab);
+      renderTables();
+    }
+
+    function setActiveTab(tabName) {
+      if (tabName === 'partyBill' && portalState.role === 'worker') {
+        tabName = 'summary';
+      }
+      state.activeTab = tabName;
+      const rawBtn = document.getElementById('tabRawBtn');
+      const sumBtn = document.getElementById('tabSummaryBtn');
+      const billBtn = document.getElementById('tabPartyBillBtn');
+      const rawView = document.getElementById('rawSheetView');
+      const sumView = document.getElementById('summarySheetView');
+      const billView = document.getElementById('partyBillSheetView');
+
+      const idleTabCls = 'min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition';
+      const activeTabCls = 'min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition';
+
+      if (rawBtn) rawBtn.className = idleTabCls;
+      if (sumBtn) sumBtn.className = idleTabCls;
+      if (billBtn) billBtn.className = idleTabCls;
+
+      if (rawView) rawView.classList.add('hidden');
+      if (sumView) sumView.classList.add('hidden');
+      if (billView) billView.classList.add('hidden');
+
+      if (tabName === 'raw') {
+        if (rawBtn) rawBtn.className = activeTabCls;
+        if (rawView) rawView.classList.remove('hidden');
+      } else if (tabName === 'partyBill') {
+        if (billBtn) billBtn.className = activeTabCls;
+        if (billView) billView.classList.remove('hidden');
+        renderPartyBillView();
+      } else {
+        if (sumBtn) sumBtn.className = activeTabCls;
+        if (sumView) sumView.classList.remove('hidden');
+      }
+    }
+
+    function renderTables() {
+      const scopedLogs = getScopedLogs();
+
+      const rawBody = document.getElementById('rawTableBody');
+      const emptyRaw = document.getElementById('emptyRawState');
+      rawBody.innerHTML = '';
+
+      if (scopedLogs.length === 0) {
+        emptyRaw.classList.remove('hidden');
+      } else {
+        emptyRaw.classList.add('hidden');
+        [...scopedLogs].reverse().forEach(r => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-800/60 transition';
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 text-xs font-bold text-slate-300 whitespace-nowrap">${escapeHtml(r.worker || 'Owner')}</td>
+            <td class="py-2.5 px-3 mono text-xs text-slate-400 whitespace-nowrap">${escapeHtml(r.time)}</td>
+            <td class="py-2.5 px-3 mono font-bold text-amber-300 whitespace-nowrap">${r.mainPkg ? '#' + escapeHtml(r.mainPkg) : '<span class="text-slate-600">—</span>'}</td>
+            <td class="py-2.5 px-3 mono font-bold text-sky-300 whitespace-nowrap">${escapeHtml(r.subPkg)}</td>
+            <td class="py-2.5 px-3 text-xs font-bold">${r.polyester ? '<span class="text-emerald-300">Poly</span>' : '<span class="text-slate-500">Dig</span>'}</td>
+            <td class="py-2.5 px-3 text-xs font-bold">${r.inch44 ? '<span class="text-sky-300">44"</span>' : '<span class="text-slate-500">58"</span>'}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-200 whitespace-nowrap">${escapeHtml(r.category)}</td>
+            <td class="py-2.5 px-3 mono font-extrabold text-right text-white">${r.pieces}</td>
+            <td class="py-2.5 px-2 mono text-[11px] text-center text-slate-500">#${r.batchId}</td>
+            <td class="py-2.5 px-2 text-center">
+              <button type="button" data-del-id="${escapeHtml(r.id)}" title="Delete row" class="min-w-[34px] min-h-[34px] inline-flex items-center justify-center text-slate-400 hover:text-rose-400 font-bold rounded-lg hover:bg-rose-950/60 transition">✕</button>
+            </td>
+          `;
+          rawBody.appendChild(tr);
+        });
+
+        rawBody.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.addEventListener('click', () => deleteLogById(btn.dataset.delId));
+        });
+      }
+
+      const sumBody = document.getElementById('summaryTableBody');
+      const emptySum = document.getElementById('emptySummaryState');
+      sumBody.innerHTML = '';
+      cachedGroupedRows = buildGroupedSummary();
+
+      if (cachedGroupedRows.length === 0) {
+        emptySum.classList.remove('hidden');
+      } else {
+        emptySum.classList.add('hidden');
+        let grandTotal = 0;
+
+        cachedGroupedRows.forEach((g, idx) => {
+          grandTotal += g.total;
+          const modTags = [
+            g.polyester ? '<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 text-[10px] font-extrabold">Poly</span>' : '',
+            g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700/60 text-[10px] font-extrabold">44"</span>' : ''
+          ].filter(Boolean).join(' ');
+
+          const workerSub = (portalState.role === 'owner' && g.worker)
+            ? `<div class="text-[10px] font-bold text-slate-400 mt-0.5">👷 ${escapeHtml(g.worker)}</div>`
+            : '';
+
+          const cellBtnCls = 'w-full min-h-[36px] px-1.5 py-1 rounded-lg mono font-bold text-right hover:bg-slate-700/80 hover:ring-1 hover:ring-slate-500 transition cursor-pointer';
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-800/40 transition';
+          tr.innerHTML = `
+            <td class="py-2 px-3 mono font-extrabold text-amber-300 whitespace-nowrap">
+              <button type="button" data-edit-meta="${idx}" title="Tap to edit Main #, Packet # or flags" class="text-left hover:underline decoration-amber-400 underline-offset-2 min-h-[36px] inline-flex items-center">
+                ${g.mainPkg ? '#' + escapeHtml(g.mainPkg) : '<span class="text-slate-600">—</span>'}
+              </button>
+            </td>
+            <td class="py-2 px-3 font-bold text-slate-200">
+              <button type="button" data-edit-meta="${idx}" title="Tap to edit Main #, Packet # or flags" class="text-left hover:underline decoration-sky-400 underline-offset-2">
+                <span class="mono text-sky-300">${escapeHtml(g.subPkg)}</span>
+                ${modTags ? `<span class="ml-1 inline-flex gap-1 align-middle">${modTags}</span>` : ''}
+                ${workerSub}
+              </button>
+            </td>
+            <td class="py-1.5 px-1 text-right">
+              <button type="button" data-edit-idx="${idx}" data-edit-cat="1 Vaar" class="${cellBtnCls} text-sky-200">${g.c1}</button>
+            </td>
+            <td class="py-1.5 px-1 text-right">
+              <button type="button" data-edit-idx="${idx}" data-edit-cat="2 Vaar" class="${cellBtnCls} text-amber-200">${g.c2}</button>
+            </td>
+            <td class="py-1.5 px-1 text-right">
+              <button type="button" data-edit-idx="${idx}" data-edit-cat="3 Vaar" class="${cellBtnCls} text-violet-200">${g.c3}</button>
+            </td>
+            <td class="py-1.5 px-1 text-right">
+              <button type="button" data-edit-idx="${idx}" data-edit-cat="4 Vaar Allover" class="${cellBtnCls} text-emerald-200">${g.c4a}</button>
+            </td>
+            <td class="py-1.5 px-1 text-right">
+              <button type="button" data-edit-idx="${idx}" data-edit-cat="4 Vaar Border" class="${cellBtnCls} text-indigo-200">${g.c4b}</button>
+            </td>
+            <td class="py-2 px-3 mono font-extrabold text-right text-white whitespace-nowrap">${g.total}</td>
+          `;
+          sumBody.appendChild(tr);
+        });
+
+        const totalTr = document.createElement('tr');
+        totalTr.className = 'bg-slate-950 font-extrabold text-white border-t-2 border-slate-700';
+        totalTr.innerHTML = `
+          <td class="py-3 px-3" colspan="7">GRAND TOTAL PIECES (${cachedGroupedRows.length} packet${cachedGroupedRows.length === 1 ? '' : 's'})</td>
+          <td class="py-3 px-3 mono text-right text-emerald-300 text-sm sm:text-base">${grandTotal}</td>
+        `;
+        sumBody.appendChild(totalTr);
+
+        sumBody.querySelectorAll('[data-edit-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openPivotCellEditor(Number(btn.dataset.editIdx), btn.dataset.editCat);
+          });
+        });
+        sumBody.querySelectorAll('[data-edit-meta]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openPivotMetaEditor(Number(btn.dataset.editMeta));
+          });
+        });
+      }
+
+      if (state.activeTab === 'partyBill' && portalState.role !== 'worker') {
+        renderPartyBillView();
+      }
+    }
+
+    // Pivot Click-to-Edit Modal Logic (with Voice Speak support)
+    let activePivotEdit = null;
+    let pivotFieldVoiceTarget = null;
+
+    function stopPivotFieldVoice() {
+      pivotFieldVoiceTarget = null;
+      const qtyBtn = document.getElementById('pivotVoiceQtyBtn');
+      const mainBtn = document.getElementById('pivotVoiceMainBtn');
+      const subBtn = document.getElementById('pivotVoiceSubBtn');
+      if (qtyBtn) qtyBtn.className = 'min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-extrabold text-sm flex items-center gap-1.5 shrink-0 transition active:scale-95';
+      if (mainBtn) mainBtn.className = 'min-h-[48px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold text-xs flex items-center gap-1 shrink-0 transition';
+      if (subBtn) subBtn.className = 'min-h-[48px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold text-xs flex items-center gap-1 shrink-0 transition';
+    }
+
+    function extractSpokenDigits(rawText) {
+      const norm = normalizeSpokenText(rawText);
+      const joined = norm.replace(/[^\d\s]/g, ' ').trim().split(/\s+/).filter(Boolean).join('');
+      return joined;
+    }
+
+    function startPivotFieldVoice(fieldKey, activeBtn) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Voice input not supported in this browser', 'error');
+        return;
+      }
+
+      stopAllVoiceModes();
+      pivotFieldVoiceTarget = fieldKey;
+      if (activeBtn) {
+        activeBtn.className = 'min-h-[48px] px-3.5 py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-sm flex items-center gap-1.5 shrink-0 mic-active';
+      }
+
+      try {
+        const rec = new SpeechRec();
+        rec.lang = state.voiceLang || 'en-IN';
+        rec.interimResults = false;
+        rec.maxAlternatives = 3;
+
+        rec.onresult = (event) => {
+          let bestTranscript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+              bestTranscript = event.results[i][0].transcript;
+              break;
+            }
+          }
+          if (!bestTranscript && event.results.length > 0) {
+            bestTranscript = event.results[event.results.length - 1][0].transcript;
+          }
+
+          const digits = extractSpokenDigits(bestTranscript);
+          const normLower = normalizeSpokenText(bestTranscript);
+
+          if (pivotFieldVoiceTarget === 'qty') {
+            if (digits !== '') {
+              document.getElementById('pivotQtyInput').value = String(parseInt(digits, 10));
+              playTone('success');
+              showToast(`Heard "${bestTranscript}" → ${parseInt(digits, 10)}`, 'success');
+            } else {
+              playTone('error');
+              showToast(`Heard "${bestTranscript}" — say a number`, 'error');
+            }
+          } else if (pivotFieldVoiceTarget === 'main') {
+            if (digits) {
+              document.getElementById('pivotMainInput').value = digits;
+              playTone('success');
+              showToast(`Heard "${bestTranscript}" → Main #${digits}`, 'success');
+            } else {
+              playTone('error');
+              showToast(`Heard "${bestTranscript}" — say Main # digits`, 'error');
+            }
+          } else if (pivotFieldVoiceTarget === 'sub') {
+            if (/\bdirect\b/.test(normLower)) {
+              const nextNum = getNextDirectNumber();
+              document.getElementById('pivotSubInput').value = formatDirectPacketLabel(nextNum, getActiveWorkerName());
+              playTone('success');
+              showToast(`Set to ${document.getElementById('pivotSubInput').value}`, 'success');
+            } else if (digits) {
+              document.getElementById('pivotSubInput').value = digits;
+              playTone('success');
+              showToast(`Heard "${bestTranscript}" → Packet #${digits}`, 'success');
+            } else {
+              playTone('error');
+              showToast(`Heard "${bestTranscript}" — say Packet # or "Direct"`, 'error');
+            }
+          }
+        };
+
+        rec.onerror = () => {
+          stopPivotFieldVoice();
+          showToast('Could not hear clearly — tap Speak and try again', 'error');
+        };
+
+        rec.onend = () => {
+          stopPivotFieldVoice();
+        };
+
+        rec.start();
+      } catch (e) {
+        stopPivotFieldVoice();
+        showToast('Microphone busy — please try again', 'error');
+      }
+    }
+
+    function openPivotCellEditor(groupIndex, category) {
+      const group = cachedGroupedRows[groupIndex];
+      if (!group) return;
+      activePivotEdit = { mode: 'qty', groupIndex, category };
+
+      let currentVal = 0;
+      if (category === '1 Vaar') currentVal = group.c1;
+      else if (category === '2 Vaar') currentVal = group.c2;
+      else if (category === '3 Vaar') currentVal = group.c3;
+      else if (category === '4 Vaar Allover') currentVal = group.c4a;
+      else if (category === '4 Vaar Border') currentVal = group.c4b;
+
+      document.getElementById('pivotEditTitle').textContent = `${category} — M#${group.mainPkg || '—'} • P#${group.subPkg}`;
+      document.getElementById('pivotEditDesc').textContent = 'Type a number or tap Speak (0 clears this category).';
+      document.getElementById('pivotQtyFieldWrap').classList.remove('hidden');
+      document.getElementById('pivotMetaFieldWrap').classList.add('hidden');
+      document.getElementById('pivotQtyInput').value = currentVal;
+
+      const modal = document.getElementById('pivotEditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('pivotQtyInput').focus(), 50);
+    }
+
+    function openPivotMetaEditor(groupIndex) {
+      const group = cachedGroupedRows[groupIndex];
+      if (!group) return;
+      activePivotEdit = { mode: 'meta', groupIndex };
+
+      document.getElementById('pivotEditTitle').textContent = `Edit Packet Details`;
+      document.getElementById('pivotEditDesc').textContent = 'Update Main #, Packet # (or Direct), Polyester, or 44-Inch.';
+      document.getElementById('pivotQtyFieldWrap').classList.add('hidden');
+      document.getElementById('pivotMetaFieldWrap').classList.remove('hidden');
+      document.getElementById('pivotMainInput').value = group.mainPkg || '';
+      document.getElementById('pivotSubInput').value = group.subPkg || '';
+      document.getElementById('pivotPolyCheck').checked = Boolean(group.polyester);
+      document.getElementById('pivotInchCheck').checked = Boolean(group.inch44);
+
+      const modal = document.getElementById('pivotEditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('pivotMainInput').focus(), 50);
+    }
+
+    function closePivotEditModal() {
+      stopPivotFieldVoice();
+      activePivotEdit = null;
+      const modal = document.getElementById('pivotEditModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Package Number Modal Logic
+    let modalTargetType = 'main';
+
+    function openPackageModal(type) {
+      modalTargetType = type;
+      const modal = document.getElementById('packageModal');
+      const title = document.getElementById('modalTitle');
+      const desc = document.getElementById('modalDesc');
+      const input = document.getElementById('modalNumberInput');
+      const subFlags = document.getElementById('modalSubFlags');
+
+      if (type === 'main') {
+        title.textContent = 'Set Main Package Number';
+        desc.textContent = 'Enter the unique printed number on the outer main package.';
+        input.value = state.mainPkg || '';
+        subFlags.classList.add('hidden');
+      } else {
+        title.textContent = 'Set Smaller Packet Number';
+        desc.textContent = 'Enter the unique printed number on this smaller packet (or set Polyester / 44-Inch).';
+        input.value = /^\d+$/.test(state.subPkg) ? state.subPkg : '';
+        document.getElementById('modalPolyCheck').checked = state.polyester;
+        document.getElementById('modalInchCheck').checked = state.inch44;
+        subFlags.classList.remove('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closePackageModal() {
+      const modal = document.getElementById('packageModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 8. CONTINUOUS SPEECH RECOGNITION + SMART VOICE & 1-100 TRAINER
+    // =========================================================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let shouldKeepListening = false;
+    let restartTimer = null;
+
+    let trainerMode = 'off'; // 'off' | 'core' | 'custom' | 'numbers'
+    let activeTrainerTab = 'core'; // 'core' | 'numbers' | 'custom'
+    let calibStepIndex = 0;
+    let calibRepCount = 0;
+    const CALIB_REPS_REQUIRED = 5;
+    let customTargetPhrase = '';
+    let singleTeachNumber = null;
+    const masteredNumbers = new Set();
+    let trainerLogLines = [];
+
+    const CALIBRATION_STEPS = [
+      { category: 'CATEGORY', prompt: '1 Vaar', hint: 'Say: "1 Vaar" or "One vaar"', canonical: '1 vaar' },
+      { category: 'CATEGORY', prompt: '2 Vaar', hint: 'Say: "2 Vaar" or "Two vaar"', canonical: '2 vaar' },
+      { category: 'CATEGORY', prompt: '3 Vaar', hint: 'Say: "3 Vaar" or "Three vaar"', canonical: '3 vaar' },
+      { category: 'CATEGORY', prompt: '4 Vaar Allover', hint: 'Say: "4 Vaar Allover" or "4 vaar"', canonical: '4 vaar allover' },
+      { category: 'CATEGORY', prompt: '4 Vaar Border', hint: 'Say: "4 Vaar Border"', canonical: '4 vaar border' },
+      { category: 'COMMAND', prompt: 'Main [Number]', hint: 'Say: "Main 59595" or "Main 12345"', canonical: 'main' },
+      { category: 'COMMAND', prompt: 'Packet [Number]', hint: 'Say: "Packet 101" or "Packet 12345"', canonical: 'packet' },
+      { category: 'COMMAND', prompt: 'Direct', hint: 'Say: "Direct" for an unnumbered loose packet', canonical: 'direct' },
+      { category: 'MODIFIER', prompt: 'Polyester & 44-Inch', hint: 'Say: "Polyester" or "44 inch"', canonical: 'polyester' },
+      { category: 'UNDO', prompt: 'Pachad (Undo)', hint: 'Say: "Pachad" or "Undo" to cancel last entry', canonical: 'pachad' }
+    ];
+
+    function appendTrainerLog(line) {
+      const ts = new Date().toTimeString().slice(0, 8);
+      trainerLogLines.push(`[${ts}] ${line}`);
+      if (trainerLogLines.length > 40) trainerLogLines.shift();
+      const box = document.getElementById('calibTranscriptBox');
+      if (box) {
+        box.value = trainerLogLines.join('\n');
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function learnAliasMapping(heardRaw, targetCanonical) {
+      const cleanedHeard = convertNativeDigitsToAscii(String(heardRaw || '').toLowerCase())
+        .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const cleanTarget = String(targetCanonical || '').trim().toLowerCase();
+      if (!cleanedHeard || !cleanTarget) return false;
+      if (cleanedHeard === cleanTarget) return false;
+
+      learnedAliases[cleanedHeard] = cleanTarget;
+      saveLearnedAliases();
+      renderLearnedRulesDrawer();
+      return true;
+    }
+
+    function renderLearnedRulesDrawer() {
+      const badge = document.getElementById('learnedCountDrawerBadge');
+      const listEl = document.getElementById('learnedRulesList');
+      const keys = Object.keys(learnedAliases);
+      if (badge) badge.textContent = String(keys.length);
+      if (!listEl) return;
+
+      if (keys.length === 0) {
+        listEl.innerHTML = `<span class="text-slate-400 text-[11px]">No custom rules saved yet. Train any step or phrase above.</span>`;
+        return;
+      }
+
+      listEl.innerHTML = keys.map(k => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900 border border-emerald-600/50 text-emerald-200 font-mono text-[11px]">
+          <span>"${escapeHtml(k)}" → <strong>${escapeHtml(learnedAliases[k])}</strong></span>
+          <button type="button" data-del-alias="${escapeHtml(k)}" title="Remove rule" class="text-rose-400 hover:text-rose-200 font-extrabold ml-0.5">✕</button>
+        </span>
+      `).join('');
+
+      listEl.querySelectorAll('[data-del-alias]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const aliasKey = btn.dataset.delAlias;
+          delete learnedAliases[aliasKey];
+          saveLearnedAliases();
+          renderLearnedRulesDrawer();
+          appendTrainerLog(`Removed rule: "${aliasKey}"`);
+        });
+      });
+    }
+
+    function renderCountFlashcards() {
+      const grid = document.getElementById('countFlashcardGrid');
+      const prog = document.getElementById('countFlashcardProgress');
+      if (!grid) return;
+
+      if (prog) prog.textContent = `${masteredNumbers.size} / 100`;
+
+      let html = '';
+      for (let n = 1; n <= 100; n++) {
+        const done = masteredNumbers.has(n);
+        const isTeachingThis = singleTeachNumber === n;
+        let cls = done
+          ? 'bg-emerald-600 text-white border-emerald-400'
+          : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400 hover:text-white';
+        if (isTeachingThis) {
+          cls = 'bg-amber-400 text-slate-950 border-white ring-2 ring-amber-300';
+        }
+        html += `<button type="button" data-card-num="${n}" title="Tap to teach #${n}" class="mono text-[10px] font-extrabold py-1.5 rounded border text-center transition cursor-pointer ${cls}">${n}</button>`;
+      }
+      grid.innerHTML = html;
+
+      grid.querySelectorAll('[data-card-num]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const num = parseInt(btn.dataset.cardNum, 10);
+          startSingleNumberTeach(num);
+        });
+      });
+    }
+
+    function startSingleNumberTeach(num) {
+      singleTeachNumber = num;
+      trainerMode = 'numbers';
+      const box = document.getElementById('singleNumberTeachBox');
+      const badge = document.getElementById('singleNumberTargetBadge');
+      if (badge) badge.textContent = String(num);
+      if (box) box.classList.remove('hidden');
+      renderCountFlashcards();
+      appendTrainerLog(`Tap-to-Teach selected: speak "${num}" now...`);
+      ensureRecognitionRunningForTrainer();
+    }
+
+    function clearSingleNumberTeach(markDone = false) {
+      if (markDone && singleTeachNumber !== null) {
+        masteredNumbers.add(singleTeachNumber);
+      }
+      singleTeachNumber = null;
+      const box = document.getElementById('singleNumberTeachBox');
+      if (box) box.classList.add('hidden');
+      renderCountFlashcards();
+    }
+
+    function extractSpokenNumbers1To100(rawText) {
+      const found = new Set();
+      const norm = normalizeSpokenText(rawText);
+      const tokens = norm.split(/\s+/).filter(Boolean);
+      for (const tok of tokens) {
+        if (/^\d+$/.test(tok)) {
+          const val = parseInt(tok, 10);
+          if (val >= 1 && val <= 100) found.add(val);
+        }
+      }
+      return Array.from(found);
+    }
+
+    function renderCalibrationStep() {
+      const step = CALIBRATION_STEPS[calibStepIndex] || CALIBRATION_STEPS[0];
+      document.getElementById('calibStepLabel').textContent = `Step ${calibStepIndex + 1} of ${CALIBRATION_STEPS.length}`;
+      document.getElementById('calibCategoryTag').textContent = step.category;
+      document.getElementById('calibRepBadge').textContent = `Pass ${Math.min(calibRepCount + 1, CALIB_REPS_REQUIRED)} / ${CALIB_REPS_REQUIRED}`;
+      document.getElementById('calibTargetPrompt').textContent = step.prompt;
+      document.getElementById('calibTargetHint').textContent = step.hint;
+
+      const dotsContainer = document.getElementById('calibRepDots');
+      if (dotsContainer) {
+        const dots = dotsContainer.children;
+        for (let i = 0; i < dots.length; i++) {
+          if (i < calibRepCount) {
+            dots[i].className = 'h-2 rounded-full bg-emerald-400 transition-all';
+          } else if (i === calibRepCount && trainerMode === 'core') {
+            dots[i].className = 'h-2 rounded-full bg-amber-400 animate-pulse transition-all';
+          } else {
+            dots[i].className = 'h-2 rounded-full bg-slate-800 transition-all';
+          }
+        }
+      }
+    }
+
+    function advanceCalibrationStep(auto = false) {
+      calibRepCount = 0;
+      calibStepIndex = (calibStepIndex + 1) % CALIBRATION_STEPS.length;
+      renderCalibrationStep();
+      if (auto) {
+        appendTrainerLog(`→ Next step (${calibStepIndex + 1}/${CALIBRATION_STEPS.length}): ${CALIBRATION_STEPS[calibStepIndex].prompt}`);
+      }
+    }
+
+    function setTrainerTab(tabKey) {
+      activeTrainerTab = tabKey;
+      const coreBtn = document.getElementById('trainerTabCoreBtn');
+      const numBtn = document.getElementById('trainerTabNumbersBtn');
+      const cusBtn = document.getElementById('trainerTabCustomBtn');
+
+      const corePane = document.getElementById('trainerCorePane');
+      const numPane = document.getElementById('trainerNumbersPane');
+      const cusPane = document.getElementById('trainerCustomPane');
+
+      const activeCls = 'min-h-[42px] py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1 transition';
+      const idleCls = 'min-h-[42px] py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold text-slate-300 hover:text-white flex items-center justify-center gap-1 transition';
+
+      coreBtn.className = tabKey === 'core' ? activeCls : idleCls;
+      numBtn.className = tabKey === 'numbers' ? activeCls : idleCls;
+      cusBtn.className = tabKey === 'custom' ? activeCls : idleCls;
+
+      corePane.classList.toggle('hidden', tabKey !== 'core');
+      numPane.classList.toggle('hidden', tabKey !== 'numbers');
+      cusPane.classList.toggle('hidden', tabKey !== 'custom');
+
+      if (tabKey === 'numbers') {
+        renderCountFlashcards();
+      }
+    }
+
+    function openTrainerModal() {
+      const modal = document.getElementById('trainerModal');
+      renderCalibrationStep();
+      renderCountFlashcards();
+      renderLearnedRulesDrawer();
+      setTrainerTab(activeTrainerTab);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTrainerModal() {
+      if (trainerMode !== 'off') {
+        stopAllVoiceModes();
+      }
+      clearSingleNumberTeach(false);
+      const modal = document.getElementById('trainerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateMicUI() {
+      const micBtn = document.getElementById('micBtn');
+      const micIcon = document.getElementById('micIcon');
+      const micTitle = document.getElementById('micBtnTitle');
+      const micSub = document.getElementById('micBtnSub');
+      const statusPill = document.getElementById('micStatusPill');
+
+      const dockBtn = document.getElementById('dockMicBtn');
+      const dockIcon = document.getElementById('dockMicIcon');
+      const dockLabel = document.getElementById('dockMicLabel');
+
+      const calibBtn = document.getElementById('calibToggleBtn');
+      const calibBtnIcon = document.getElementById('calibBtnIcon');
+      const calibBtnText = document.getElementById('calibBtnText');
+
+      const customBox = document.getElementById('customActiveTargetBox');
+      const customLabel = document.getElementById('customActiveTargetLabel');
+      const customTeachBtn = document.getElementById('customTeachBtn');
+      const customTeachText = document.getElementById('customTeachText');
+
+      const sweepBtn = document.getElementById('numbersSweepBtn');
+      const sweepIcon = document.getElementById('numbersSweepIcon');
+      const sweepText = document.getElementById('numbersSweepText');
+
+      if (state.isListening && trainerMode === 'core') {
+        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center gap-2.5 shadow-md mic-active transition';
+        micIcon.className = 'w-7 h-7 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center text-sm font-extrabold shrink-0';
+        micIcon.textContent = '🎙️';
+        micTitle.textContent = `Training Pass ${Math.min(calibRepCount + 1, CALIB_REPS_REQUIRED)}/5 — Tap to Stop`;
+        micSub.textContent = `Say "${CALIBRATION_STEPS[calibStepIndex].prompt}"`;
+        statusPill.textContent = 'TRAINING';
+        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold';
+
+        if (dockBtn) {
+          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm mic-active transition';
+          dockIcon.textContent = '🎙️';
+          dockLabel.textContent = `Train ${calibRepCount + 1}/5`;
+        }
+
+        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm mic-active transition';
+        calibBtnIcon.textContent = '⏹';
+        calibBtnText.textContent = `Stop Training (Pass ${calibRepCount}/${CALIB_REPS_REQUIRED})`;
+        customBox.classList.add('hidden');
+      } else if (state.isListening && trainerMode === 'custom') {
+        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center gap-2.5 shadow-md mic-active transition';
+        micIcon.className = 'w-7 h-7 rounded-full bg-white text-indigo-700 flex items-center justify-center text-sm font-extrabold shrink-0';
+        micIcon.textContent = '🎤';
+        micTitle.textContent = `Teaching "${customTargetPhrase}" — Tap to Stop`;
+        micSub.textContent = 'Speak your custom phrase now';
+        statusPill.textContent = 'TEACHING';
+        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-indigo-500 text-white text-[9px] font-extrabold';
+
+        if (dockBtn) {
+          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-indigo-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm mic-active transition';
+          dockIcon.textContent = '🎤';
+          dockLabel.textContent = 'Teaching...';
+        }
+
+        customBox.classList.remove('hidden');
+        customLabel.textContent = customTargetPhrase;
+        customTeachText.textContent = 'Listening for Custom Phrase...';
+        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
+        calibBtnIcon.textContent = '🎙️';
+        calibBtnText.textContent = 'Start Category & Command Training';
+      } else if (state.isListening && trainerMode === 'numbers') {
+        const modeDesc = singleTeachNumber !== null ? `Teaching #${singleTeachNumber}` : '1–100 Sweep';
+        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center gap-2.5 shadow-md mic-active transition';
+        micIcon.className = 'w-7 h-7 rounded-full bg-slate-950 text-emerald-300 flex items-center justify-center text-sm font-extrabold shrink-0';
+        micIcon.textContent = '🔢';
+        micTitle.textContent = `${modeDesc} Active — Tap to Stop`;
+        micSub.textContent = 'Speak numbers aloud to light up tiles';
+        statusPill.textContent = '1–100 ACTIVE';
+        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[9px] font-extrabold';
+
+        if (dockBtn) {
+          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm mic-active transition';
+          dockIcon.textContent = '🔢';
+          dockLabel.textContent = 'Stop 1–100';
+        }
+
+        customBox.classList.add('hidden');
+        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
+        calibBtnIcon.textContent = '🎙️';
+        calibBtnText.textContent = 'Start Category & Command Training';
+      } else if (state.isListening) {
+        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold flex items-center justify-center gap-2.5 shadow-md mic-active transition';
+        micIcon.className = 'w-7 h-7 rounded-full bg-white text-rose-600 flex items-center justify-center text-sm font-extrabold shrink-0';
+        micIcon.textContent = '⏹';
+        micTitle.textContent = 'Continuous Voice ON — Tap to Stop';
+        micSub.textContent = 'Listening hands-free... say "Pachad" to undo';
+        statusPill.textContent = 'LISTENING';
+        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold';
+
+        if (dockBtn) {
+          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm mic-active transition';
+          dockIcon.textContent = '⏹';
+          dockLabel.textContent = 'Stop Voice';
+        }
+
+        customBox.classList.add('hidden');
+        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
+        calibBtnIcon.textContent = '🎙️';
+        calibBtnText.textContent = 'Start Category & Command Training';
+      } else {
+        micBtn.className = 'w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center gap-2.5 border border-slate-600 shadow-sm transition active:scale-[0.99]';
+        micIcon.className = 'w-7 h-7 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-sm font-extrabold shrink-0';
+        micIcon.textContent = '🎤';
+        micTitle.textContent = 'Tap to Start Continuous Voice';
+        micSub.textContent = 'Listens continuously • instant processing & audio cues';
+        statusPill.textContent = 'MIC IDLE';
+        statusPill.className = 'px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[9px] font-extrabold';
+
+        if (dockBtn) {
+          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]';
+          dockIcon.textContent = '🎤';
+          dockLabel.textContent = 'Start Voice';
+        }
+
+        customBox.classList.add('hidden');
+        calibBtn.className = 'w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
+        calibBtnIcon.textContent = '🎙️';
+        calibBtnText.textContent = 'Start Category & Command Training';
+      }
+
+      if (sweepBtn && sweepIcon && sweepText) {
+        if (state.isListening && trainerMode === 'numbers' && singleTeachNumber === null) {
+          sweepBtn.className = 'min-h-[38px] px-3 py-1 rounded-xl bg-rose-600 text-white text-[11px] font-extrabold flex items-center gap-1 mic-active';
+          sweepIcon.textContent = '⏹';
+          sweepText.textContent = 'Stop Sweep';
+        } else {
+          sweepBtn.className = 'min-h-[38px] px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 transition';
+          sweepIcon.textContent = '🎙️';
+          sweepText.textContent = 'Sweep Count';
+        }
+      }
+    }
+
+    function createRecognizer() {
+      if (!SpeechRecognition) return null;
+      const rec = new SpeechRecognition();
+      rec.continuous = true;
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      rec.lang = state.voiceLang || 'en-IN';
+
+      rec.onstart = () => {
+        state.isListening = true;
+        updateMicUI();
+      };
+
+      rec.onresult = (event) => {
+        if (state.isSpeaking && trainerMode === 'off') return;
+
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalTranscript += ' ' + event.results[i][0].transcript;
+          }
+        }
+        const cleaned = finalTranscript.trim();
+        if (!cleaned) return;
+
+        if (trainerMode === 'core') {
+          const step = CALIBRATION_STEPS[calibStepIndex] || CALIBRATION_STEPS[0];
+          const learned = learnAliasMapping(cleaned, step.canonical);
+          calibRepCount += 1;
+          appendTrainerLog(
+            learned
+              ? `Pass ${calibRepCount}/${CALIB_REPS_REQUIRED} • Heard "${cleaned}" → learned as "${step.canonical}"`
+              : `Pass ${calibRepCount}/${CALIB_REPS_REQUIRED} • Heard "${cleaned}" (already matches "${step.canonical}")`
+          );
+          playTone('success');
+          triggerScreenFlash('green');
+
+          if (calibRepCount >= CALIB_REPS_REQUIRED) {
+            appendTrainerLog(`✓ Completed 5 passes for "${step.prompt}"!`);
+            advanceCalibrationStep(true);
+          } else {
+            renderCalibrationStep();
+          }
+          updateMicUI();
+          return;
+        }
+
+        if (trainerMode === 'custom') {
+          const learned = learnAliasMapping(cleaned, customTargetPhrase);
+          appendTrainerLog(
+            learned
+              ? `✓ Custom rule saved: "${cleaned}" → "${customTargetPhrase}"`
+              : `Heard "${cleaned}" (already matches "${customTargetPhrase}")`
+          );
+          playTone('success');
+          triggerScreenFlash('green');
+          trainerMode = 'off';
+          customTargetPhrase = '';
+          updateMicUI();
+          return;
+        }
+
+        if (trainerMode === 'numbers') {
+          if (singleTeachNumber !== null) {
+            const targetStr = String(singleTeachNumber);
+            const learned = learnAliasMapping(cleaned, targetStr);
+            masteredNumbers.add(singleTeachNumber);
+            appendTrainerLog(
+              learned
+                ? `✓ Taught #${singleTeachNumber}: "${cleaned}" → "${targetStr}"`
+                : `✓ Recognized #${singleTeachNumber} from "${cleaned}"`
+            );
+            playTone('success');
+            triggerScreenFlash('green');
+            clearSingleNumberTeach(false);
+            updateMicUI();
+            return;
+          }
+
+          const nums = extractSpokenNumbers1To100(cleaned);
+          if (nums.length > 0) {
+            nums.forEach(n => masteredNumbers.add(n));
+            renderCountFlashcards();
+            appendTrainerLog(`Heard "${cleaned}" → marked [${nums.join(', ')}] (${masteredNumbers.size}/100)`);
+            playTone('success');
+            triggerScreenFlash('green');
+          } else {
+            appendTrainerLog(`Heard "${cleaned}" — no 1–100 number detected`);
+          }
+          return;
+        }
+
+        executeVoiceOrTextCommand(cleaned);
+      };
+
+      rec.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          shouldKeepListening = false;
+          state.isListening = false;
+          trainerMode = 'off';
+          updateMicUI();
+          notifyFeedback('Microphone permission denied', 'Allow microphone permission in browser settings and try again', true);
+        } else if (event.error === 'audio-capture') {
+          shouldKeepListening = false;
+          state.isListening = false;
+          trainerMode = 'off';
+          updateMicUI();
+          notifyFeedback('No microphone found', 'No audio input device detected on this device', true);
+        }
+      };
+
+      rec.onend = () => {
+        state.isListening = false;
+        updateMicUI();
+        if (shouldKeepListening) {
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(() => {
+            if (!shouldKeepListening) return;
+            try {
+              recognition = createRecognizer();
+              if (recognition) recognition.start();
+            } catch (e) {}
+          }, 180);
+        }
+      };
+
+      return rec;
+    }
+
+    function startVoiceMode(mode = 'normal') {
+      if (!SpeechRecognition) {
+        notifyFeedback('Voice not supported', 'SpeechRecognition is not supported in this browser — use the text box below', true);
+        return;
+      }
+      clearTimeout(restartTimer);
+      if (recognition) {
+        try { recognition.abort(); } catch (e) {}
+        recognition = null;
+      }
+      trainerMode = mode;
+      shouldKeepListening = true;
+      recognition = createRecognizer();
+      try {
+        recognition.start();
+        state.isListening = true;
+        updateMicUI();
+      } catch (e) {
+        shouldKeepListening = false;
+        state.isListening = false;
+        trainerMode = 'off';
+        updateMicUI();
+      }
+    }
+
+    function stopAllVoiceModes() {
+      shouldKeepListening = false;
+      trainerMode = 'off';
+      customTargetPhrase = '';
+      clearTimeout(restartTimer);
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+        recognition = null;
+      }
+      state.isListening = false;
+      updateMicUI();
+    }
+
+    function ensureRecognitionRunningForTrainer() {
+      if (!state.isListening) {
+        startVoiceMode(trainerMode === 'off' ? 'core' : trainerMode);
+      } else {
+        updateMicUI();
+      }
+    }
+
+    function toggleContinuousVoice() {
+      if (state.isListening && trainerMode === 'off') {
+        stopAllVoiceModes();
+        document.getElementById('parsedActionLog').textContent = 'Continuous voice paused';
+      } else {
+        startVoiceMode('normal');
+        document.getElementById('parsedActionLog').textContent = 'Continuous voice active — speak naturally';
+      }
+    }
+
+    function toggleCoreCalibration() {
+      if (state.isListening && trainerMode === 'core') {
+        stopAllVoiceModes();
+        appendTrainerLog(`Paused training on Step ${calibStepIndex + 1} (Pass ${calibRepCount}/${CALIB_REPS_REQUIRED}).`);
+      } else {
+        clearSingleNumberTeach(false);
+        renderCalibrationStep();
+        appendTrainerLog(`Training Step ${calibStepIndex + 1}/${CALIBRATION_STEPS.length}: speak "${CALIBRATION_STEPS[calibStepIndex].prompt}" 5 times...`);
+        startVoiceMode('core');
+      }
+    }
+
+    function toggleNumbersSweep() {
+      if (state.isListening && trainerMode === 'numbers' && singleTeachNumber === null) {
+        stopAllVoiceModes();
+        appendTrainerLog(`Stopped 1–100 sweep (${masteredNumbers.size}/100 marked).`);
+      } else {
+        clearSingleNumberTeach(false);
+        appendTrainerLog('1–100 Sweep ON — count aloud or tap any number tile to teach it.');
+        startVoiceMode('numbers');
+      }
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById('toastOkBtn').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+
+      document.getElementById('jumpSheetBtn').addEventListener('click', () => {
+        document.getElementById('sheetSectionCol').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('openOwnerPortalBtn').addEventListener('click', openOwnerPortalModal);
+      document.getElementById('closeOwnerPortalBtn').addEventListener('click', closeOwnerPortalModal);
+      document.getElementById('dashSyncNowBtn').addEventListener('click', async () => {
+        await syncWithGoogleSheet(false);
+        renderOwnerDashboard();
+      });
+
+      document.getElementById('copyCommonOwnerLinkBtn').addEventListener('click', () => {
+        const link = buildCommonOwnerLink();
+        const ok = copyTextToClipboard(link);
+        showToast(ok ? 'Copied Common Owner Link' : 'Unable to copy automatically', ok ? 'success' : 'error');
+      });
+
+      document.getElementById('ownerSheetConnectForm').addEventListener('submit', async (e) => {
+        await handleOwnerSheetConnectSubmit(e);
+        renderOwnerDashboard();
+      });
+      document.getElementById('pullAllWorkersBtn').addEventListener('click', async () => {
+        if (!portalState.sheetUrl) {
+          showToast('Enter a Google Sheet Web App URL first', 'error');
+          return;
+        }
+        await syncWithGoogleSheet(false);
+        renderOwnerDashboard();
+      });
+
+      document.getElementById('toggleAppsScriptCodeBtn').addEventListener('click', () => {
+        const box = document.getElementById('appsScriptSetupBox');
+        const preview = document.getElementById('appsScriptCodePreview');
+        if (preview) preview.textContent = APPS_SCRIPT_CODE;
+        if (box) box.classList.toggle('hidden');
+      });
+
+      document.getElementById('copyAppsScriptCodeBtn').addEventListener('click', () => {
+        const ok = copyTextToClipboard(APPS_SCRIPT_CODE);
+        showToast(ok ? 'Copied Google Apps Script (Code.gs)' : 'Unable to copy code', ok ? 'success' : 'error');
+      });
+
+      document.getElementById('addWorkerForm').addEventListener('submit', handleAddWorkerSubmit);
+
+      const ownerFilterSel = document.getElementById('ownerWorkerFilter');
+      if (ownerFilterSel) {
+        ownerFilterSel.addEventListener('change', () => {
+          portalState.ownerFilterWorker = ownerFilterSel.value;
+          renderTables();
+        });
+      }
+
+      const syncSheetBtn = document.getElementById('syncSheetBtn');
+      if (syncSheetBtn) {
+        syncSheetBtn.addEventListener('click', () => syncWithGoogleSheet(false));
+      }
+
+      document.getElementById('headerMainSetBtn').addEventListener('click', () => openPackageModal('main'));
+      document.getElementById('cardMainSetBtn').addEventListener('click', () => openPackageModal('main'));
+      document.getElementById('subPacketSetBtn').addEventListener('click', () => openPackageModal('sub'));
+      document.getElementById('newDirectBtn').addEventListener('click', () => startNextDirectPacket(false));
+      document.getElementById('cancelPkgModalBtn').addEventListener('click', closePackageModal);
+
+      document.getElementById('packageModal').addEventListener('click', (e) => {
+        if (e.target.id === 'packageModal') closePackageModal();
+      });
+
+      document.getElementById('packageModalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('modalNumberInput').value.trim();
+        if (modalTargetType === 'main') {
+          if (setMainPackage(val, true)) {
+            closePackageModal();
+            saveState();
+            updateUI();
+            notifyFeedback(`Main ${val}`, `Main Package set to #${val}`, false);
+          }
+        } else {
+          state.polyester = document.getElementById('modalPolyCheck').checked;
+          state.inch44 = document.getElementById('modalInchCheck').checked;
+          if (val) {
+            if (setSubPackage(val, true)) {
+              closePackageModal();
+              saveState();
+              updateUI();
+              notifyFeedback(`Packet ${val}`, `Packet set to #${val}`, false);
+            }
+          } else {
+            closePackageModal();
+            saveState();
+            updateUI();
+            notifyFeedback('Packet updated', 'Updated packet flags', false);
+          }
+        }
+      });
+
+      document.getElementById('polyToggleBtn').addEventListener('click', () => {
+        state.polyester = !state.polyester;
+        saveState();
+        updateUI();
+        notifyFeedback(
+          `Polyester ${state.polyester ? 'on' : 'off'}`,
+          `Material: ${state.polyester ? 'Polyester' : 'Digital'}`,
+          false
+        );
+      });
+
+      document.getElementById('inchToggleBtn').addEventListener('click', () => {
+        state.inch44 = !state.inch44;
+        saveState();
+        updateUI();
+        notifyFeedback(
+          `44 inch ${state.inch44 ? 'on' : 'off'}`,
+          `Width: ${state.inch44 ? '44-Inch' : '58-Inch'}`,
+          false
+        );
+      });
+
+      const tapClearModeBtn = document.getElementById('tapClearModeBtn');
+      if (tapClearModeBtn) {
+        tapClearModeBtn.addEventListener('click', () => {
+          state.tapClearMode = !state.tapClearMode;
+          updateUI();
+          showToast(
+            state.tapClearMode
+              ? 'Clear (0) mode ON — tap any category column to set it to 0'
+              : 'Clear (0) mode OFF',
+            'info'
+          );
+        });
+      }
+
+      document.querySelectorAll('.cat-col-btn').forEach(btn => {
+        const catName = btn.dataset.cat;
+        if (!catName) return;
+        btn.addEventListener('click', () => {
+          if (state.tapClearMode) {
+            state.tapClearMode = false;
+            clearActivePacketCategory(catName, false);
+            return;
+          }
+          state.tapCategory = catName;
+          updateUI();
+        });
+        btn.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          state.tapClearMode = false;
+          clearActivePacketCategory(catName, false);
+        });
+      });
+
+      document.querySelectorAll('.qty-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const qtyVal = parseInt(pill.dataset.qty, 10);
+          state.tapQty = qtyVal;
+          logManualEntry(state.tapCategory, qtyVal);
+        });
+      });
+
+      const customQtyInput = document.getElementById('customQtyInput');
+      const customQtyForm = document.getElementById('customQtyForm');
+
+      function commitCustomQuantityInput() {
+        if (!customQtyInput) return;
+        const rawVal = customQtyInput.value.trim();
+        if (rawVal === '') return;
+        const numVal = parseInt(rawVal, 10);
+        if (isNaN(numVal) || numVal < 0) {
+          notifyFeedback('Invalid quantity', 'Enter 0 or a positive number', true);
+          return;
+        }
+        state.tapQty = numVal;
+        customQtyInput.value = '';
+        logManualEntry(state.tapCategory, numVal);
+      }
+
+      if (customQtyForm) {
+        customQtyForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          commitCustomQuantityInput();
+        });
+      }
+      if (customQtyInput) {
+        customQtyInput.addEventListener('change', () => {
+          commitCustomQuantityInput();
+        });
+        customQtyInput.addEventListener('blur', () => {
+          commitCustomQuantityInput();
+        });
+        customQtyInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commitCustomQuantityInput();
+          }
+        });
+      }
+
+      document.getElementById('audioToggleBtn').addEventListener('click', () => {
+        if (state.audioMode === 'speed') state.audioMode = 'beep';
+        else if (state.audioMode === 'beep') state.audioMode = 'silent';
+        else state.audioMode = 'speed';
+        saveState();
+        updateUI();
+        showToast(`Audio mode: ${state.audioMode.toUpperCase()}`, 'info');
+      });
+
+      document.getElementById('langSelect').addEventListener('change', (e) => {
+        state.voiceLang = e.target.value;
+        saveState();
+        if (state.isListening) {
+          startVoiceMode(trainerMode === 'off' ? 'normal' : trainerMode);
+        }
+        showToast(`Voice language: ${e.target.options[e.target.selectedIndex].text}`, 'info');
+      });
+
+      document.getElementById('micBtn').addEventListener('click', toggleContinuousVoice);
+      document.getElementById('dockMicBtn').addEventListener('click', toggleContinuousVoice);
+      document.getElementById('cardUndoBtn').addEventListener('click', undoLastBatch);
+      document.getElementById('dockUndoBtn').addEventListener('click', undoLastBatch);
+
+      document.getElementById('simForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('simInput');
+        const cmd = input.value.trim();
+        if (!cmd) return;
+        executeVoiceOrTextCommand(cmd);
+        input.value = '';
+      });
+
+      document.getElementById('tabSummaryBtn').addEventListener('click', () => setActiveTab('summary'));
+      document.getElementById('tabPartyBillBtn').addEventListener('click', () => setActiveTab('partyBill'));
+      document.getElementById('tabRawBtn').addEventListener('click', () => setActiveTab('raw'));
+
+      document.getElementById('copySheetsBtn').addEventListener('click', exportToGoogleSheetsTSV);
+      document.getElementById('downloadCsvBtn').addEventListener('click', downloadCSV);
+
+      const partyBillFileInput = document.getElementById('partyBillFileInput');
+      if (partyBillFileInput) {
+        partyBillFileInput.addEventListener('change', handlePartyBillFileUpload);
+      }
+      const importReplaceBtn = document.getElementById('importReplaceBtn');
+      if (importReplaceBtn) {
+        importReplaceBtn.addEventListener('click', () => {
+          if (pendingImportPayload) applyImportedBillPackets(pendingImportPayload, 'replace');
+        });
+      }
+      const importAppendBtn = document.getElementById('importAppendBtn');
+      if (importAppendBtn) {
+        importAppendBtn.addEventListener('click', () => {
+          if (pendingImportPayload) applyImportedBillPackets(pendingImportPayload, 'append');
+        });
+      }
+      const importCancelBtn = document.getElementById('importCancelBtn');
+      if (importCancelBtn) {
+        importCancelBtn.addEventListener('click', () => {
+          pendingImportPayload = null;
+          document.getElementById('importChoiceBanner').classList.add('hidden');
+        });
+      }
+
+      const partyBillLessInput = document.getElementById('partyBillLessInput');
+      if (partyBillLessInput) {
+        partyBillLessInput.addEventListener('input', () => {
+          partyBillState.lessBillAmt = partyBillLessInput.value === '' ? 0 : Number(partyBillLessInput.value);
+          if (isNaN(partyBillState.lessBillAmt)) partyBillState.lessBillAmt = 0;
+          savePartyBillPrefs();
+          updatePartyBillCalculatedDom();
+        });
+      }
+
+      const copyPartyBillTsvBtn = document.getElementById('copyPartyBillTsvBtn');
+      if (copyPartyBillTsvBtn) {
+        copyPartyBillTsvBtn.addEventListener('click', copyPartyBillTSV);
+      }
+      const downloadPartyBillXlsxBtn = document.getElementById('downloadPartyBillXlsxBtn');
+      if (downloadPartyBillXlsxBtn) {
+        downloadPartyBillXlsxBtn.addEventListener('click', exportPartyBillXLSX);
+      }
+
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        if (getScopedLogs().length === 0) return;
+        const activeWorker = getActiveWorkerName().toLowerCase();
+        if (activeWorker) {
+          state.logs = state.logs.filter(r => String(r.worker || '').trim().toLowerCase() !== activeWorker);
+        } else if (portalState.ownerFilterWorker && portalState.ownerFilterWorker !== 'ALL') {
+          const filterVal = portalState.ownerFilterWorker.toLowerCase();
+          state.logs = state.logs.filter(r => String(r.worker || '').trim().toLowerCase() !== filterVal);
+        } else {
+          state.logs = [];
+          state.batchCounter = 0;
+        }
+        saveState();
+        updateUI();
+        playTone('undo');
+        showToast('Cleared visible entries', 'info');
+      });
+
+      document.getElementById('pivotEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activePivotEdit) return;
+        if (activePivotEdit.mode === 'qty') {
+          const val = document.getElementById('pivotQtyInput').value;
+          updateGroupedPacketCategoryQty(activePivotEdit.groupIndex, activePivotEdit.category, val);
+        } else if (activePivotEdit.mode === 'meta') {
+          const mVal = document.getElementById('pivotMainInput').value;
+          const sVal = document.getElementById('pivotSubInput').value;
+          const pVal = document.getElementById('pivotPolyCheck').checked;
+          const iVal = document.getElementById('pivotInchCheck').checked;
+          updateGroupedPacketMeta(activePivotEdit.groupIndex, mVal, sVal, pVal, iVal);
+        }
+        closePivotEditModal();
+      });
+
+      document.getElementById('cancelPivotModalBtn').addEventListener('click', closePivotEditModal);
+      document.getElementById('pivotDeleteRowBtn').addEventListener('click', () => {
+        if (!activePivotEdit) return;
+        const idx = activePivotEdit.groupIndex;
+        closePivotEditModal();
+        deleteGroupedPacket(idx);
+      });
+      document.getElementById('pivotEditModal').addEventListener('click', (e) => {
+        if (e.target.id === 'pivotEditModal') closePivotEditModal();
+      });
+
+      document.getElementById('pivotVoiceQtyBtn').addEventListener('click', function () {
+        startPivotFieldVoice('qty', this);
+      });
+      document.getElementById('pivotVoiceMainBtn').addEventListener('click', function () {
+        startPivotFieldVoice('main', this);
+      });
+      document.getElementById('pivotVoiceSubBtn').addEventListener('click', function () {
+        startPivotFieldVoice('sub', this);
+      });
+
+      document.getElementById('openTrainerBtn').addEventListener('click', openTrainerModal);
+      document.getElementById('closeTrainerModalBtn').addEventListener('click', closeTrainerModal);
+      document.getElementById('trainerModal').addEventListener('click', (e) => {
+        if (e.target.id === 'trainerModal') closeTrainerModal();
+      });
+
+      document.getElementById('trainerTabCoreBtn').addEventListener('click', () => setTrainerTab('core'));
+      document.getElementById('trainerTabNumbersBtn').addEventListener('click', () => setTrainerTab('numbers'));
+      document.getElementById('trainerTabCustomBtn').addEventListener('click', () => setTrainerTab('custom'));
+
+      document.getElementById('calibToggleBtn').addEventListener('click', toggleCoreCalibration);
+      document.getElementById('calibPrevBtn').addEventListener('click', () => {
+        calibRepCount = 0;
+        calibStepIndex = (calibStepIndex - 1 + CALIBRATION_STEPS.length) % CALIBRATION_STEPS.length;
+        renderCalibrationStep();
+      });
+      document.getElementById('calibSkipBtn').addEventListener('click', () => advanceCalibrationStep(false));
+
+      document.getElementById('numbersSweepBtn').addEventListener('click', toggleNumbersSweep);
+      document.getElementById('resetFlashcardsBtn').addEventListener('click', () => {
+        masteredNumbers.clear();
+        clearSingleNumberTeach(false);
+        renderCountFlashcards();
+        appendTrainerLog('Reset 1–100 flashcard progress.');
+      });
+      document.getElementById('markNumberOkBtn').addEventListener('click', () => {
+        if (singleTeachNumber !== null) {
+          const n = singleTeachNumber;
+          clearSingleNumberTeach(true);
+          appendTrainerLog(`✓ Marked #${n} as OK.`);
+        }
+      });
+      document.getElementById('cancelNumberTeachBtn').addEventListener('click', () => {
+        clearSingleNumberTeach(false);
+      });
+
+      document.querySelectorAll('.custom-tok-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tok = btn.dataset.token;
+          const inp = document.getElementById('customCalibTargetInput');
+          const cur = inp.value.trim();
+          inp.value = cur ? `${cur} ${tok}` : tok;
+          inp.focus();
+        });
+      });
+
+      document.getElementById('clearCustomBuilderBtn').addEventListener('click', () => {
+        const inp = document.getElementById('customCalibTargetInput');
+        inp.value = '';
+        inp.focus();
+      });
+
+      document.getElementById('customCalibForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const target = document.getElementById('customCalibTargetInput').value.trim();
+        if (!target) {
+          appendTrainerLog('Enter or tap a target phrase first (e.g. "Main 59595" or "2 Vaar 39").');
+          return;
+        }
+        clearSingleNumberTeach(false);
+        customTargetPhrase = target;
+        appendTrainerLog(`Teaching custom target "${target}" — speak it now...`);
+        startVoiceMode('custom');
+      });
+
+      document.getElementById('stopCustomListenBtn').addEventListener('click', () => {
+        stopAllVoiceModes();
+        appendTrainerLog('Stopped custom phrase listener.');
+      });
+
+      document.getElementById('toggleLearnedDrawerBtn').addEventListener('click', () => {
+        const drawer = document.getElementById('learnedRulesDrawer');
+        renderLearnedRulesDrawer();
+        drawer.classList.toggle('hidden');
+      });
+
+      document.getElementById('copyCalibLogBtn').addEventListener('click', () => {
+        const txt = document.getElementById('calibTranscriptBox').value.trim();
+        if (!txt) {
+          appendTrainerLog('Nothing to copy yet.');
+          return;
+        }
+        const ok = copyTextToClipboard(txt);
+        appendTrainerLog(ok ? '✓ Copied training log.' : 'Unable to copy automatically.');
+      });
+
+      document.getElementById('resetAllRulesBtn').addEventListener('click', () => {
+        learnedAliases = {};
+        saveLearnedAliases();
+        masteredNumbers.clear();
+        clearSingleNumberTeach(false);
+        calibStepIndex = 0;
+        calibRepCount = 0;
+        renderCalibrationStep();
+        renderCountFlashcards();
+        renderLearnedRulesDrawer();
+        appendTrainerLog('Cleared all learned voice rules & 1–100 progress.');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      parsePortalUrlParams();
+      loadState();
+      // If current subPkg is a bare "Direct N" and a worker is active, normalize label cleanly
+      const activeWorker = getActiveWorkerName();
+      const bareDirectMatch = String(state.subPkg || '').match(/^Direct\s+(\d+)$/i);
+      if (activeWorker && bareDirectMatch) {
+        state.subPkg = formatDirectPacketLabel(parseInt(bareDirectMatch[1], 10), activeWorker);
+      }
+      bindEvents();
+      updateUI();
+      if (portalState.openDashboardOnLoad && portalState.role !== 'worker') {
+        openOwnerPortalModal();
+      }
+      if (portalState.sheetUrl) {
+        syncWithGoogleSheet(true);
+      }
+    });
+  </script>
+</body>
+</html>
