@@ -2,613 +2,421 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VaarLog — Textile Counter & Sync</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VaarLog" />
+  <title>VaarLog — Textile Voice &amp; Sheet Counter</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100svh;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+    }
+    button, select, input, textarea {
+      touch-action: manipulation;
+    }
+    .safe-top {
+      padding-top: max(0.35rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes flashGreen {
+      0% { background-color: rgba(16, 185, 129, 0.34); }
+      100% { background-color: transparent; }
+    }
+    @keyframes flashRed {
+      0% { background-color: rgba(244, 63, 94, 0.38); }
+      100% { background-color: transparent; }
+    }
+    .animate-flash-green {
+      animation: flashGreen 0.55s ease-out;
+    }
+    .animate-flash-red {
+      animation: flashRed 0.6s ease-out;
+    }
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.6); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+    }
+    .mic-active {
+      animation: pulseMic 1.6s infinite;
+    }
+    @media (max-width: 1023px) {
+      .first-screen-fit {
+        min-height: calc(100svh - 3.35rem - 3.55rem);
+        min-height: calc(100dvh - 3.35rem - 3.55rem);
+      }
+      .qty-pill-adaptive {
+        min-height: clamp(46px, 6svh, 54px);
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+<body class="bg-slate-950 text-slate-100 min-h-svh flex flex-col overflow-x-hidden pb-[4.25rem] lg:pb-6">
 
-  <!-- Top Bar -->
-  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5">
-      <span class="text-xl">🧵</span>
-      <div>
-        <h1 class="text-sm sm:text-base font-extrabold tracking-tight">VaarLog</h1>
-        <p id="modeBadge" class="text-[11px] text-emerald-300 font-semibold">Owner Mode</p>
+  <!-- Full-Screen Flash Overlay for Silent Warehouse Feedback -->
+  <div id="screenFlash" class="fixed inset-0 pointer-events-none z-50"></div>
+
+  <!-- Non-Intrusive Toast Banner -->
+  <div id="toastBanner" class="fixed top-2 inset-x-3 sm:inset-x-auto sm:right-4 sm:max-w-sm z-50 hidden rounded-xl shadow-2xl px-3.5 py-2.5 text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all">
+    <span id="toastText">Notification</span>
+    <button type="button" id="toastOkBtn" class="text-xs font-extrabold opacity-90 hover:opacity-100 px-2.5 py-1 rounded-lg bg-black/30 min-h-[30px]">OK</button>
+  </div>
+
+  <!-- Single-Row Responsive Dark Warehouse Header -->
+  <header class="bg-slate-900/95 backdrop-blur-sm text-white px-2 sm:px-4 py-1.5 sm:py-2.5 safe-top shadow-md border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-1 sm:gap-2 min-w-0">
+      <!-- Brand + Quick Main # Pill + Active Role Badge -->
+      <div class="flex items-center gap-1 sm:gap-2 min-w-0 flex-1 overflow-hidden">
+        <div class="w-6 h-6 sm:w-9 sm:h-9 rounded-lg bg-indigo-500 text-white font-extrabold flex items-center justify-center text-xs sm:text-sm shadow-sm shrink-0">
+          V
+        </div>
+        <div class="min-w-0 shrink">
+          <div class="flex items-center gap-1">
+            <h1 class="font-extrabold text-xs sm:text-base tracking-tight leading-none truncate text-white">VaarLog</h1>
+            <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">Floor Sheet</span>
+          </div>
+          <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Voice &amp; tap cloth packet logger</p>
+        </div>
+
+        <!-- Quick Header Main # Display & SET Button -->
+        <button type="button" id="headerMainSetBtn" title="Set Main Package #" class="ml-0.5 min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 flex items-center gap-1 min-w-0 shrink-0 transition active:scale-95">
+          <span id="headerMainDisplay" class="mono text-[11px] sm:text-xs font-extrabold text-amber-300 truncate max-w-[4.5rem] sm:max-w-none">M#—</span>
+          <span class="text-[9px] sm:text-[10px] font-extrabold uppercase px-1 sm:px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 shrink-0">SET</span>
+        </button>
+
+        <!-- Active Worker / Owner Role & Sync Status Badge -->
+        <div id="roleStatusPill" class="hidden items-center gap-1 min-h-[32px] sm:min-h-[34px] px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[10px] sm:text-xs font-extrabold shrink-0">
+          <span id="roleStatusIcon">👷</span>
+          <span id="roleStatusName" class="text-slate-100 truncate max-w-[5rem] sm:max-w-[7rem]">Worker</span>
+          <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0" title="Sheet Sync Status"></span>
+        </div>
       </div>
-    </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <span id="syncStatusPill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
-        Sync: Idle
-      </span>
-      <button id="syncNowBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold transition">
-        🔄 Sync
-      </button>
-      <button id="openOwnerPortalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
-        👑 Owner Portal
-      </button>
+      <!-- Header Utility & Quick Jump Controls -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button type="button" id="openOwnerPortalBtn" class="hidden min-h-[32px] sm:min-h-[34px] items-center gap-1 bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-extrabold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg shadow-sm shrink-0 transition active:scale-95" title="Open Owner Portal & Worker Links">
+          <span>👑</span>
+          <span class="hidden sm:inline">Owner Portal</span>
+        </button>
+
+        <select id="langSelect" aria-label="Voice language" class="min-h-[32px] sm:min-h-[34px] bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg border border-slate-600 focus:outline-none focus:border-indigo-400 cursor-pointer max-w-[5.2rem] sm:max-w-none truncate">
+          <option value="en-IN">English</option>
+          <option value="hi-IN">हिन्दी</option>
+          <option value="gu-IN">ગુજરાતી</option>
+        </select>
+
+        <button type="button" id="audioToggleBtn" aria-label="Toggle audio mode" class="min-h-[32px] sm:min-h-[34px] min-w-[30px] sm:min-w-[34px] flex items-center justify-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg border border-slate-600 shrink-0 transition active:scale-95">
+          <span id="audioModeIcon">🔊</span>
+          <span id="audioModeLabel" class="hidden md:inline">Speed Audio</span>
+        </button>
+
+        <button type="button" id="openTrainerBtn" class="min-h-[32px] sm:min-h-[34px] flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg shadow-sm shrink-0 transition active:scale-95">
+          <span>🎙️</span>
+          <span>Trainer</span>
+        </button>
+
+        <button type="button" id="jumpSheetBtn" aria-label="Jump to Sheet" class="min-h-[32px] sm:min-h-[34px] flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg shadow-sm shrink-0 transition active:scale-95" title="Jump to Pivot / Party Bill / Raw Sheet">
+          <span>📊</span>
+          <span class="hidden sm:inline">Sheet</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto p-4 space-y-4">
+  <main class="max-w-6xl w-full mx-auto px-2.5 sm:px-4 py-1.5 sm:py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
 
-    <!-- Quick Entry Bar -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Main #</label>
-          <input id="mainPkgInput" type="text" value="101" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold" />
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Packet #</label>
-          <input id="subPkgInput" type="text" value="P-1" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold" />
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Material</label>
-          <select id="materialInput" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold">
-            <option value="Polyester">Polyester</option>
-            <option value="Digital">Digital</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Width</label>
-          <select id="widthInput" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold">
-            <option value="44-inch">44-inch</option>
-            <option value="58-inch">58-inch</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Category</label>
-          <select id="categoryInput" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold">
-            <option value="1 Vaar">1 Vaar</option>
-            <option value="2 Vaar">2 Vaar</option>
-            <option value="3 Vaar">3 Vaar</option>
-            <option value="4 Vaar Allover">4 Vaar Allover</option>
-            <option value="4 Vaar Border">4 Vaar Border</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Pieces</label>
-          <input id="countInput" type="number" min="1" value="10" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold" />
-        </div>
-      </div>
+    <!-- LEFT COLUMN: Zero-Scroll First Section (#mainEntryScreen) + Voice Input -->
+    <div class="lg:col-span-5 flex flex-col gap-2.5 sm:gap-3 min-w-0">
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="addEntryBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold transition">
-            + Log Pieces
-          </button>
-          <button id="addDirectBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-extrabold transition">
-            + Direct Packet
-          </button>
-          <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold transition">
-            ⬇ Export CSV
-          </button>
-        </div>
+      <!-- SECTION 1 (#mainEntryScreen): Fits inside mobile screen without scrolling -->
+      <div id="mainEntryScreen" class="first-screen-fit flex flex-col justify-between gap-2 sm:gap-3 min-w-0">
 
-        <div id="ownerWorkerFilterWrap" class="flex items-center gap-2">
-          <label for="workerFilterSelect" class="text-[11px] text-slate-400 font-bold">Worker:</label>
-          <select id="workerFilterSelect" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold">
-            <option value="">All Workers</option>
-          </select>
-        </div>
-      </div>
-    </section>
-
-    <!-- View Tabs -->
-    <div class="flex items-center gap-2">
-      <button id="tabRawLogBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-xs font-extrabold">
-        Raw Log & Edits
-      </button>
-      <button id="tabPartyBillBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">
-        Party Detail (Bill)
-      </button>
-    </div>
-
-    <!-- Raw Log Table -->
-    <section id="rawLogSection" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] border-b border-slate-800">
-            <tr>
-              <th class="p-3">Worker</th>
-              <th class="p-3">Main #</th>
-              <th class="p-3">Packet #</th>
-              <th class="p-3">Material</th>
-              <th class="p-3">Width</th>
-              <th class="p-3">Category</th>
-              <th class="p-3 text-right">Pieces</th>
-              <th class="p-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="rawLogTbody" class="divide-y divide-slate-800"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Party Detail (Bill) — Owner Only -->
-    <section id="partyBillSection" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-extrabold">Party Detail (Bill) — 4 YARD A / 4 YARD B Split</h2>
-        <div class="flex items-center gap-2 text-xs">
-          <label class="text-slate-400">Rate / Yard:</label>
-          <input id="rateInput" type="number" step="0.5" value="25" class="w-24 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 font-bold" />
-        </div>
-      </div>
-      <div id="partyBillSummary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
-    </section>
-  </main>
-
-  <!-- Full-Screen Owner Portal -->
-  <div id="ownerPortalModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 overflow-y-auto p-4 sm:p-6">
-    <div class="max-w-5xl mx-auto space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-amber-300">👑 Owner Portal Dashboard</h2>
-          <p class="text-xs text-slate-400">Connect Google Sheet, manage worker links, and monitor category totals</p>
-        </div>
-        <button id="closeOwnerPortalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">
-          ✕ Close
-        </button>
-      </div>
-
-      <!-- Category Totals -->
-      <div id="ownerCategoryGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
-
-      <!-- Sheet Link + Apps Script -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-extrabold text-emerald-300">Google Sheets Web App URL</h3>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="sheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="mono flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <button id="saveSheetUrlBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold">
-            Save & Sync
-          </button>
-          <button id="copyOwnerLinkBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
-            Copy Owner Link
-          </button>
-        </div>
-        <details class="pt-1">
-          <summary class="text-xs font-bold text-slate-300 cursor-pointer">View Code.gs (Append + Edit + Delete with LockService)</summary>
-          <pre id="codeGsBox" class="mono mt-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-emerald-200 overflow-x-auto max-h-60"></pre>
-        </details>
-      </div>
-
-      <!-- Worker Manager -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-extrabold text-sky-300">Workers & Permanent Links</h3>
-        <div class="flex gap-2">
-          <input id="newWorkerInput" type="text" placeholder="Worker name (e.g. Ramesh)" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold" />
-          <button id="addWorkerBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-extrabold">
-            + Add Worker
-          </button>
-        </div>
-        <div id="workerLinksContainer" class="space-y-2"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "vaarlog_state_v2";
-    const CATEGORIES = ["1 Vaar", "2 Vaar", "3 Vaar", "4 Vaar Allover", "4 Vaar Border"];
-
-    function parseAccessContext() {
-      const hashStr = window.location.hash.replace(/^#/, "");
-      const hashParams = new URLSearchParams(hashStr);
-      const queryParams = new URLSearchParams(window.location.search);
-
-      const workerParam = (hashParams.get("worker") || queryParams.get("worker") || "").trim();
-      const sheetParam = (hashParams.get("sheet") || queryParams.get("sheet") || "").trim();
-      const ownerParam = hashParams.has("owner") || queryParams.has("owner") || queryParams.get("owner") === "1";
-
-      if (workerParam) {
-        return { isOwner: false, workerName: workerParam, urlSheet: sheetParam };
-      }
-      if (ownerParam || !workerParam) {
-        return { isOwner: true, workerName: "", urlSheet: sheetParam };
-      }
-      return { isOwner: true, workerName: "", urlSheet: sheetParam };
-    }
-
-    const ctx = parseAccessContext();
-
-    function loadState() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (raw && typeof raw === "object") {
-          return {
-            entries: Array.isArray(raw.entries) ? raw.entries : [],
-            workers: Array.isArray(raw.workers) ? raw.workers : [],
-            sheetUrl: ctx.urlSheet || raw.sheetUrl || "",
-            pendingUpserts: Array.isArray(raw.pendingUpserts) ? raw.pendingUpserts : [],
-            deletedIds: Array.isArray(raw.deletedIds) ? raw.deletedIds : [],
-            ratePerYard: Number(raw.ratePerYard) || 25
-          };
-        }
-      } catch (e) {
-        console.warn("Load state failed:", e);
-      }
-      return {
-        entries: [],
-        workers: [],
-        sheetUrl: ctx.urlSheet || "",
-        pendingUpserts: [],
-        deletedIds: [],
-        ratePerYard: 25
-      };
-    }
-
-    const state = loadState();
-    let selectedWorkerFilter = "";
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function canModifyRow(entry) {
-      if (!entry) return false;
-      if (ctx.isOwner) return true;
-      return String(entry.worker || "").trim().toLowerCase() === ctx.workerName.toLowerCase();
-    }
-
-    function formatDirectPacketLabel(index, workerName) {
-      const clean = String(workerName || "").trim();
-      return clean ? `Direct ${index} — ${clean}` : `Direct ${index}`;
-    }
-
-    function getNextDirectIndex(workerName) {
-      const clean = String(workerName || "").trim().toLowerCase();
-      let maxN = 0;
-      for (const r of state.entries) {
-        if (clean && String(r.worker || "").trim().toLowerCase() !== clean) continue;
-        const m = String(r.packetNo || "").match(/^Direct\s+(\d+)/i);
-        if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
-      }
-      return maxN + 1;
-    }
-
-    function getVisibleEntries() {
-      if (!ctx.isOwner) {
-        return state.entries.filter(
-          r => String(r.worker || "").trim().toLowerCase() === ctx.workerName.toLowerCase()
-        );
-      }
-      if (selectedWorkerFilter) {
-        return state.entries.filter(
-          r => String(r.worker || "").trim().toLowerCase() === selectedWorkerFilter.toLowerCase()
-        );
-      }
-      return state.entries;
-    }
-
-    function addEntry(packetOverride) {
-      const actor = ctx.isOwner ? (selectedWorkerFilter || "Owner") : ctx.workerName;
-      const mainNo = document.getElementById("mainPkgInput").value.trim() || "101";
-      const packetNo = packetOverride || document.getElementById("subPkgInput").value.trim() || "P-1";
-      const material = document.getElementById("materialInput").value;
-      const width = document.getElementById("widthInput").value;
-      const category = document.getElementById("categoryInput").value;
-      const count = Math.max(1, parseInt(document.getElementById("countInput").value, 10) || 1);
-
-      const entry = {
-        id: "row_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-        worker: actor,
-        mainNo,
-        packetNo,
-        material,
-        width,
-        category,
-        count,
-        updatedAt: new Date().toISOString()
-      };
-
-      state.entries.push(entry);
-      state.pendingUpserts.push(entry.id);
-      state.deletedIds = state.deletedIds.filter(id => id !== entry.id);
-      saveState();
-      renderAll();
-    }
-
-    function handleEditRow(id) {
-      const idx = state.entries.findIndex(r => r.id === id);
-      if (idx === -1) return;
-      const row = state.entries[idx];
-      if (!canModifyRow(row)) return alert("You can only edit your own rows.");
-
-      const nextCount = prompt("New piece count:", String(row.count));
-      if (nextCount === null) return;
-      const parsed = parseInt(nextCount, 10);
-      if (!Number.isFinite(parsed) || parsed < 0) return alert("Enter a valid number.");
-
-      const nextPacket = prompt("Packet #:", row.packetNo);
-      if (nextPacket === null) return;
-
-      state.entries[idx] = {
-        ...row,
-        count: parsed,
-        packetNo: nextPacket.trim() || row.packetNo,
-        updatedAt: new Date().toISOString()
-      };
-      if (!state.pendingUpserts.includes(id)) state.pendingUpserts.push(id);
-      state.deletedIds = state.deletedIds.filter(delId => delId !== id);
-      saveState();
-      renderAll();
-    }
-
-    function handleDeleteRow(id) {
-      const row = state.entries.find(r => r.id === id);
-      if (!row) return;
-      if (!canModifyRow(row)) return alert("You can only delete your own rows.");
-      if (!confirm(`Delete ${row.category} (${row.count} pcs) in ${row.packetNo}?`)) return;
-
-      state.entries = state.entries.filter(r => r.id !== id);
-      state.pendingUpserts = state.pendingUpserts.filter(uId => uId !== id);
-      if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
-      saveState();
-      renderAll();
-    }
-
-    async function syncWithSheet() {
-      const pill = document.getElementById("syncStatusPill");
-      if (!state.sheetUrl) {
-        pill.textContent = "Sync: No Sheet Linked";
-        return;
-      }
-      pill.textContent = "Sync: Pushing...";
-      try {
-        const upserts = state.entries.filter(r => state.pendingUpserts.includes(r.id));
-        const payload = {
-          action: "syncChanges",
-          role: ctx.isOwner ? "owner" : "worker",
-          worker: ctx.isOwner ? "" : ctx.workerName,
-          upserts,
-          deletes: state.deletedIds
-        };
-
-        await fetch(state.sheetUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-
-        state.pendingUpserts = [];
-        state.deletedIds = [];
-        saveState();
-        pill.textContent = "Sync: Sent";
-      } catch (err) {
-        console.error(err);
-        pill.textContent = "Sync: Offline/Queued";
-      }
-    }
-
-    function exportCsv() {
-      const rows = getVisibleEntries();
-      const headers = ["id", "worker", "mainNo", "packetNo", "material", "width", "category", "count", "updatedAt"];
-      const lines = [
-        headers.join(","),
-        ...rows.map(r => headers.map(h => JSON.stringify(r[h] ?? "")).join(","))
-      ];
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = ctx.isOwner ? "vaarlog-owner.csv" : `vaarlog-${ctx.workerName}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function renderPartyBill() {
-      if (!ctx.isOwner) return;
-      const rows = getVisibleEntries();
-      const rate = Math.max(0, parseFloat(document.getElementById("rateInput").value) || state.ratePerYard);
-      state.ratePerYard = rate;
-      saveState();
-
-      let yardsA = 0; // 4 Vaar Allover
-      let yardsB = 0; // 4 Vaar Border
-      for (const r of rows) {
-        if (r.category === "4 Vaar Allover") yardsA += r.count * 4;
-        if (r.category === "4 Vaar Border") yardsB += r.count * 4;
-      }
-
-      document.getElementById("partyBillSummary").innerHTML = `
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-          <div class="text-slate-400">4 YARD A (Allover)</div>
-          <div class="text-base font-extrabold mt-1">${yardsA} yds · ₹${(yardsA * rate).toFixed(2)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-          <div class="text-slate-400">4 YARD B (Border)</div>
-          <div class="text-base font-extrabold mt-1">${yardsB} yds · ₹${(yardsB * rate).toFixed(2)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-          <div class="text-slate-400">Combined 4-Yard Total</div>
-          <div class="text-base font-extrabold text-emerald-300 mt-1">${yardsA + yardsB} yds · ₹${((yardsA + yardsB) * rate).toFixed(2)}</div>
-        </div>
-      `;
-    }
-
-    function renderOwnerPortal() {
-      const catGrid = document.getElementById("ownerCategoryGrid");
-      catGrid.innerHTML = CATEGORIES.map(cat => {
-        const totalPcs = state.entries
-          .filter(r => r.category === cat)
-          .reduce((sum, r) => sum + (Number(r.count) || 0), 0);
-        return `
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
-            <div class="text-[11px] text-slate-400 font-bold">${cat}</div>
-            <div class="text-lg font-extrabold text-white mt-0.5">${totalPcs} pcs</div>
+        <!-- Active Packet Context Card (Main # + Polyester/Digital & 44-Inch/58-Inch Modifiers) -->
+        <section class="bg-slate-900 text-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-800 p-2 sm:p-3.5 space-y-1.5 sm:space-y-2.5">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300 shrink-0">Active Packet</span>
+            <span id="lastEntryStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 border border-slate-700 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider truncate">
+              M#— • P#Direct 1
+            </span>
           </div>
-        `;
-      }).join("");
 
-      const workerListEl = document.getElementById("workerLinksContainer");
-      const baseHref = `${window.location.origin}${window.location.pathname}`;
-      workerListEl.innerHTML = state.workers.map(w => {
-        const link = `${baseHref}#sheet=${encodeURIComponent(state.sheetUrl)}&worker=${encodeURIComponent(w)}`;
-        return `
-          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-            <span class="font-extrabold text-sky-300">👷 ${w}</span>
-            <span class="mono text-[11px] text-slate-400 truncate max-w-md">${link}</span>
-            <button type="button" onclick="navigator.clipboard?.writeText('${link}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">
-              Copy Link
+          <!-- Outer Main Package # Card -->
+          <div class="bg-slate-950/90 border border-slate-700/90 rounded-lg sm:rounded-xl px-2.5 py-1.5 sm:p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-amber-300 leading-none">Main #</div>
+              <div id="activeMainDisplay" class="mono text-base sm:text-xl font-extrabold text-white truncate leading-tight mt-0.5">—</div>
+            </div>
+            <button type="button" id="cardMainSetBtn" class="min-h-[34px] sm:min-h-[38px] px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 text-xs font-extrabold shrink-0 transition active:scale-95">
+              Set #
             </button>
           </div>
-        `;
-      }).join("") || `<p class="text-xs text-slate-400">No workers added yet.</p>`;
-    }
 
-    function renderAll() {
-      document.getElementById("modeBadge").textContent = ctx.isOwner
-        ? "Owner Mode"
-        : `Worker Mode · ${ctx.workerName}`;
+          <!-- Additive Modifiers: Polyester vs Digital & 44-Inch vs 58-Inch -->
+          <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
+            <button type="button" id="polyToggleBtn" class="min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
+              <div class="min-w-0">
+                <div id="polyModeSub" class="text-[10px] font-semibold text-slate-400 leading-none">Digital</div>
+                <div class="text-xs sm:text-sm font-extrabold mt-0.5 leading-none truncate">Polyester</div>
+              </div>
+              <span id="polyBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300 shrink-0">OFF</span>
+            </button>
 
-      document.getElementById("openOwnerPortalBtn").classList.toggle("hidden", !ctx.isOwner);
-      document.getElementById("ownerWorkerFilterWrap").classList.toggle("hidden", !ctx.isOwner);
-      document.getElementById("tabPartyBillBtn").classList.toggle("hidden", !ctx.isOwner);
-      if (!ctx.isOwner) {
-        document.getElementById("partyBillSection").classList.add("hidden");
-        document.getElementById("rawLogSection").classList.remove("hidden");
-      }
+            <button type="button" id="inchToggleBtn" class="min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
+              <div class="min-w-0">
+                <div id="inchModeSub" class="text-[10px] font-semibold text-slate-400 leading-none">58-Inch</div>
+                <div class="text-xs sm:text-sm font-extrabold mt-0.5 leading-none truncate">44-Inch</div>
+              </div>
+              <span id="inchBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300 shrink-0">OFF</span>
+            </button>
+          </div>
+        </section>
 
-      const filterSelect = document.getElementById("workerFilterSelect");
-      const allWorkers = Array.from(new Set([...state.workers, ...state.entries.map(r => r.worker).filter(Boolean)]));
-      filterSelect.innerHTML = `<option value="">All Workers</option>` + allWorkers.map(w =>
-        `<option value="${w}" ${w === selectedWorkerFilter ? "selected" : ""}>${w}</option>`
-      ).join("");
+        <!-- Quick-Tap Manual Counter Card -->
+        <section class="bg-slate-900 rounded-xl sm:rounded-2xl shadow-sm border border-slate-800 p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3 min-w-0">
+          <div class="flex items-center justify-between gap-1.5 min-w-0">
+            <div class="min-w-0">
+              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white leading-none">1. Quick-Tap Counter</span>
+              <p class="text-[11px] sm:text-xs text-slate-400 leading-tight truncate mt-0.5">Tap column (2x = 0) → tap qty</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="tapClearModeBtn" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold border border-slate-700 bg-slate-800 hover:bg-rose-950/80 hover:text-rose-200 hover:border-rose-500/60 text-slate-200 transition active:scale-95" title="Toggle Clear mode to zero out a category on tap">
+                Clear (0)
+              </button>
+              <span id="selectedCategoryBadge" class="mono text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-600 text-white shadow-sm">1 Vaar</span>
+            </div>
+          </div>
 
-      const rows = getVisibleEntries();
-      const tbody = document.getElementById("rawLogTbody");
-      tbody.innerHTML = rows.map(r => {
-        const allowed = canModifyRow(r);
-        return `
-          <tr>
-            <td class="p-3 font-bold">${r.worker}</td>
-            <td class="p-3 mono">${r.mainNo}</td>
-            <td class="p-3 mono">${r.packetNo}</td>
-            <td class="p-3">${r.material}</td>
-            <td class="p-3">${r.width}</td>
-            <td class="p-3">${r.category}</td>
-            <td class="p-3 text-right font-extrabold">${r.count}</td>
-            <td class="p-3 text-right space-x-1">
-              ${allowed ? `
-                <button type="button" onclick="handleEditRow('${r.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-bold">Edit</button>
-                <button type="button" onclick="handleDeleteRow('${r.id}')" class="px-2 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-200 text-[11px] font-bold">Delete</button>
-              ` : `<span class="text-slate-500 text-[11px]">Locked</span>`}
-            </td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">No entries yet.</td></tr>`;
+          <!-- Packet # ID Bar (+ Direct Left | Active Packet # Center | Set # Right) -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 min-w-0">
+            <button type="button" id="newDirectBtn" title="Start Next Direct Packet (includes active worker name when set)" class="min-h-[46px] sm:min-h-[50px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600 text-xs sm:text-sm font-extrabold shrink-0 transition active:scale-95">
+              + Direct
+            </button>
+            <div class="min-w-0 flex-1 text-center">
+              <div class="text-[10px] sm:text-[11px] font-bold text-sky-300 uppercase tracking-wider leading-none">Packet #</div>
+              <div id="activeSubDisplay" class="mono text-sm sm:text-lg font-extrabold text-white truncate leading-tight mt-0.5">Direct 1</div>
+            </div>
+            <button type="button" id="subPacketSetBtn" class="min-h-[46px] sm:min-h-[50px] px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/50 text-xs sm:text-sm font-extrabold shrink-0 transition active:scale-95">
+              Set #
+            </button>
+          </div>
 
-      renderPartyBill();
-      renderOwnerPortal();
-    }
+          <!-- Single Interactive 5-Column Breakdown Strip -->
+          <div class="rounded-xl bg-slate-950 text-white px-2.5 py-2 border border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between gap-1 text-[11px] min-w-0">
+              <span id="qtyPacketHeader" class="mono font-extrabold text-amber-300 truncate">M#— • P#Direct 1</span>
+              <span id="qtyPacketTotalBadge" class="mono font-extrabold px-2 py-0.5 rounded bg-emerald-400 text-slate-950 shrink-0">Total: 0</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 text-center">
+              <button type="button" id="detailBox_1V" data-cat="1 Vaar" title="Tap to select 1 Vaar • Double-tap to clear (0)" class="cat-col-btn rounded-lg bg-sky-600 text-white border-2 border-sky-200 ring-2 ring-sky-400/70 py-2 px-1 shadow-md transition-all cursor-pointer active:scale-95">
+                <div id="detailLabel_1V" class="text-[10px] font-extrabold text-white leading-none">1V</div>
+                <div id="detailVal_1V" class="mono text-base font-extrabold text-white mt-1 leading-none">0</div>
+              </button>
+              <button type="button" id="detailBox_2V" data-cat="2 Vaar" title="Tap to select 2 Vaar • Double-tap to clear (0)" class="cat-col-btn rounded-lg bg-amber-950/60 hover:bg-amber-900/70 text-amber-200 border border-amber-500/50 py-2 px-1 transition-all cursor-pointer active:scale-95">
+                <div id="detailLabel_2V" class="text-[10px] font-extrabold text-amber-300 leading-none">2V</div>
+                <div id="detailVal_2V" class="mono text-base font-extrabold text-amber-100 mt-1 leading-none">0</div>
+              </button>
+              <button type="button" id="detailBox_3V" data-cat="3 Vaar" title="Tap to select 3 Vaar • Double-tap to clear (0)" class="cat-col-btn rounded-lg bg-violet-950/60 hover:bg-violet-900/70 text-violet-200 border border-violet-500/50 py-2 px-1 transition-all cursor-pointer active:scale-95">
+                <div id="detailLabel_3V" class="text-[10px] font-extrabold text-violet-300 leading-none">3V</div>
+                <div id="detailVal_3V" class="mono text-base font-extrabold text-violet-100 mt-1 leading-none">0</div>
+              </button>
+              <button type="button" id="detailBox_4VAll" data-cat="4 Vaar Allover" title="Tap to select 4 Vaar Allover • Double-tap to clear (0)" class="cat-col-btn rounded-lg bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-200 border border-emerald-500/50 py-2 px-1 transition-all cursor-pointer active:scale-95">
+                <div id="detailLabel_4VAll" class="text-[10px] font-extrabold text-emerald-300 leading-none">4V All</div>
+                <div id="detailVal_4VAll" class="mono text-base font-extrabold text-emerald-100 mt-1 leading-none">0</div>
+              </button>
+              <button type="button" id="detailBox_4VBrd" data-cat="4 Vaar Border" title="Tap to select 4 Vaar Border • Double-tap to clear (0)" class="cat-col-btn rounded-lg bg-indigo-950/60 hover:bg-indigo-900/70 text-indigo-200 border border-indigo-500/50 py-2 px-1 transition-all cursor-pointer active:scale-95">
+                <div id="detailLabel_4VBrd" class="text-[10px] font-extrabold text-indigo-300 leading-none">4V Brd</div>
+                <div id="detailVal_4VBrd" class="mono text-base font-extrabold text-indigo-100 mt-1 leading-none">0</div>
+              </button>
+            </div>
+          </div>
 
-    document.getElementById("codeGsBox").textContent = `function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var payload = JSON.parse(e.postData.contents || "{}");
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName("Raw_Log") || ss.insertSheet("Raw_Log");
-    var headers = ["id", "worker", "mainNo", "packetNo", "material", "width", "category", "count", "updatedAt"];
-    if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+          <!-- Step 2: 3x4 Phone/Calculator Dialer Keypad (1-9, 0 Skip, Other + OK) -->
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300 leading-none truncate">2. Tap Qty (0 = Skip • Auto-Advance)</span>
+              <span id="activeTapQtyBadge" class="mono text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-sky-600 text-white leading-none shadow-sm shrink-0">Filling: 1 Vaar • Qty: 1</span>
+            </div>
 
-    var lastRow = sheet.getLastRow();
-    var data = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, headers.length).getValues() : [];
-    var rowById = {};
-    for (var i = 0; i < data.length; i++) {
-      var id = String(data[i][0] || "").trim();
-      if (id) rowById[id] = i + 2;
-    }
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+              <button type="button" data-qty="1" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border-2 border-indigo-400 bg-indigo-600 text-white shadow-sm transition active:scale-95">1</button>
+              <button type="button" data-qty="2" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition active:scale-95">2</button>
+              <button type="button" data-qty="3" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition active:scale-95">3</button>
 
-    var isOwner = String(payload.role || "").toLowerCase() === "owner";
-    var actor = String(payload.worker || "").trim().toLowerCase();
+              <button type="button" data-qty="4" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition active:scale-95">4</button>
+              <button type="button" data-qty="5" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition active:scale-95">5</button>
+              <button type="button" data-qty="6" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition active:scale-95">6</button>
 
-    // Deletes (bottom-to-top)
-    var toDelete = [];
-    (payload.deletes || []).forEach(function(delId) {
-      var rNum = rowById[String(delId)];
-      if (!rNum) return;
-      if (!isOwner && String(sheet.getRange(rNum, 2).getValue()).trim().toLowerCase() !== actor) return;
-      toDelete.push(rNum);
-    });
-    toDelete.sort(function(a, b) { return b - a; }).forEach(function(rNum) { sheet.deleteRow(rNum); });
+              <button type="button" data-qty="7" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition active:scale-95">7</button>
+              <button type="button" data-qty="8" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition active:scale-95">8</button>
+              <button type="button" data-qty="9" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl text-lg sm:text-xl font-extrabold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition active:scale-95">9</button>
 
-    // Upserts (update existing or append new)
-    (payload.upserts || []).forEach(function(item) {
-      var uid = String(item.id || "").trim();
-      if (!uid) return;
-      var rowVals = headers.map(function(h) { return item[h] ?? ""; });
-      var existingRow = rowById[uid];
-      if (existingRow) {
-        if (!isOwner && String(sheet.getRange(existingRow, 2).getValue()).trim().toLowerCase() !== actor) return;
-        sheet.getRange(existingRow, 1, 1, headers.length).setValues([rowVals]);
-      } else {
-        sheet.appendRow(rowVals);
-      }
-    });
+              <!-- Row 4 Left: Distinct '0 · Skip' key -->
+              <button type="button" data-qty="0" title="Set to 0 and skip to next category" class="qty-pill qty-pill-adaptive min-h-[50px] sm:min-h-[56px] rounded-xl px-2 border border-amber-500/50 bg-slate-950 hover:bg-amber-950/50 text-amber-300 flex flex-col items-center justify-center leading-none transition active:scale-95">
+                <span class="mono text-base sm:text-lg font-extrabold">0</span>
+                <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-amber-200/85 mt-0.5">Skip</span>
+              </button>
 
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}`;
+              <!-- Row 4 Right (2-Column Span): 'Other' input + 'OK' submit button (iOS commit ready) -->
+              <form id="customQtyForm" class="col-span-2 flex items-stretch gap-1.5 min-w-0">
+                <input id="customQtyInput" type="number" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" min="0" max="999999" placeholder="Other..." class="mono min-h-[50px] sm:min-h-[56px] flex-1 min-w-0 px-2.5 sm:px-3 rounded-xl text-sm sm:text-base font-extrabold border border-slate-600 focus:outline-none focus:border-indigo-400 bg-slate-950 text-white placeholder-slate-400" />
+                <button type="submit" id="customQtyOkBtn" class="min-h-[50px] sm:min-h-[56px] px-3 sm:px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shrink-0 shadow-sm transition active:scale-95">
+                  OK
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
 
-    // Event listeners
-    document.getElementById("addEntryBtn").addEventListener("click", () => addEntry(""));
-    document.getElementById("addDirectBtn").addEventListener("click", () => {
-      const worker = ctx.isOwner ? selectedWorkerFilter : ctx.workerName;
-      const idx = getNextDirectIndex(worker);
-      addEntry(formatDirectPacketLabel(idx, worker));
-    });
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("syncNowBtn").addEventListener("click", syncWithSheet);
-    document.getElementById("workerFilterSelect").addEventListener("change", (e) => {
-      selectedWorkerFilter = e.target.value;
-      renderAll();
-    });
-    document.getElementById("tabRawLogBtn").addEventListener("click", () => {
-      document.getElementById("rawLogSection").classList.remove("hidden");
-      document.getElementById("partyBillSection").classList.add("hidden");
-    });
-    document.getElementById("tabPartyBillBtn").addEventListener("click", () => {
-      if (!ctx.isOwner) return;
-      document.getElementById("partyBillSection").classList.remove("hidden");
-      document.getElementById("rawLogSection").classList.add("hidden");
-    });
-    document.getElementById("rateInput").addEventListener("change", renderPartyBill);
-    document.getElementById("openOwnerPortalBtn").addEventListener("click", () => {
-      document.getElementById("sheetUrlInput").value = state.sheetUrl;
-      document.getElementById("ownerPortalModal").classList.remove("hidden");
-      renderOwnerPortal();
-    });
-    document.getElementById("closeOwnerPortalBtn").addEventListener("click", () => {
-      document.getElementById("ownerPortalModal").classList.add("hidden");
-    });
-    document.getElementById("saveSheetUrlBtn").addEventListener("click", () => {
-      state.sheetUrl = document.getElementById("sheetUrlInput").value.trim();
-      saveState();
-      syncWithSheet();
-    });
-    document.getElementById("copyOwnerLinkBtn").addEventListener("click", () => {
-      const link = `${window.location.origin}${window.location.pathname}#owner`;
-      navigator.clipboard?.writeText(link);
-    });
-    document.getElementById("addWorkerBtn").addEventListener("click", () => {
-      const name = document.getElementById("newWorkerInput").value.trim();
-      if (!name) return;
-      if (!state.workers.includes(name)) state.workers.push(name);
-      document.getElementById("newWorkerInput").value = "";
-      saveState();
-      renderOwnerPortal();
-    });
+      </div>
 
-    renderAll();
-  </script>
-</body>
-</html>
+      <!-- Voice Control & Command Simulator Card -->
+      <section class="bg-slate-900 rounded-xl sm:rounded-2xl shadow-sm border border-slate-800 p-2.5 sm:p-4 min-w-0">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-200">2. Hands-Free Voice Input</span>
+          <button type="button" id="cardUndoBtn" class="min-h-[36px] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/60 text-xs font-extrabold transition active:scale-95">
+            <span>↩</span> Undo ("Pachad")
+          </button>
+        </div>
+
+        <!-- Mic Trigger Button -->
+        <button type="button" id="micBtn" class="w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center gap-2.5 border border-slate-600 shadow-sm transition active:scale-[0.99]">
+          <span id="micIcon" class="w-7 h-7 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-sm font-extrabold shrink-0">🎤</span>
+          <div class="text-left min-w-0">
+            <div id="micBtnTitle" class="text-xs sm:text-sm font-extrabold leading-tight truncate">Tap to Start Continuous Voice</div>
+            <div id="micBtnSub" class="text-[10px] text-slate-300 leading-tight">Listens continuously • instant processing &amp; audio cues</div>
+          </div>
+        </button>
+
+        <!-- Live Transcript & Last Parsed Result Box -->
+        <div class="mt-2 bg-slate-950 rounded-lg p-2 border border-slate-800">
+          <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold mb-0.5">
+            <span>HEARD / PARSED FEEDBACK</span>
+            <span id="micStatusPill" class="px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[9px] font-extrabold">MIC IDLE</span>
+          </div>
+          <div id="liveTranscript" class="mono text-xs font-bold text-slate-100 min-h-[1.1rem] break-words leading-snug">
+            Ready — say e.g. "main 12345", "main 59 59 5", or "4 vaar 25"
+          </div>
+          <div id="parsedActionLog" class="text-[11px] text-emerald-300 font-bold mt-0.5 min-h-[1rem] leading-tight"></div>
+        </div>
+
+        <!-- Voice Command Simulator / Text Tester -->
+        <div class="mt-2 pt-2 border-t border-slate-800">
+          <label for="simInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-300 mb-1">
+            Type or Test Command
+          </label>
+          <form id="simForm" class="flex gap-1.5">
+            <input id="simInput" type="text" placeholder='e.g. "main 59 59 5", "packet 12345", "4 vaar 20"' class="min-h-[38px] flex-1 min-w-0 text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-indigo-400 bg-slate-950 text-white placeholder-slate-500" />
+            <button type="submit" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95">
+              Run
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Package Summary (Pivot), Party Detail (Bill) & Raw Sheet Log -->
+    <div id="sheetSectionCol" class="lg:col-span-7 flex flex-col min-w-0">
+      <section class="bg-slate-900 rounded-2xl shadow-sm border border-slate-800 flex-1 flex flex-col overflow-hidden min-w-0">
+        <div class="px-3.5 sm:px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/70">
+          <!-- Tab Switcher (Package Summary | Owner-Only Party Detail Bill | Raw Sheet Log) -->
+          <div class="flex flex-wrap items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+            <button type="button" id="tabSummaryBtn" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">
+              Package Summary
+            </button>
+            <button type="button" id="tabPartyBillBtn" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition">
+              Party Detail (Bill)
+            </button>
+            <button type="button" id="tabRawBtn" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition">
+              Raw Log
+            </button>
+          </div>
+
+          <!-- Sheet Export & Sync Actions -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <!-- Owner-Only Worker Filter -->
+            <div id="ownerFilterBar" class="hidden items-center gap-1.5">
+              <select id="ownerWorkerFilter" aria-label="Filter by worker" class="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/40 text-xs font-extrabold focus:outline-none">
+                <option value="ALL">👷 All Workers</option>
+              </select>
+            </div>
+
+            <button type="button" id="syncSheetBtn" class="hidden min-h-[40px] px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition shadow-sm active:scale-95" title="Append new entries to Google Sheet without altering existing rows">
+              🔄 Sync
+            </button>
+
+            <button type="button" id="copySheetsBtn" class="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shadow-sm active:scale-95" title="Copy 1-row-per-packet summary to paste directly into spreadsheets">
+              📋 Copy Summary
+            </button>
+            <button type="button" id="downloadCsvBtn" class="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs font-extrabold transition shadow-sm active:scale-95" title="Download 1-row-per-packet CSV">
+              ⬇ Packet CSV
+            </button>
+            <button type="button" id="clearLogsBtn" class="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 hover:text-rose-200 text-slate-300 border border-slate-700 text-xs font-extrabold transition active:scale-95" title="Clear visible entries">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: RAW SHEET LOG -->
+        <div id="rawSheetView" class="hidden overflow-x-auto flex-1 max-h-[600px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-950 sticky top-0 z-10 border-b border-slate-800 text-[11px] font-extrabold uppercase tracking-wider text-slate-300">
+              <tr>
+                <th class="py-3 px-3">Worker</th>
+                <th class="py-3 px-3">Time</th>
+                <th class="py-3 px-3">Main #</th>
+                <th class="py-3 px-3">Packet #</th>
+                <th class="py-3 px-3">Poly</th>
+                <th class="py-3 px-3">44"</th>
+                <th class="py-3 px-3">Category</th>
+                <th class="py-3 px-3 text-right">Pieces</th>
+                <th class="py-3 px-2 text-center">Batch</th>
+                <th class="py-3 px-2 text-center">Del</th>
+              </tr>
+            </thead>
+            <tbody id="rawTableBody" class="divide-y divide-slate-800 text-xs sm:text-sm"></tbody>
+          </table>
+          <div id="emptyRawState" class="hidden py-12 text-center text-slate-400 text-sm font-medium">
+            No cloth counts logged yet. Speak or tap a category to begin.
+          </div>
+        </div>
+
+        <!-- TAB 2: PACKAGE SUMMARY (PIVOT VIEW) -->
+        <div id="summarySheetView" class="overflow-x-auto flex-1 max-h-[600px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-950 sticky top-0 z-10 border-b border-slate-800 text-[11px] font-extrabold uppercase tracking-wider text-slate-300">
+              <tr>
+                <th class="py-3 px-3">Main #</th>
+                <th class="py-3 px-3">Packet # / Worker</th>
+                <th class="py-3 px-2 text-right text-sky-300">1V ✎</th>
+                <th class="py-3 px-2 text-right text-amber-300">2V ✎</th>
+                <th class="py-3 px-2 text-right text-violet-300">3V ✎</th>
+                <th class="py-3 px-2 text-right text-emerald-300">4V All ✎</th>
+                <th class="py-3 px-2 text-right text-indigo-300">4V Brd ✎</th>
+                <th class="py-3 px-3 text-right text-white">Total</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-800 text-xs sm:text-sm"></tbody>
+          </table>
+          <div id="emptySummaryState" class="hidden py-12 text-center text-slate-400 text-sm font-medium">
+            Log pieces to view automatic Main Package &amp; Sub-Packet totals.
+          </div>
+        </div>
+
+        <!-- TAB 3: PARTY DETAIL (BILL) FORMATTER VIEW (OWNER ONLY) -->
+        <div id="partyBillSheetView" class="hidden flex-1 flex flex-col max-h-[680px] overflow-y-auto">
+          <div class="p-3 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span id="partyBillSourceBadge" class="inline-flex items-center gap-1.5 px-2
